@@ -125,7 +125,7 @@ describe("seed plan", () => {
     });
   });
 
-  it("accepts the prepared catalogue and rejects broken references or active products", async () => {
+  it("accepts the existing prepared catalogue and rejects broken references", async () => {
     const { readFile } = await import("node:fs/promises");
     const seedPath = new URL("../../seeds/initial-catalogue.json", import.meta.url);
     const preparedSeed = JSON.parse(await readFile(seedPath, "utf8"));
@@ -141,7 +141,19 @@ describe("seed plan", () => {
     }).success, false);
     assert.equal(seedFileSchema.safeParse({
       ...seed,
-      products: [{ ...firstProduct, status: "active" }],
+      products: [{ ...firstProduct, status: "active", stockQty: 1 }],
+    }).success, true);
+    assert.equal(seedFileSchema.safeParse({
+      ...seed,
+      products: [{ ...firstProduct, compareAtPoisha: firstProduct.pricePoisha - 1 }],
+    }).success, false);
+    assert.equal(seedFileSchema.safeParse({
+      ...seed,
+      products: [{ ...firstProduct, compareAtPoisha: firstProduct.pricePoisha + 100, badges: ["sale"] }],
+    }).success, true);
+    assert.equal(seedFileSchema.safeParse({
+      ...seed,
+      products: [{ ...firstProduct, compareAtPoisha: firstProduct.pricePoisha + 100 }],
     }).success, false);
     assert.equal(seedFileSchema.safeParse({
       ...seed,
@@ -151,6 +163,69 @@ describe("seed plan", () => {
       ...seed,
       products: [firstProduct, firstProduct],
     }).success, false);
+  });
+
+  it("validates the FreshFly dummy catalogue counts, flat taxonomy, references, discounts, and markers", async () => {
+    const { readFile } = await import("node:fs/promises");
+    const seedPath = new URL("../../seeds/dummy-catalogue-v1.json", import.meta.url);
+    const data = JSON.parse(await readFile(seedPath, "utf8"));
+    const seed = seedFileSchema.parse(data);
+    const categories = seed.categories ?? [];
+    const stores = seed.stores ?? [];
+    const products = seed.products ?? [];
+    const mainCategories = categories.filter((category) => !category.name.includes(" — "));
+    const subcategories = categories.filter((category) => category.name.includes(" — "));
+    const saleProducts = products.filter(
+      (product) => (product.compareAtPoisha ?? 0) > product.pricePoisha,
+    );
+
+    assert.deepEqual(mainCategories.map((category) => category.name), [
+      "Staples & Grains",
+      "Fresh Produce",
+      "Dairy & Bakery",
+      "Frozen & Ready-to-Cook",
+      "Snacks & Beverages",
+      "Personal Care",
+      "Household & Cleaning",
+      "Baby Care",
+      "Sauces, Pickles & Canned Food",
+      "Health & Organic Food",
+      "Kitchenware & Plastics",
+      "Stationery",
+      "Pet Care",
+      "Electrical & Basics",
+      "Seasonal & Misc",
+    ]);
+    assert.equal(mainCategories.length, 15);
+    assert.equal(subcategories.length, 45);
+    assert.equal(categories.length, 60);
+    assert.equal(stores.length, 2);
+    assert.equal(products.length, 180);
+    assert.equal(saleProducts.length, 30);
+    assert.equal(products.filter((product) => product.status === "active").length, 180);
+    assert.equal(products.filter((product) => product.badges?.includes("featured")).length, 45);
+    assert.equal(products.filter((product) => product.badges?.includes("trending")).length, 45);
+    assert.ok(categories.every((category) => category.image?.includes("placehold.co")));
+    assert.ok(stores.every((store) => store.status === "verified" && store.description.includes("dummy-catalogue-v1")));
+    assert.ok(products.every((product) => product.sku?.startsWith("FFDEMO-V1-") && product.images?.length === 1));
+    assert.ok(categories.every((category) => category.sortOrder >= 9000));
+
+    const byCategory = new Map<string, number>();
+    for (const product of products) {
+      byCategory.set(product.category, (byCategory.get(product.category) ?? 0) + 1);
+    }
+    assert.ok(categories.every((category) => byCategory.get(category.name) === 3));
+    const productsByFamily = new Map<string, number>();
+    for (const product of products) {
+      const family = product.category.split(" — ")[0]!;
+      productsByFamily.set(family, (productsByFamily.get(family) ?? 0) + 1);
+    }
+    assert.ok(mainCategories.every((category) => productsByFamily.get(category.name) === 12));
+    assert.ok(products.every((product) => {
+      if (product.compareAtPoisha === undefined) return true;
+      const discount = 1 - product.pricePoisha / product.compareAtPoisha;
+      return discount >= 0.099 && discount <= 0.251;
+    }));
   });
 });
 
@@ -172,6 +247,30 @@ describe("catalogue seed target guard", () => {
       assertSafeSeedTarget({
         ...safeTarget,
         mongoUri: "mongodb://unknown-host.example/freshfly_dev",
+      }),
+    );
+  });
+
+  it("requires explicit production opt-in, the production database, and a matching Atlas host", () => {
+    const productionTarget = {
+      nodeEnv: "production",
+      databaseName: "freshfly",
+      configuredDatabaseName: "freshfly",
+      mongoUri: "mongodb+srv://cluster.example.mongodb.net/freshfly",
+      confirmedTarget: "freshfly@cluster.example.mongodb.net",
+    };
+    assert.throws(() => assertSafeSeedTarget(productionTarget));
+    assert.doesNotThrow(() =>
+      assertSafeSeedTarget({ ...productionTarget, allowProduction: true }),
+    );
+    assert.throws(() =>
+      assertSafeSeedTarget({ ...productionTarget, allowProduction: true, databaseName: "freshfly_dev" }),
+    );
+    assert.throws(() =>
+      assertSafeSeedTarget({
+        ...productionTarget,
+        allowProduction: true,
+        mongoUri: "mongodb://localhost/freshfly",
       }),
     );
   });

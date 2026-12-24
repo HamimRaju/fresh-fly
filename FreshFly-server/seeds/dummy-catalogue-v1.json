@@ -1,0 +1,3292 @@
+{
+  "categories": [
+    {
+      "name": "Staples & Grains",
+      "image": "https://placehold.co/480x320/png?text=Staples%20%26%20Grains",
+      "sortOrder": 9000
+    },
+    {
+      "name": "Fresh Produce",
+      "image": "https://placehold.co/480x320/png?text=Fresh%20Produce",
+      "sortOrder": 9001
+    },
+    {
+      "name": "Dairy & Bakery",
+      "image": "https://placehold.co/480x320/png?text=Dairy%20%26%20Bakery",
+      "sortOrder": 9002
+    },
+    {
+      "name": "Frozen & Ready-to-Cook",
+      "image": "https://placehold.co/480x320/png?text=Frozen%20%26%20Ready-to-Cook",
+      "sortOrder": 9003
+    },
+    {
+      "name": "Snacks & Beverages",
+      "image": "https://placehold.co/480x320/png?text=Snacks%20%26%20Beverages",
+      "sortOrder": 9004
+    },
+    {
+      "name": "Personal Care",
+      "image": "https://placehold.co/480x320/png?text=Personal%20Care",
+      "sortOrder": 9005
+    },
+    {
+      "name": "Household & Cleaning",
+      "image": "https://placehold.co/480x320/png?text=Household%20%26%20Cleaning",
+      "sortOrder": 9006
+    },
+    {
+      "name": "Baby Care",
+      "image": "https://placehold.co/480x320/png?text=Baby%20Care",
+      "sortOrder": 9007
+    },
+    {
+      "name": "Sauces, Pickles & Canned Food",
+      "image": "https://placehold.co/480x320/png?text=Sauces%2C%20Pickles%20%26%20Canned%20Food",
+      "sortOrder": 9008
+    },
+    {
+      "name": "Health & Organic Food",
+      "image": "https://placehold.co/480x320/png?text=Health%20%26%20Organic%20Food",
+      "sortOrder": 9009
+    },
+    {
+      "name": "Kitchenware & Plastics",
+      "image": "https://placehold.co/480x320/png?text=Kitchenware%20%26%20Plastics",
+      "sortOrder": 9010
+    },
+    {
+      "name": "Stationery",
+      "image": "https://placehold.co/480x320/png?text=Stationery",
+      "sortOrder": 9011
+    },
+    {
+      "name": "Pet Care",
+      "image": "https://placehold.co/480x320/png?text=Pet%20Care",
+      "sortOrder": 9012
+    },
+    {
+      "name": "Electrical & Basics",
+      "image": "https://placehold.co/480x320/png?text=Electrical%20%26%20Basics",
+      "sortOrder": 9013
+    },
+    {
+      "name": "Seasonal & Misc",
+      "image": "https://placehold.co/480x320/png?text=Seasonal%20%26%20Misc",
+      "sortOrder": 9014
+    },
+    {
+      "name": "Staples & Grains — Rice & Aromatic Rice",
+      "image": "https://placehold.co/480x320/png?text=Staples%20%26%20Grains%20%E2%80%94%20Rice%20%26%20Aromatic%20Rice",
+      "sortOrder": 9100
+    },
+    {
+      "name": "Staples & Grains — Lentils & Pulses",
+      "image": "https://placehold.co/480x320/png?text=Staples%20%26%20Grains%20%E2%80%94%20Lentils%20%26%20Pulses",
+      "sortOrder": 9101
+    },
+    {
+      "name": "Staples & Grains — Flour, Atta & Grains",
+      "image": "https://placehold.co/480x320/png?text=Staples%20%26%20Grains%20%E2%80%94%20Flour%2C%20Atta%20%26%20Grains",
+      "sortOrder": 9102
+    },
+    {
+      "name": "Fresh Produce — Vegetables",
+      "image": "https://placehold.co/480x320/png?text=Fresh%20Produce%20%E2%80%94%20Vegetables",
+      "sortOrder": 9103
+    },
+    {
+      "name": "Fresh Produce — Fruits",
+      "image": "https://placehold.co/480x320/png?text=Fresh%20Produce%20%E2%80%94%20Fruits",
+      "sortOrder": 9104
+    },
+    {
+      "name": "Fresh Produce — Herbs & Spices",
+      "image": "https://placehold.co/480x320/png?text=Fresh%20Produce%20%E2%80%94%20Herbs%20%26%20Spices",
+      "sortOrder": 9105
+    },
+    {
+      "name": "Dairy & Bakery — Milk & Cream",
+      "image": "https://placehold.co/480x320/png?text=Dairy%20%26%20Bakery%20%E2%80%94%20Milk%20%26%20Cream",
+      "sortOrder": 9106
+    },
+    {
+      "name": "Dairy & Bakery — Yogurt, Cheese & Butter",
+      "image": "https://placehold.co/480x320/png?text=Dairy%20%26%20Bakery%20%E2%80%94%20Yogurt%2C%20Cheese%20%26%20Butter",
+      "sortOrder": 9107
+    },
+    {
+      "name": "Dairy & Bakery — Bread & Bakery",
+      "image": "https://placehold.co/480x320/png?text=Dairy%20%26%20Bakery%20%E2%80%94%20Bread%20%26%20Bakery",
+      "sortOrder": 9108
+    },
+    {
+      "name": "Frozen & Ready-to-Cook — Frozen Paratha & Breads",
+      "image": "https://placehold.co/480x320/png?text=Frozen%20%26%20Ready-to-Cook%20%E2%80%94%20Frozen%20Paratha%20%26%20Breads",
+      "sortOrder": 9109
+    },
+    {
+      "name": "Frozen & Ready-to-Cook — Frozen Snacks & Appetizers",
+      "image": "https://placehold.co/480x320/png?text=Frozen%20%26%20Ready-to-Cook%20%E2%80%94%20Frozen%20Snacks%20%26%20Appetizers",
+      "sortOrder": 9110
+    },
+    {
+      "name": "Frozen & Ready-to-Cook — Frozen Meat & Seafood",
+      "image": "https://placehold.co/480x320/png?text=Frozen%20%26%20Ready-to-Cook%20%E2%80%94%20Frozen%20Meat%20%26%20Seafood",
+      "sortOrder": 9111
+    },
+    {
+      "name": "Snacks & Beverages — Chips, Biscuits & Sweets",
+      "image": "https://placehold.co/480x320/png?text=Snacks%20%26%20Beverages%20%E2%80%94%20Chips%2C%20Biscuits%20%26%20Sweets",
+      "sortOrder": 9112
+    },
+    {
+      "name": "Snacks & Beverages — Tea & Coffee",
+      "image": "https://placehold.co/480x320/png?text=Snacks%20%26%20Beverages%20%E2%80%94%20Tea%20%26%20Coffee",
+      "sortOrder": 9113
+    },
+    {
+      "name": "Snacks & Beverages — Juice & Soft Drinks",
+      "image": "https://placehold.co/480x320/png?text=Snacks%20%26%20Beverages%20%E2%80%94%20Juice%20%26%20Soft%20Drinks",
+      "sortOrder": 9114
+    },
+    {
+      "name": "Personal Care — Hair Care",
+      "image": "https://placehold.co/480x320/png?text=Personal%20Care%20%E2%80%94%20Hair%20Care",
+      "sortOrder": 9115
+    },
+    {
+      "name": "Personal Care — Skin Care & Bath",
+      "image": "https://placehold.co/480x320/png?text=Personal%20Care%20%E2%80%94%20Skin%20Care%20%26%20Bath",
+      "sortOrder": 9116
+    },
+    {
+      "name": "Personal Care — Oral Care & Hygiene",
+      "image": "https://placehold.co/480x320/png?text=Personal%20Care%20%E2%80%94%20Oral%20Care%20%26%20Hygiene",
+      "sortOrder": 9117
+    },
+    {
+      "name": "Household & Cleaning — Laundry Care",
+      "image": "https://placehold.co/480x320/png?text=Household%20%26%20Cleaning%20%E2%80%94%20Laundry%20Care",
+      "sortOrder": 9118
+    },
+    {
+      "name": "Household & Cleaning — Dishwashing & Surface Cleaning",
+      "image": "https://placehold.co/480x320/png?text=Household%20%26%20Cleaning%20%E2%80%94%20Dishwashing%20%26%20Surface%20Cleaning",
+      "sortOrder": 9119
+    },
+    {
+      "name": "Household & Cleaning — Tissue & Household Essentials",
+      "image": "https://placehold.co/480x320/png?text=Household%20%26%20Cleaning%20%E2%80%94%20Tissue%20%26%20Household%20Essentials",
+      "sortOrder": 9120
+    },
+    {
+      "name": "Baby Care — Diapers & Wipes",
+      "image": "https://placehold.co/480x320/png?text=Baby%20Care%20%E2%80%94%20Diapers%20%26%20Wipes",
+      "sortOrder": 9121
+    },
+    {
+      "name": "Baby Care — Baby Food & Feeding",
+      "image": "https://placehold.co/480x320/png?text=Baby%20Care%20%E2%80%94%20Baby%20Food%20%26%20Feeding",
+      "sortOrder": 9122
+    },
+    {
+      "name": "Baby Care — Baby Bath & Care",
+      "image": "https://placehold.co/480x320/png?text=Baby%20Care%20%E2%80%94%20Baby%20Bath%20%26%20Care",
+      "sortOrder": 9123
+    },
+    {
+      "name": "Sauces, Pickles & Canned Food — Sauces & Condiments",
+      "image": "https://placehold.co/480x320/png?text=Sauces%2C%20Pickles%20%26%20Canned%20Food%20%E2%80%94%20Sauces%20%26%20Condiments",
+      "sortOrder": 9124
+    },
+    {
+      "name": "Sauces, Pickles & Canned Food — Pickles & Chutneys",
+      "image": "https://placehold.co/480x320/png?text=Sauces%2C%20Pickles%20%26%20Canned%20Food%20%E2%80%94%20Pickles%20%26%20Chutneys",
+      "sortOrder": 9125
+    },
+    {
+      "name": "Sauces, Pickles & Canned Food — Canned & Packaged Food",
+      "image": "https://placehold.co/480x320/png?text=Sauces%2C%20Pickles%20%26%20Canned%20Food%20%E2%80%94%20Canned%20%26%20Packaged%20Food",
+      "sortOrder": 9126
+    },
+    {
+      "name": "Health & Organic Food — Organic Snacks & Honey",
+      "image": "https://placehold.co/480x320/png?text=Health%20%26%20Organic%20Food%20%E2%80%94%20Organic%20Snacks%20%26%20Honey",
+      "sortOrder": 9127
+    },
+    {
+      "name": "Health & Organic Food — Health Drinks & Nutrition",
+      "image": "https://placehold.co/480x320/png?text=Health%20%26%20Organic%20Food%20%E2%80%94%20Health%20Drinks%20%26%20Nutrition",
+      "sortOrder": 9128
+    },
+    {
+      "name": "Health & Organic Food — Natural Pantry Staples",
+      "image": "https://placehold.co/480x320/png?text=Health%20%26%20Organic%20Food%20%E2%80%94%20Natural%20Pantry%20Staples",
+      "sortOrder": 9129
+    },
+    {
+      "name": "Kitchenware & Plastics — Cookware & Utensils",
+      "image": "https://placehold.co/480x320/png?text=Kitchenware%20%26%20Plastics%20%E2%80%94%20Cookware%20%26%20Utensils",
+      "sortOrder": 9130
+    },
+    {
+      "name": "Kitchenware & Plastics — Food Storage & Plastics",
+      "image": "https://placehold.co/480x320/png?text=Kitchenware%20%26%20Plastics%20%E2%80%94%20Food%20Storage%20%26%20Plastics",
+      "sortOrder": 9131
+    },
+    {
+      "name": "Kitchenware & Plastics — Kitchen Cleaning Tools",
+      "image": "https://placehold.co/480x320/png?text=Kitchenware%20%26%20Plastics%20%E2%80%94%20Kitchen%20Cleaning%20Tools",
+      "sortOrder": 9132
+    },
+    {
+      "name": "Stationery — School & Office Supplies",
+      "image": "https://placehold.co/480x320/png?text=Stationery%20%E2%80%94%20School%20%26%20Office%20Supplies",
+      "sortOrder": 9133
+    },
+    {
+      "name": "Stationery — Writing & Paper",
+      "image": "https://placehold.co/480x320/png?text=Stationery%20%E2%80%94%20Writing%20%26%20Paper",
+      "sortOrder": 9134
+    },
+    {
+      "name": "Stationery — Art & Craft Supplies",
+      "image": "https://placehold.co/480x320/png?text=Stationery%20%E2%80%94%20Art%20%26%20Craft%20Supplies",
+      "sortOrder": 9135
+    },
+    {
+      "name": "Pet Care — Cat Food & Litter",
+      "image": "https://placehold.co/480x320/png?text=Pet%20Care%20%E2%80%94%20Cat%20Food%20%26%20Litter",
+      "sortOrder": 9136
+    },
+    {
+      "name": "Pet Care — Dog Food & Treats",
+      "image": "https://placehold.co/480x320/png?text=Pet%20Care%20%E2%80%94%20Dog%20Food%20%26%20Treats",
+      "sortOrder": 9137
+    },
+    {
+      "name": "Pet Care — Pet Hygiene & Accessories",
+      "image": "https://placehold.co/480x320/png?text=Pet%20Care%20%E2%80%94%20Pet%20Hygiene%20%26%20Accessories",
+      "sortOrder": 9138
+    },
+    {
+      "name": "Electrical & Basics — Bulbs & Batteries",
+      "image": "https://placehold.co/480x320/png?text=Electrical%20%26%20Basics%20%E2%80%94%20Bulbs%20%26%20Batteries",
+      "sortOrder": 9139
+    },
+    {
+      "name": "Electrical & Basics — Cables & Small Electrical",
+      "image": "https://placehold.co/480x320/png?text=Electrical%20%26%20Basics%20%E2%80%94%20Cables%20%26%20Small%20Electrical",
+      "sortOrder": 9140
+    },
+    {
+      "name": "Electrical & Basics — Household Basics",
+      "image": "https://placehold.co/480x320/png?text=Electrical%20%26%20Basics%20%E2%80%94%20Household%20Basics",
+      "sortOrder": 9141
+    },
+    {
+      "name": "Seasonal & Misc — Ramadan & Eid Essentials",
+      "image": "https://placehold.co/480x320/png?text=Seasonal%20%26%20Misc%20%E2%80%94%20Ramadan%20%26%20Eid%20Essentials",
+      "sortOrder": 9142
+    },
+    {
+      "name": "Seasonal & Misc — Gift Wrap & Party Supplies",
+      "image": "https://placehold.co/480x320/png?text=Seasonal%20%26%20Misc%20%E2%80%94%20Gift%20Wrap%20%26%20Party%20Supplies",
+      "sortOrder": 9143
+    },
+    {
+      "name": "Seasonal & Misc — Travel & Daily Misc",
+      "image": "https://placehold.co/480x320/png?text=Seasonal%20%26%20Misc%20%E2%80%94%20Travel%20%26%20Daily%20Misc",
+      "sortOrder": 9144
+    }
+  ],
+  "stores": [
+    {
+      "name": "FreshFly Demo Dhanmondi Super Shop",
+      "description": "[FreshFly seed: dummy-catalogue-v1] Demonstration neighbourhood super shop in Dhanmondi, Dhaka.",
+      "area": "Dhanmondi",
+      "city": "Dhaka",
+      "status": "verified"
+    },
+    {
+      "name": "FreshFly Demo Uttara Family Market",
+      "description": "[FreshFly seed: dummy-catalogue-v1] Demonstration family market in Uttara, Dhaka.",
+      "area": "Uttara",
+      "city": "Dhaka",
+      "status": "verified"
+    }
+  ],
+  "products": [
+    {
+      "name": "Chinigura Aromatic Rice 1 kg",
+      "sku": "FFDEMO-V1-0001",
+      "unit": "1 kg pack",
+      "description": "Chinigura Aromatic Rice 1 kg — Demo catalogue selection for staples & grains and everyday Bangladesh households. Pack size: 1 kg pack.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Chinigura%20Aromatic%20Rice%201%20kg"
+      ],
+      "pricePoisha": 17000,
+      "category": "Staples & Grains",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 24,
+      "status": "active",
+      "badges": [
+        "featured"
+      ]
+    },
+    {
+      "name": "Kalijira Rice 1 kg",
+      "sku": "FFDEMO-V1-0002",
+      "unit": "1 kg pack",
+      "description": "Kalijira Rice 1 kg — Demo catalogue selection for staples & grains and everyday Bangladesh households. Pack size: 1 kg pack.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Kalijira%20Rice%201%20kg"
+      ],
+      "pricePoisha": 16000,
+      "category": "Staples & Grains",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 30,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Brown Rice 1 kg",
+      "sku": "FFDEMO-V1-0003",
+      "unit": "1 kg pack",
+      "description": "Brown Rice 1 kg — Demo catalogue selection for staples & grains and everyday Bangladesh households. Pack size: 1 kg pack.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Brown%20Rice%201%20kg"
+      ],
+      "pricePoisha": 18000,
+      "category": "Staples & Grains",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 36,
+      "status": "active",
+      "badges": [
+        "trending"
+      ]
+    },
+    {
+      "name": "Miniket Rice 5 kg",
+      "sku": "FFDEMO-V1-0004",
+      "unit": "5 kg bag",
+      "description": "Miniket Rice 5 kg — Demo catalogue selection for staples & grains and everyday Bangladesh households. Pack size: 5 kg bag.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Miniket%20Rice%205%20kg"
+      ],
+      "pricePoisha": 41000,
+      "category": "Staples & Grains — Rice & Aromatic Rice",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 42,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Nazirshail Rice 5 kg",
+      "sku": "FFDEMO-V1-0005",
+      "unit": "5 kg bag",
+      "description": "Nazirshail Rice 5 kg — Demo catalogue selection for staples & grains and everyday Bangladesh households. Pack size: 5 kg bag.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Nazirshail%20Rice%205%20kg"
+      ],
+      "pricePoisha": 56000,
+      "category": "Staples & Grains — Rice & Aromatic Rice",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 50,
+      "status": "active",
+      "badges": [
+        "featured"
+      ]
+    },
+    {
+      "name": "Basmati Rice 1 kg",
+      "sku": "FFDEMO-V1-0006",
+      "unit": "1 kg pack",
+      "description": "Basmati Rice 1 kg — Demo catalogue selection for staples & grains and everyday Bangladesh households. Pack size: 1 kg pack.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Basmati%20Rice%201%20kg"
+      ],
+      "pricePoisha": 26000,
+      "compareAtPoisha": 30589,
+      "category": "Staples & Grains — Rice & Aromatic Rice",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 18,
+      "status": "active",
+      "badges": [
+        "sale"
+      ]
+    },
+    {
+      "name": "Masoor Dal 1 kg",
+      "sku": "FFDEMO-V1-0007",
+      "unit": "1 kg pack",
+      "description": "Masoor Dal 1 kg — Demo catalogue selection for staples & grains and everyday Bangladesh households. Pack size: 1 kg pack.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Masoor%20Dal%201%20kg"
+      ],
+      "pricePoisha": 16000,
+      "category": "Staples & Grains — Lentils & Pulses",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 24,
+      "status": "active",
+      "badges": [
+        "trending"
+      ]
+    },
+    {
+      "name": "Mung Dal 1 kg",
+      "sku": "FFDEMO-V1-0008",
+      "unit": "1 kg pack",
+      "description": "Mung Dal 1 kg — Demo catalogue selection for staples & grains and everyday Bangladesh households. Pack size: 1 kg pack.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Mung%20Dal%201%20kg"
+      ],
+      "pricePoisha": 22000,
+      "category": "Staples & Grains — Lentils & Pulses",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 30,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Kabuli Chickpeas 1 kg",
+      "sku": "FFDEMO-V1-0009",
+      "unit": "1 kg pack",
+      "description": "Kabuli Chickpeas 1 kg — Demo catalogue selection for staples & grains and everyday Bangladesh households. Pack size: 1 kg pack.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Kabuli%20Chickpeas%201%20kg"
+      ],
+      "pricePoisha": 14500,
+      "category": "Staples & Grains — Lentils & Pulses",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 36,
+      "status": "active",
+      "badges": [
+        "featured"
+      ]
+    },
+    {
+      "name": "Whole Wheat Atta 2 kg",
+      "sku": "FFDEMO-V1-0010",
+      "unit": "2 kg pack",
+      "description": "Whole Wheat Atta 2 kg — Demo catalogue selection for staples & grains and everyday Bangladesh households. Pack size: 2 kg pack.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Whole%20Wheat%20Atta%202%20kg"
+      ],
+      "pricePoisha": 13000,
+      "category": "Staples & Grains — Flour, Atta & Grains",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 42,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Maida Flour 1 kg",
+      "sku": "FFDEMO-V1-0011",
+      "unit": "1 kg pack",
+      "description": "Maida Flour 1 kg — Demo catalogue selection for staples & grains and everyday Bangladesh households. Pack size: 1 kg pack.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Maida%20Flour%201%20kg"
+      ],
+      "pricePoisha": 7500,
+      "category": "Staples & Grains — Flour, Atta & Grains",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 50,
+      "status": "active",
+      "badges": [
+        "trending"
+      ]
+    },
+    {
+      "name": "Suji Semolina 500 g",
+      "sku": "FFDEMO-V1-0012",
+      "unit": "500 g pack",
+      "description": "Suji Semolina 500 g — Demo catalogue selection for staples & grains and everyday Bangladesh households. Pack size: 500 g pack.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Suji%20Semolina%20500%20g"
+      ],
+      "pricePoisha": 5500,
+      "compareAtPoisha": 6875,
+      "category": "Staples & Grains — Flour, Atta & Grains",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 18,
+      "status": "active",
+      "badges": [
+        "sale"
+      ]
+    },
+    {
+      "name": "Local Potato 1 kg",
+      "sku": "FFDEMO-V1-0013",
+      "unit": "1 kg",
+      "description": "Local Potato 1 kg — Demo catalogue selection for fresh produce and everyday Bangladesh households. Pack size: 1 kg.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Local%20Potato%201%20kg"
+      ],
+      "pricePoisha": 4500,
+      "category": "Fresh Produce",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 24,
+      "status": "active",
+      "badges": [
+        "featured"
+      ]
+    },
+    {
+      "name": "Red Onion 1 kg",
+      "sku": "FFDEMO-V1-0014",
+      "unit": "1 kg",
+      "description": "Red Onion 1 kg — Demo catalogue selection for fresh produce and everyday Bangladesh households. Pack size: 1 kg.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Red%20Onion%201%20kg"
+      ],
+      "pricePoisha": 8500,
+      "category": "Fresh Produce",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 30,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Ripe Tomato 1 kg",
+      "sku": "FFDEMO-V1-0015",
+      "unit": "1 kg",
+      "description": "Ripe Tomato 1 kg — Demo catalogue selection for fresh produce and everyday Bangladesh households. Pack size: 1 kg.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Ripe%20Tomato%201%20kg"
+      ],
+      "pricePoisha": 7000,
+      "category": "Fresh Produce",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 36,
+      "status": "active",
+      "badges": [
+        "trending"
+      ]
+    },
+    {
+      "name": "Carrot 1 kg",
+      "sku": "FFDEMO-V1-0016",
+      "unit": "1 kg",
+      "description": "Carrot 1 kg — Demo catalogue selection for fresh produce and everyday Bangladesh households. Pack size: 1 kg.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Carrot%201%20kg"
+      ],
+      "pricePoisha": 11000,
+      "category": "Fresh Produce — Vegetables",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 42,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Eggplant 1 kg",
+      "sku": "FFDEMO-V1-0017",
+      "unit": "1 kg",
+      "description": "Eggplant 1 kg — Demo catalogue selection for fresh produce and everyday Bangladesh households. Pack size: 1 kg.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Eggplant%201%20kg"
+      ],
+      "pricePoisha": 6500,
+      "category": "Fresh Produce — Vegetables",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 50,
+      "status": "active",
+      "badges": [
+        "featured"
+      ]
+    },
+    {
+      "name": "Cucumber 1 kg",
+      "sku": "FFDEMO-V1-0018",
+      "unit": "1 kg",
+      "description": "Cucumber 1 kg — Demo catalogue selection for fresh produce and everyday Bangladesh households. Pack size: 1 kg.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Cucumber%201%20kg"
+      ],
+      "pricePoisha": 7500,
+      "compareAtPoisha": 10000,
+      "category": "Fresh Produce — Vegetables",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 18,
+      "status": "active",
+      "badges": [
+        "sale"
+      ]
+    },
+    {
+      "name": "Green Papaya 1 kg",
+      "sku": "FFDEMO-V1-0019",
+      "unit": "1 kg",
+      "description": "Green Papaya 1 kg — Demo catalogue selection for fresh produce and everyday Bangladesh households. Pack size: 1 kg.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Green%20Papaya%201%20kg"
+      ],
+      "pricePoisha": 7000,
+      "category": "Fresh Produce — Fruits",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 24,
+      "status": "active",
+      "badges": [
+        "trending"
+      ]
+    },
+    {
+      "name": "Red Apple 1 kg",
+      "sku": "FFDEMO-V1-0020",
+      "unit": "1 kg",
+      "description": "Red Apple 1 kg — Demo catalogue selection for fresh produce and everyday Bangladesh households. Pack size: 1 kg.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Red%20Apple%201%20kg"
+      ],
+      "pricePoisha": 33000,
+      "category": "Fresh Produce — Fruits",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 30,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Sweet Orange 1 kg",
+      "sku": "FFDEMO-V1-0021",
+      "unit": "1 kg",
+      "description": "Sweet Orange 1 kg — Demo catalogue selection for fresh produce and everyday Bangladesh households. Pack size: 1 kg.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Sweet%20Orange%201%20kg"
+      ],
+      "pricePoisha": 20000,
+      "category": "Fresh Produce — Fruits",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 36,
+      "status": "active",
+      "badges": [
+        "featured"
+      ]
+    },
+    {
+      "name": "Green Chili 250 g",
+      "sku": "FFDEMO-V1-0022",
+      "unit": "250 g",
+      "description": "Green Chili 250 g — Demo catalogue selection for fresh produce and everyday Bangladesh households. Pack size: 250 g.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Green%20Chili%20250%20g"
+      ],
+      "pricePoisha": 4500,
+      "category": "Fresh Produce — Herbs & Spices",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 42,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Fresh Ginger 500 g",
+      "sku": "FFDEMO-V1-0023",
+      "unit": "500 g",
+      "description": "Fresh Ginger 500 g — Demo catalogue selection for fresh produce and everyday Bangladesh households. Pack size: 500 g.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Fresh%20Ginger%20500%20g"
+      ],
+      "pricePoisha": 12000,
+      "category": "Fresh Produce — Herbs & Spices",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 50,
+      "status": "active",
+      "badges": [
+        "trending"
+      ]
+    },
+    {
+      "name": "Coriander Leaves 1 bunch",
+      "sku": "FFDEMO-V1-0024",
+      "unit": "1 bunch",
+      "description": "Coriander Leaves 1 bunch — Demo catalogue selection for fresh produce and everyday Bangladesh households. Pack size: 1 bunch.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Coriander%20Leaves%201%20bunch"
+      ],
+      "pricePoisha": 2500,
+      "compareAtPoisha": 2841,
+      "category": "Fresh Produce — Herbs & Spices",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 18,
+      "status": "active",
+      "badges": [
+        "sale"
+      ]
+    },
+    {
+      "name": "Pasteurized Milk 1 L",
+      "sku": "FFDEMO-V1-0025",
+      "unit": "1 L carton",
+      "description": "Pasteurized Milk 1 L — Demo catalogue selection for dairy & bakery and everyday Bangladesh households. Pack size: 1 L carton.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Pasteurized%20Milk%201%20L"
+      ],
+      "pricePoisha": 11000,
+      "category": "Dairy & Bakery",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 24,
+      "status": "active",
+      "badges": [
+        "featured"
+      ]
+    },
+    {
+      "name": "Farm Eggs 12 pcs",
+      "sku": "FFDEMO-V1-0026",
+      "unit": "12 pieces",
+      "description": "Farm Eggs 12 pcs — Demo catalogue selection for dairy & bakery and everyday Bangladesh households. Pack size: 12 pieces.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Farm%20Eggs%2012%20pcs"
+      ],
+      "pricePoisha": 16000,
+      "category": "Dairy & Bakery",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 30,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Deshi Ghee 200 g",
+      "sku": "FFDEMO-V1-0027",
+      "unit": "200 g jar",
+      "description": "Deshi Ghee 200 g — Demo catalogue selection for dairy & bakery and everyday Bangladesh households. Pack size: 200 g jar.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Deshi%20Ghee%20200%20g"
+      ],
+      "pricePoisha": 35000,
+      "category": "Dairy & Bakery",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 36,
+      "status": "active",
+      "badges": [
+        "trending"
+      ]
+    },
+    {
+      "name": "UHT Milk 1 L",
+      "sku": "FFDEMO-V1-0028",
+      "unit": "1 L carton",
+      "description": "UHT Milk 1 L — Demo catalogue selection for dairy & bakery and everyday Bangladesh households. Pack size: 1 L carton.",
+      "images": [
+        "https://placehold.co/600x600/png?text=UHT%20Milk%201%20L"
+      ],
+      "pricePoisha": 12000,
+      "category": "Dairy & Bakery — Milk & Cream",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 42,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Full Cream Milk Powder 500 g",
+      "sku": "FFDEMO-V1-0029",
+      "unit": "500 g tin",
+      "description": "Full Cream Milk Powder 500 g — Demo catalogue selection for dairy & bakery and everyday Bangladesh households. Pack size: 500 g tin.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Full%20Cream%20Milk%20Powder%20500%20g"
+      ],
+      "pricePoisha": 45000,
+      "category": "Dairy & Bakery — Milk & Cream",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 50,
+      "status": "active",
+      "badges": [
+        "featured"
+      ]
+    },
+    {
+      "name": "Fresh Cream 200 ml",
+      "sku": "FFDEMO-V1-0030",
+      "unit": "200 ml pack",
+      "description": "Fresh Cream 200 ml — Demo catalogue selection for dairy & bakery and everyday Bangladesh households. Pack size: 200 ml pack.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Fresh%20Cream%20200%20ml"
+      ],
+      "pricePoisha": 18000,
+      "compareAtPoisha": 20000,
+      "category": "Dairy & Bakery — Milk & Cream",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 18,
+      "status": "active",
+      "badges": [
+        "sale"
+      ]
+    },
+    {
+      "name": "Mishti Doi 500 g",
+      "sku": "FFDEMO-V1-0031",
+      "unit": "500 g tub",
+      "description": "Mishti Doi 500 g — Demo catalogue selection for dairy & bakery and everyday Bangladesh households. Pack size: 500 g tub.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Mishti%20Doi%20500%20g"
+      ],
+      "pricePoisha": 16000,
+      "category": "Dairy & Bakery — Yogurt, Cheese & Butter",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 24,
+      "status": "active",
+      "badges": [
+        "trending"
+      ]
+    },
+    {
+      "name": "Cheese Slices 200 g",
+      "sku": "FFDEMO-V1-0032",
+      "unit": "200 g pack",
+      "description": "Cheese Slices 200 g — Demo catalogue selection for dairy & bakery and everyday Bangladesh households. Pack size: 200 g pack.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Cheese%20Slices%20200%20g"
+      ],
+      "pricePoisha": 28000,
+      "category": "Dairy & Bakery — Yogurt, Cheese & Butter",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 30,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Salted Butter 200 g",
+      "sku": "FFDEMO-V1-0033",
+      "unit": "200 g pack",
+      "description": "Salted Butter 200 g — Demo catalogue selection for dairy & bakery and everyday Bangladesh households. Pack size: 200 g pack.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Salted%20Butter%20200%20g"
+      ],
+      "pricePoisha": 26000,
+      "category": "Dairy & Bakery — Yogurt, Cheese & Butter",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 36,
+      "status": "active",
+      "badges": [
+        "featured"
+      ]
+    },
+    {
+      "name": "White Bread 400 g",
+      "sku": "FFDEMO-V1-0034",
+      "unit": "400 g loaf",
+      "description": "White Bread 400 g — Demo catalogue selection for dairy & bakery and everyday Bangladesh households. Pack size: 400 g loaf.",
+      "images": [
+        "https://placehold.co/600x600/png?text=White%20Bread%20400%20g"
+      ],
+      "pricePoisha": 7000,
+      "category": "Dairy & Bakery — Bread & Bakery",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 42,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Brown Bread 400 g",
+      "sku": "FFDEMO-V1-0035",
+      "unit": "400 g loaf",
+      "description": "Brown Bread 400 g — Demo catalogue selection for dairy & bakery and everyday Bangladesh households. Pack size: 400 g loaf.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Brown%20Bread%20400%20g"
+      ],
+      "pricePoisha": 9000,
+      "category": "Dairy & Bakery — Bread & Bakery",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 50,
+      "status": "active",
+      "badges": [
+        "trending"
+      ]
+    },
+    {
+      "name": "Burger Buns 4 pcs",
+      "sku": "FFDEMO-V1-0036",
+      "unit": "4 pieces",
+      "description": "Burger Buns 4 pcs — Demo catalogue selection for dairy & bakery and everyday Bangladesh households. Pack size: 4 pieces.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Burger%20Buns%204%20pcs"
+      ],
+      "pricePoisha": 6500,
+      "compareAtPoisha": 7648,
+      "category": "Dairy & Bakery — Bread & Bakery",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 18,
+      "status": "active",
+      "badges": [
+        "sale"
+      ]
+    },
+    {
+      "name": "Frozen Chicken Sausages 250 g",
+      "sku": "FFDEMO-V1-0037",
+      "unit": "250 g pack",
+      "description": "Frozen Chicken Sausages 250 g — Demo catalogue selection for frozen & ready-to-cook and everyday Bangladesh households. Pack size: 250 g pack.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Frozen%20Chicken%20Sausages%20250%20g"
+      ],
+      "pricePoisha": 21000,
+      "category": "Frozen & Ready-to-Cook",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 24,
+      "status": "active",
+      "badges": [
+        "featured"
+      ]
+    },
+    {
+      "name": "Frozen Mixed Vegetables 500 g",
+      "sku": "FFDEMO-V1-0038",
+      "unit": "500 g pack",
+      "description": "Frozen Mixed Vegetables 500 g — Demo catalogue selection for frozen & ready-to-cook and everyday Bangladesh households. Pack size: 500 g pack.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Frozen%20Mixed%20Vegetables%20500%20g"
+      ],
+      "pricePoisha": 18000,
+      "category": "Frozen & Ready-to-Cook",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 30,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Frozen Tilapia Fillets 500 g",
+      "sku": "FFDEMO-V1-0039",
+      "unit": "500 g pack",
+      "description": "Frozen Tilapia Fillets 500 g — Demo catalogue selection for frozen & ready-to-cook and everyday Bangladesh households. Pack size: 500 g pack.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Frozen%20Tilapia%20Fillets%20500%20g"
+      ],
+      "pricePoisha": 26000,
+      "category": "Frozen & Ready-to-Cook",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 36,
+      "status": "active",
+      "badges": [
+        "trending"
+      ]
+    },
+    {
+      "name": "Plain Frozen Paratha 20 pcs",
+      "sku": "FFDEMO-V1-0040",
+      "unit": "20 pieces",
+      "description": "Plain Frozen Paratha 20 pcs — Demo catalogue selection for frozen & ready-to-cook and everyday Bangladesh households. Pack size: 20 pieces.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Plain%20Frozen%20Paratha%2020%20pcs"
+      ],
+      "pricePoisha": 31000,
+      "category": "Frozen & Ready-to-Cook — Frozen Paratha & Breads",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 42,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Lachha Paratha 10 pcs",
+      "sku": "FFDEMO-V1-0041",
+      "unit": "10 pieces",
+      "description": "Lachha Paratha 10 pcs — Demo catalogue selection for frozen & ready-to-cook and everyday Bangladesh households. Pack size: 10 pieces.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Lachha%20Paratha%2010%20pcs"
+      ],
+      "pricePoisha": 19000,
+      "category": "Frozen & Ready-to-Cook — Frozen Paratha & Breads",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 50,
+      "status": "active",
+      "badges": [
+        "featured"
+      ]
+    },
+    {
+      "name": "Whole Wheat Paratha 10 pcs",
+      "sku": "FFDEMO-V1-0042",
+      "unit": "10 pieces",
+      "description": "Whole Wheat Paratha 10 pcs — Demo catalogue selection for frozen & ready-to-cook and everyday Bangladesh households. Pack size: 10 pieces.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Whole%20Wheat%20Paratha%2010%20pcs"
+      ],
+      "pricePoisha": 22000,
+      "compareAtPoisha": 27500,
+      "category": "Frozen & Ready-to-Cook — Frozen Paratha & Breads",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 18,
+      "status": "active",
+      "badges": [
+        "sale"
+      ]
+    },
+    {
+      "name": "Chicken Nuggets 500 g",
+      "sku": "FFDEMO-V1-0043",
+      "unit": "500 g pack",
+      "description": "Chicken Nuggets 500 g — Demo catalogue selection for frozen & ready-to-cook and everyday Bangladesh households. Pack size: 500 g pack.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Chicken%20Nuggets%20500%20g"
+      ],
+      "pricePoisha": 42000,
+      "category": "Frozen & Ready-to-Cook — Frozen Snacks & Appetizers",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 24,
+      "status": "active",
+      "badges": [
+        "trending"
+      ]
+    },
+    {
+      "name": "Vegetable Samosa 10 pcs",
+      "sku": "FFDEMO-V1-0044",
+      "unit": "10 pieces",
+      "description": "Vegetable Samosa 10 pcs — Demo catalogue selection for frozen & ready-to-cook and everyday Bangladesh households. Pack size: 10 pieces.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Vegetable%20Samosa%2010%20pcs"
+      ],
+      "pricePoisha": 23000,
+      "category": "Frozen & Ready-to-Cook — Frozen Snacks & Appetizers",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 30,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Chicken Spring Rolls 10 pcs",
+      "sku": "FFDEMO-V1-0045",
+      "unit": "10 pieces",
+      "description": "Chicken Spring Rolls 10 pcs — Demo catalogue selection for frozen & ready-to-cook and everyday Bangladesh households. Pack size: 10 pieces.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Chicken%20Spring%20Rolls%2010%20pcs"
+      ],
+      "pricePoisha": 28000,
+      "category": "Frozen & Ready-to-Cook — Frozen Snacks & Appetizers",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 36,
+      "status": "active",
+      "badges": [
+        "featured"
+      ]
+    },
+    {
+      "name": "Chicken Breast 500 g",
+      "sku": "FFDEMO-V1-0046",
+      "unit": "500 g pack",
+      "description": "Chicken Breast 500 g — Demo catalogue selection for frozen & ready-to-cook and everyday Bangladesh households. Pack size: 500 g pack.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Chicken%20Breast%20500%20g"
+      ],
+      "pricePoisha": 24000,
+      "category": "Frozen & Ready-to-Cook — Frozen Meat & Seafood",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 42,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Peeled Shrimp 500 g",
+      "sku": "FFDEMO-V1-0047",
+      "unit": "500 g pack",
+      "description": "Peeled Shrimp 500 g — Demo catalogue selection for frozen & ready-to-cook and everyday Bangladesh households. Pack size: 500 g pack.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Peeled%20Shrimp%20500%20g"
+      ],
+      "pricePoisha": 58000,
+      "category": "Frozen & Ready-to-Cook — Frozen Meat & Seafood",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 50,
+      "status": "active",
+      "badges": [
+        "trending"
+      ]
+    },
+    {
+      "name": "Basa Fish Fillet 500 g",
+      "sku": "FFDEMO-V1-0048",
+      "unit": "500 g pack",
+      "description": "Basa Fish Fillet 500 g — Demo catalogue selection for frozen & ready-to-cook and everyday Bangladesh households. Pack size: 500 g pack.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Basa%20Fish%20Fillet%20500%20g"
+      ],
+      "pricePoisha": 31000,
+      "compareAtPoisha": 41334,
+      "category": "Frozen & Ready-to-Cook — Frozen Meat & Seafood",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 18,
+      "status": "active",
+      "badges": [
+        "sale"
+      ]
+    },
+    {
+      "name": "Potato Chips 35 g",
+      "sku": "FFDEMO-V1-0049",
+      "unit": "35 g pack",
+      "description": "Potato Chips 35 g — Demo catalogue selection for snacks & beverages and everyday Bangladesh households. Pack size: 35 g pack.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Potato%20Chips%2035%20g"
+      ],
+      "pricePoisha": 3500,
+      "category": "Snacks & Beverages",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 24,
+      "status": "active",
+      "badges": [
+        "featured"
+      ]
+    },
+    {
+      "name": "Chicken Instant Noodles 70 g",
+      "sku": "FFDEMO-V1-0050",
+      "unit": "70 g pack",
+      "description": "Chicken Instant Noodles 70 g — Demo catalogue selection for snacks & beverages and everyday Bangladesh households. Pack size: 70 g pack.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Chicken%20Instant%20Noodles%2070%20g"
+      ],
+      "pricePoisha": 3000,
+      "category": "Snacks & Beverages",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 30,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Milk Chocolate Bar 45 g",
+      "sku": "FFDEMO-V1-0051",
+      "unit": "45 g bar",
+      "description": "Milk Chocolate Bar 45 g — Demo catalogue selection for snacks & beverages and everyday Bangladesh households. Pack size: 45 g bar.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Milk%20Chocolate%20Bar%2045%20g"
+      ],
+      "pricePoisha": 6500,
+      "category": "Snacks & Beverages",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 36,
+      "status": "active",
+      "badges": [
+        "trending"
+      ]
+    },
+    {
+      "name": "Chanachur 300 g",
+      "sku": "FFDEMO-V1-0052",
+      "unit": "300 g pack",
+      "description": "Chanachur 300 g — Demo catalogue selection for snacks & beverages and everyday Bangladesh households. Pack size: 300 g pack.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Chanachur%20300%20g"
+      ],
+      "pricePoisha": 10000,
+      "category": "Snacks & Beverages — Chips, Biscuits & Sweets",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 42,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Butter Biscuits 300 g",
+      "sku": "FFDEMO-V1-0053",
+      "unit": "300 g pack",
+      "description": "Butter Biscuits 300 g — Demo catalogue selection for snacks & beverages and everyday Bangladesh households. Pack size: 300 g pack.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Butter%20Biscuits%20300%20g"
+      ],
+      "pricePoisha": 8500,
+      "category": "Snacks & Beverages — Chips, Biscuits & Sweets",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 50,
+      "status": "active",
+      "badges": [
+        "featured"
+      ]
+    },
+    {
+      "name": "Chocolate Wafer Pack 150 g",
+      "sku": "FFDEMO-V1-0054",
+      "unit": "150 g pack",
+      "description": "Chocolate Wafer Pack 150 g — Demo catalogue selection for snacks & beverages and everyday Bangladesh households. Pack size: 150 g pack.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Chocolate%20Wafer%20Pack%20150%20g"
+      ],
+      "pricePoisha": 12000,
+      "compareAtPoisha": 13637,
+      "category": "Snacks & Beverages — Chips, Biscuits & Sweets",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 18,
+      "status": "active",
+      "badges": [
+        "sale"
+      ]
+    },
+    {
+      "name": "Black Tea Leaves 200 g",
+      "sku": "FFDEMO-V1-0055",
+      "unit": "200 g pack",
+      "description": "Black Tea Leaves 200 g — Demo catalogue selection for snacks & beverages and everyday Bangladesh households. Pack size: 200 g pack.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Black%20Tea%20Leaves%20200%20g"
+      ],
+      "pricePoisha": 19000,
+      "category": "Snacks & Beverages — Tea & Coffee",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 24,
+      "status": "active",
+      "badges": [
+        "trending"
+      ]
+    },
+    {
+      "name": "Instant Coffee 100 g",
+      "sku": "FFDEMO-V1-0056",
+      "unit": "100 g jar",
+      "description": "Instant Coffee 100 g — Demo catalogue selection for snacks & beverages and everyday Bangladesh households. Pack size: 100 g jar.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Instant%20Coffee%20100%20g"
+      ],
+      "pricePoisha": 42000,
+      "category": "Snacks & Beverages — Tea & Coffee",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 30,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Green Tea 25 Bags",
+      "sku": "FFDEMO-V1-0057",
+      "unit": "25 bags",
+      "description": "Green Tea 25 Bags — Demo catalogue selection for snacks & beverages and everyday Bangladesh households. Pack size: 25 bags.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Green%20Tea%2025%20Bags"
+      ],
+      "pricePoisha": 23000,
+      "category": "Snacks & Beverages — Tea & Coffee",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 36,
+      "status": "active",
+      "badges": [
+        "featured"
+      ]
+    },
+    {
+      "name": "Mango Fruit Drink 1 L",
+      "sku": "FFDEMO-V1-0058",
+      "unit": "1 L carton",
+      "description": "Mango Fruit Drink 1 L — Demo catalogue selection for snacks & beverages and everyday Bangladesh households. Pack size: 1 L carton.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Mango%20Fruit%20Drink%201%20L"
+      ],
+      "pricePoisha": 12000,
+      "category": "Snacks & Beverages — Juice & Soft Drinks",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 42,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Orange Juice 1 L",
+      "sku": "FFDEMO-V1-0059",
+      "unit": "1 L carton",
+      "description": "Orange Juice 1 L — Demo catalogue selection for snacks & beverages and everyday Bangladesh households. Pack size: 1 L carton.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Orange%20Juice%201%20L"
+      ],
+      "pricePoisha": 15500,
+      "category": "Snacks & Beverages — Juice & Soft Drinks",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 50,
+      "status": "active",
+      "badges": [
+        "trending"
+      ]
+    },
+    {
+      "name": "Lemon Soft Drink 1 L",
+      "sku": "FFDEMO-V1-0060",
+      "unit": "1 L bottle",
+      "description": "Lemon Soft Drink 1 L — Demo catalogue selection for snacks & beverages and everyday Bangladesh households. Pack size: 1 L bottle.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Lemon%20Soft%20Drink%201%20L"
+      ],
+      "pricePoisha": 7500,
+      "compareAtPoisha": 8334,
+      "category": "Snacks & Beverages — Juice & Soft Drinks",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 18,
+      "status": "active",
+      "badges": [
+        "sale"
+      ]
+    },
+    {
+      "name": "Daily Care Shampoo 180 ml",
+      "sku": "FFDEMO-V1-0061",
+      "unit": "180 ml bottle",
+      "description": "Daily Care Shampoo 180 ml — Demo catalogue selection for personal care and everyday Bangladesh households. Pack size: 180 ml bottle.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Daily%20Care%20Shampoo%20180%20ml"
+      ],
+      "pricePoisha": 21000,
+      "category": "Personal Care",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 24,
+      "status": "active",
+      "badges": [
+        "featured"
+      ]
+    },
+    {
+      "name": "Moisturizing Bath Soap 100 g",
+      "sku": "FFDEMO-V1-0062",
+      "unit": "100 g bar",
+      "description": "Moisturizing Bath Soap 100 g — Demo catalogue selection for personal care and everyday Bangladesh households. Pack size: 100 g bar.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Moisturizing%20Bath%20Soap%20100%20g"
+      ],
+      "pricePoisha": 6500,
+      "category": "Personal Care",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 30,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Fluoride Toothpaste 150 g",
+      "sku": "FFDEMO-V1-0063",
+      "unit": "150 g tube",
+      "description": "Fluoride Toothpaste 150 g — Demo catalogue selection for personal care and everyday Bangladesh households. Pack size: 150 g tube.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Fluoride%20Toothpaste%20150%20g"
+      ],
+      "pricePoisha": 13500,
+      "category": "Personal Care",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 36,
+      "status": "active",
+      "badges": [
+        "trending"
+      ]
+    },
+    {
+      "name": "Coconut Hair Oil 200 ml",
+      "sku": "FFDEMO-V1-0064",
+      "unit": "200 ml bottle",
+      "description": "Coconut Hair Oil 200 ml — Demo catalogue selection for personal care and everyday Bangladesh households. Pack size: 200 ml bottle.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Coconut%20Hair%20Oil%20200%20ml"
+      ],
+      "pricePoisha": 13000,
+      "category": "Personal Care — Hair Care",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 42,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Hair Conditioner 180 ml",
+      "sku": "FFDEMO-V1-0065",
+      "unit": "180 ml bottle",
+      "description": "Hair Conditioner 180 ml — Demo catalogue selection for personal care and everyday Bangladesh households. Pack size: 180 ml bottle.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Hair%20Conditioner%20180%20ml"
+      ],
+      "pricePoisha": 22000,
+      "category": "Personal Care — Hair Care",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 50,
+      "status": "active",
+      "badges": [
+        "featured"
+      ]
+    },
+    {
+      "name": "Anti-Dandruff Shampoo 180 ml",
+      "sku": "FFDEMO-V1-0066",
+      "unit": "180 ml bottle",
+      "description": "Anti-Dandruff Shampoo 180 ml — Demo catalogue selection for personal care and everyday Bangladesh households. Pack size: 180 ml bottle.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Anti-Dandruff%20Shampoo%20180%20ml"
+      ],
+      "pricePoisha": 23500,
+      "compareAtPoisha": 27648,
+      "category": "Personal Care — Hair Care",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 18,
+      "status": "active",
+      "badges": [
+        "sale"
+      ]
+    },
+    {
+      "name": "Moisturizing Cream 100 g",
+      "sku": "FFDEMO-V1-0067",
+      "unit": "100 g jar",
+      "description": "Moisturizing Cream 100 g — Demo catalogue selection for personal care and everyday Bangladesh households. Pack size: 100 g jar.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Moisturizing%20Cream%20100%20g"
+      ],
+      "pricePoisha": 22000,
+      "category": "Personal Care — Skin Care & Bath",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 24,
+      "status": "active",
+      "badges": [
+        "trending"
+      ]
+    },
+    {
+      "name": "Body Lotion 200 ml",
+      "sku": "FFDEMO-V1-0068",
+      "unit": "200 ml bottle",
+      "description": "Body Lotion 200 ml — Demo catalogue selection for personal care and everyday Bangladesh households. Pack size: 200 ml bottle.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Body%20Lotion%20200%20ml"
+      ],
+      "pricePoisha": 26000,
+      "category": "Personal Care — Skin Care & Bath",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 30,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Gentle Face Wash 100 g",
+      "sku": "FFDEMO-V1-0069",
+      "unit": "100 g tube",
+      "description": "Gentle Face Wash 100 g — Demo catalogue selection for personal care and everyday Bangladesh households. Pack size: 100 g tube.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Gentle%20Face%20Wash%20100%20g"
+      ],
+      "pricePoisha": 19000,
+      "category": "Personal Care — Skin Care & Bath",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 36,
+      "status": "active",
+      "badges": [
+        "featured"
+      ]
+    },
+    {
+      "name": "Soft Toothbrush 2 pcs",
+      "sku": "FFDEMO-V1-0070",
+      "unit": "2 pieces",
+      "description": "Soft Toothbrush 2 pcs — Demo catalogue selection for personal care and everyday Bangladesh households. Pack size: 2 pieces.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Soft%20Toothbrush%202%20pcs"
+      ],
+      "pricePoisha": 9500,
+      "category": "Personal Care — Oral Care & Hygiene",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 42,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Mint Mouthwash 250 ml",
+      "sku": "FFDEMO-V1-0071",
+      "unit": "250 ml bottle",
+      "description": "Mint Mouthwash 250 ml — Demo catalogue selection for personal care and everyday Bangladesh households. Pack size: 250 ml bottle.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Mint%20Mouthwash%20250%20ml"
+      ],
+      "pricePoisha": 22000,
+      "category": "Personal Care — Oral Care & Hygiene",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 50,
+      "status": "active",
+      "badges": [
+        "trending"
+      ]
+    },
+    {
+      "name": "Sanitary Napkins 8 pcs",
+      "sku": "FFDEMO-V1-0072",
+      "unit": "8 pieces",
+      "description": "Sanitary Napkins 8 pcs — Demo catalogue selection for personal care and everyday Bangladesh households. Pack size: 8 pieces.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Sanitary%20Napkins%208%20pcs"
+      ],
+      "pricePoisha": 11500,
+      "compareAtPoisha": 14375,
+      "category": "Personal Care — Oral Care & Hygiene",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 18,
+      "status": "active",
+      "badges": [
+        "sale"
+      ]
+    },
+    {
+      "name": "Laundry Detergent Powder 1 kg",
+      "sku": "FFDEMO-V1-0073",
+      "unit": "1 kg pack",
+      "description": "Laundry Detergent Powder 1 kg — Demo catalogue selection for household & cleaning and everyday Bangladesh households. Pack size: 1 kg pack.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Laundry%20Detergent%20Powder%201%20kg"
+      ],
+      "pricePoisha": 19000,
+      "category": "Household & Cleaning",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 24,
+      "status": "active",
+      "badges": [
+        "featured"
+      ]
+    },
+    {
+      "name": "Dishwashing Liquid 500 ml",
+      "sku": "FFDEMO-V1-0074",
+      "unit": "500 ml bottle",
+      "description": "Dishwashing Liquid 500 ml — Demo catalogue selection for household & cleaning and everyday Bangladesh households. Pack size: 500 ml bottle.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Dishwashing%20Liquid%20500%20ml"
+      ],
+      "pricePoisha": 12000,
+      "category": "Household & Cleaning",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 30,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Toilet Cleaner 500 ml",
+      "sku": "FFDEMO-V1-0075",
+      "unit": "500 ml bottle",
+      "description": "Toilet Cleaner 500 ml — Demo catalogue selection for household & cleaning and everyday Bangladesh households. Pack size: 500 ml bottle.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Toilet%20Cleaner%20500%20ml"
+      ],
+      "pricePoisha": 11500,
+      "category": "Household & Cleaning",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 36,
+      "status": "active",
+      "badges": [
+        "trending"
+      ]
+    },
+    {
+      "name": "Laundry Soap Bar 250 g",
+      "sku": "FFDEMO-V1-0076",
+      "unit": "250 g bar",
+      "description": "Laundry Soap Bar 250 g — Demo catalogue selection for household & cleaning and everyday Bangladesh households. Pack size: 250 g bar.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Laundry%20Soap%20Bar%20250%20g"
+      ],
+      "pricePoisha": 4500,
+      "category": "Household & Cleaning — Laundry Care",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 42,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Fabric Softener 1 L",
+      "sku": "FFDEMO-V1-0077",
+      "unit": "1 L bottle",
+      "description": "Fabric Softener 1 L — Demo catalogue selection for household & cleaning and everyday Bangladesh households. Pack size: 1 L bottle.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Fabric%20Softener%201%20L"
+      ],
+      "pricePoisha": 28000,
+      "category": "Household & Cleaning — Laundry Care",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 50,
+      "status": "active",
+      "badges": [
+        "featured"
+      ]
+    },
+    {
+      "name": "Stain Remover 500 ml",
+      "sku": "FFDEMO-V1-0078",
+      "unit": "500 ml bottle",
+      "description": "Stain Remover 500 ml — Demo catalogue selection for household & cleaning and everyday Bangladesh households. Pack size: 500 ml bottle.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Stain%20Remover%20500%20ml"
+      ],
+      "pricePoisha": 16000,
+      "compareAtPoisha": 21334,
+      "category": "Household & Cleaning — Laundry Care",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 18,
+      "status": "active",
+      "badges": [
+        "sale"
+      ]
+    },
+    {
+      "name": "Dishwashing Bar 200 g",
+      "sku": "FFDEMO-V1-0079",
+      "unit": "200 g bar",
+      "description": "Dishwashing Bar 200 g — Demo catalogue selection for household & cleaning and everyday Bangladesh households. Pack size: 200 g bar.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Dishwashing%20Bar%20200%20g"
+      ],
+      "pricePoisha": 4500,
+      "category": "Household & Cleaning — Dishwashing & Surface Cleaning",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 24,
+      "status": "active",
+      "badges": [
+        "trending"
+      ]
+    },
+    {
+      "name": "Multi-Surface Cleaner 500 ml",
+      "sku": "FFDEMO-V1-0080",
+      "unit": "500 ml bottle",
+      "description": "Multi-Surface Cleaner 500 ml — Demo catalogue selection for household & cleaning and everyday Bangladesh households. Pack size: 500 ml bottle.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Multi-Surface%20Cleaner%20500%20ml"
+      ],
+      "pricePoisha": 13000,
+      "category": "Household & Cleaning — Dishwashing & Surface Cleaning",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 30,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Kitchen Degreaser 500 ml",
+      "sku": "FFDEMO-V1-0081",
+      "unit": "500 ml bottle",
+      "description": "Kitchen Degreaser 500 ml — Demo catalogue selection for household & cleaning and everyday Bangladesh households. Pack size: 500 ml bottle.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Kitchen%20Degreaser%20500%20ml"
+      ],
+      "pricePoisha": 14500,
+      "category": "Household & Cleaning — Dishwashing & Surface Cleaning",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 36,
+      "status": "active",
+      "badges": [
+        "featured"
+      ]
+    },
+    {
+      "name": "Toilet Tissue 4 Rolls",
+      "sku": "FFDEMO-V1-0082",
+      "unit": "4 rolls",
+      "description": "Toilet Tissue 4 Rolls — Demo catalogue selection for household & cleaning and everyday Bangladesh households. Pack size: 4 rolls.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Toilet%20Tissue%204%20Rolls"
+      ],
+      "pricePoisha": 18000,
+      "category": "Household & Cleaning — Tissue & Household Essentials",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 42,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Kitchen Towel 2 Rolls",
+      "sku": "FFDEMO-V1-0083",
+      "unit": "2 rolls",
+      "description": "Kitchen Towel 2 Rolls — Demo catalogue selection for household & cleaning and everyday Bangladesh households. Pack size: 2 rolls.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Kitchen%20Towel%202%20Rolls"
+      ],
+      "pricePoisha": 14000,
+      "category": "Household & Cleaning — Tissue & Household Essentials",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 50,
+      "status": "active",
+      "badges": [
+        "trending"
+      ]
+    },
+    {
+      "name": "Garbage Bags 30 pcs",
+      "sku": "FFDEMO-V1-0084",
+      "unit": "30 pieces",
+      "description": "Garbage Bags 30 pcs — Demo catalogue selection for household & cleaning and everyday Bangladesh households. Pack size: 30 pieces.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Garbage%20Bags%2030%20pcs"
+      ],
+      "pricePoisha": 10000,
+      "compareAtPoisha": 11364,
+      "category": "Household & Cleaning — Tissue & Household Essentials",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 18,
+      "status": "active",
+      "badges": [
+        "sale"
+      ]
+    },
+    {
+      "name": "Baby Diapers Medium 20 pcs",
+      "sku": "FFDEMO-V1-0085",
+      "unit": "20 pieces",
+      "description": "Baby Diapers Medium 20 pcs — Demo catalogue selection for baby care and everyday Bangladesh households. Pack size: 20 pieces.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Baby%20Diapers%20Medium%2020%20pcs"
+      ],
+      "pricePoisha": 42000,
+      "category": "Baby Care",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 24,
+      "status": "active",
+      "badges": [
+        "featured"
+      ]
+    },
+    {
+      "name": "Baby Wipes 80 pcs",
+      "sku": "FFDEMO-V1-0086",
+      "unit": "80 pieces",
+      "description": "Baby Wipes 80 pcs — Demo catalogue selection for baby care and everyday Bangladesh households. Pack size: 80 pieces.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Baby%20Wipes%2080%20pcs"
+      ],
+      "pricePoisha": 13000,
+      "category": "Baby Care",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 30,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Baby Lotion 200 ml",
+      "sku": "FFDEMO-V1-0087",
+      "unit": "200 ml bottle",
+      "description": "Baby Lotion 200 ml — Demo catalogue selection for baby care and everyday Bangladesh households. Pack size: 200 ml bottle.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Baby%20Lotion%20200%20ml"
+      ],
+      "pricePoisha": 22000,
+      "category": "Baby Care",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 36,
+      "status": "active",
+      "badges": [
+        "trending"
+      ]
+    },
+    {
+      "name": "Newborn Diapers 20 pcs",
+      "sku": "FFDEMO-V1-0088",
+      "unit": "20 pieces",
+      "description": "Newborn Diapers 20 pcs — Demo catalogue selection for baby care and everyday Bangladesh households. Pack size: 20 pieces.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Newborn%20Diapers%2020%20pcs"
+      ],
+      "pricePoisha": 40000,
+      "category": "Baby Care — Diapers & Wipes",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 42,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Pants Diapers Large 20 pcs",
+      "sku": "FFDEMO-V1-0089",
+      "unit": "20 pieces",
+      "description": "Pants Diapers Large 20 pcs — Demo catalogue selection for baby care and everyday Bangladesh households. Pack size: 20 pieces.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Pants%20Diapers%20Large%2020%20pcs"
+      ],
+      "pricePoisha": 48000,
+      "category": "Baby Care — Diapers & Wipes",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 50,
+      "status": "active",
+      "badges": [
+        "featured"
+      ]
+    },
+    {
+      "name": "Sensitive Baby Wipes 80 pcs",
+      "sku": "FFDEMO-V1-0090",
+      "unit": "80 pieces",
+      "description": "Sensitive Baby Wipes 80 pcs — Demo catalogue selection for baby care and everyday Bangladesh households. Pack size: 80 pieces.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Sensitive%20Baby%20Wipes%2080%20pcs"
+      ],
+      "pricePoisha": 16500,
+      "compareAtPoisha": 18334,
+      "category": "Baby Care — Diapers & Wipes",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 18,
+      "status": "active",
+      "badges": [
+        "sale"
+      ]
+    },
+    {
+      "name": "Rice Cereal 250 g",
+      "sku": "FFDEMO-V1-0091",
+      "unit": "250 g pack",
+      "description": "Rice Cereal 250 g — Demo catalogue selection for baby care and everyday Bangladesh households. Pack size: 250 g pack.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Rice%20Cereal%20250%20g"
+      ],
+      "pricePoisha": 19000,
+      "category": "Baby Care — Baby Food & Feeding",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 24,
+      "status": "active",
+      "badges": [
+        "trending"
+      ]
+    },
+    {
+      "name": "Fruit Puree 120 g",
+      "sku": "FFDEMO-V1-0092",
+      "unit": "120 g pouch",
+      "description": "Fruit Puree 120 g — Demo catalogue selection for baby care and everyday Bangladesh households. Pack size: 120 g pouch.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Fruit%20Puree%20120%20g"
+      ],
+      "pricePoisha": 12000,
+      "category": "Baby Care — Baby Food & Feeding",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 30,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Baby Feeding Bottle 125 ml",
+      "sku": "FFDEMO-V1-0093",
+      "unit": "125 ml bottle",
+      "description": "Baby Feeding Bottle 125 ml — Demo catalogue selection for baby care and everyday Bangladesh households. Pack size: 125 ml bottle.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Baby%20Feeding%20Bottle%20125%20ml"
+      ],
+      "pricePoisha": 22000,
+      "category": "Baby Care — Baby Food & Feeding",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 36,
+      "status": "active",
+      "badges": [
+        "featured"
+      ]
+    },
+    {
+      "name": "Tear-Free Baby Shampoo 200 ml",
+      "sku": "FFDEMO-V1-0094",
+      "unit": "200 ml bottle",
+      "description": "Tear-Free Baby Shampoo 200 ml — Demo catalogue selection for baby care and everyday Bangladesh households. Pack size: 200 ml bottle.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Tear-Free%20Baby%20Shampoo%20200%20ml"
+      ],
+      "pricePoisha": 23000,
+      "category": "Baby Care — Baby Bath & Care",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 42,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Gentle Baby Wash 200 ml",
+      "sku": "FFDEMO-V1-0095",
+      "unit": "200 ml bottle",
+      "description": "Gentle Baby Wash 200 ml — Demo catalogue selection for baby care and everyday Bangladesh households. Pack size: 200 ml bottle.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Gentle%20Baby%20Wash%20200%20ml"
+      ],
+      "pricePoisha": 21500,
+      "category": "Baby Care — Baby Bath & Care",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 50,
+      "status": "active",
+      "badges": [
+        "trending"
+      ]
+    },
+    {
+      "name": "Diaper Rash Cream 50 g",
+      "sku": "FFDEMO-V1-0096",
+      "unit": "50 g tube",
+      "description": "Diaper Rash Cream 50 g — Demo catalogue selection for baby care and everyday Bangladesh households. Pack size: 50 g tube.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Diaper%20Rash%20Cream%2050%20g"
+      ],
+      "pricePoisha": 18000,
+      "compareAtPoisha": 21177,
+      "category": "Baby Care — Baby Bath & Care",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 18,
+      "status": "active",
+      "badges": [
+        "sale"
+      ]
+    },
+    {
+      "name": "Tomato Ketchup 500 g",
+      "sku": "FFDEMO-V1-0097",
+      "unit": "500 g bottle",
+      "description": "Tomato Ketchup 500 g — Demo catalogue selection for sauces, pickles & canned food and everyday Bangladesh households. Pack size: 500 g bottle.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Tomato%20Ketchup%20500%20g"
+      ],
+      "pricePoisha": 14500,
+      "category": "Sauces, Pickles & Canned Food",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 24,
+      "status": "active",
+      "badges": [
+        "featured"
+      ]
+    },
+    {
+      "name": "Soy Sauce 300 ml",
+      "sku": "FFDEMO-V1-0098",
+      "unit": "300 ml bottle",
+      "description": "Soy Sauce 300 ml — Demo catalogue selection for sauces, pickles & canned food and everyday Bangladesh households. Pack size: 300 ml bottle.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Soy%20Sauce%20300%20ml"
+      ],
+      "pricePoisha": 11000,
+      "category": "Sauces, Pickles & Canned Food",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 30,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Chili Sauce 250 g",
+      "sku": "FFDEMO-V1-0099",
+      "unit": "250 g bottle",
+      "description": "Chili Sauce 250 g — Demo catalogue selection for sauces, pickles & canned food and everyday Bangladesh households. Pack size: 250 g bottle.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Chili%20Sauce%20250%20g"
+      ],
+      "pricePoisha": 12000,
+      "category": "Sauces, Pickles & Canned Food",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 36,
+      "status": "active",
+      "badges": [
+        "trending"
+      ]
+    },
+    {
+      "name": "Mayonnaise 250 g",
+      "sku": "FFDEMO-V1-0100",
+      "unit": "250 g jar",
+      "description": "Mayonnaise 250 g — Demo catalogue selection for sauces, pickles & canned food and everyday Bangladesh households. Pack size: 250 g jar.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Mayonnaise%20250%20g"
+      ],
+      "pricePoisha": 18000,
+      "category": "Sauces, Pickles & Canned Food — Sauces & Condiments",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 42,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Mustard Sauce 250 g",
+      "sku": "FFDEMO-V1-0101",
+      "unit": "250 g bottle",
+      "description": "Mustard Sauce 250 g — Demo catalogue selection for sauces, pickles & canned food and everyday Bangladesh households. Pack size: 250 g bottle.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Mustard%20Sauce%20250%20g"
+      ],
+      "pricePoisha": 13500,
+      "category": "Sauces, Pickles & Canned Food — Sauces & Condiments",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 50,
+      "status": "active",
+      "badges": [
+        "featured"
+      ]
+    },
+    {
+      "name": "Oyster-Flavour Sauce 200 ml",
+      "sku": "FFDEMO-V1-0102",
+      "unit": "200 ml bottle",
+      "description": "Oyster-Flavour Sauce 200 ml — Demo catalogue selection for sauces, pickles & canned food and everyday Bangladesh households. Pack size: 200 ml bottle.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Oyster-Flavour%20Sauce%20200%20ml"
+      ],
+      "pricePoisha": 20000,
+      "compareAtPoisha": 25000,
+      "category": "Sauces, Pickles & Canned Food — Sauces & Condiments",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 18,
+      "status": "active",
+      "badges": [
+        "sale"
+      ]
+    },
+    {
+      "name": "Mango Pickle 400 g",
+      "sku": "FFDEMO-V1-0103",
+      "unit": "400 g jar",
+      "description": "Mango Pickle 400 g — Demo catalogue selection for sauces, pickles & canned food and everyday Bangladesh households. Pack size: 400 g jar.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Mango%20Pickle%20400%20g"
+      ],
+      "pricePoisha": 15000,
+      "category": "Sauces, Pickles & Canned Food — Pickles & Chutneys",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 24,
+      "status": "active",
+      "badges": [
+        "trending"
+      ]
+    },
+    {
+      "name": "Olive Pickle 400 g",
+      "sku": "FFDEMO-V1-0104",
+      "unit": "400 g jar",
+      "description": "Olive Pickle 400 g — Demo catalogue selection for sauces, pickles & canned food and everyday Bangladesh households. Pack size: 400 g jar.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Olive%20Pickle%20400%20g"
+      ],
+      "pricePoisha": 17000,
+      "category": "Sauces, Pickles & Canned Food — Pickles & Chutneys",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 30,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Tamarind Chutney 250 g",
+      "sku": "FFDEMO-V1-0105",
+      "unit": "250 g jar",
+      "description": "Tamarind Chutney 250 g — Demo catalogue selection for sauces, pickles & canned food and everyday Bangladesh households. Pack size: 250 g jar.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Tamarind%20Chutney%20250%20g"
+      ],
+      "pricePoisha": 12500,
+      "category": "Sauces, Pickles & Canned Food — Pickles & Chutneys",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 36,
+      "status": "active",
+      "badges": [
+        "featured"
+      ]
+    },
+    {
+      "name": "Canned Sweet Corn 400 g",
+      "sku": "FFDEMO-V1-0106",
+      "unit": "400 g can",
+      "description": "Canned Sweet Corn 400 g — Demo catalogue selection for sauces, pickles & canned food and everyday Bangladesh households. Pack size: 400 g can.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Canned%20Sweet%20Corn%20400%20g"
+      ],
+      "pricePoisha": 16000,
+      "category": "Sauces, Pickles & Canned Food — Canned & Packaged Food",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 42,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Canned Tuna 185 g",
+      "sku": "FFDEMO-V1-0107",
+      "unit": "185 g can",
+      "description": "Canned Tuna 185 g — Demo catalogue selection for sauces, pickles & canned food and everyday Bangladesh households. Pack size: 185 g can.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Canned%20Tuna%20185%20g"
+      ],
+      "pricePoisha": 25000,
+      "category": "Sauces, Pickles & Canned Food — Canned & Packaged Food",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 50,
+      "status": "active",
+      "badges": [
+        "trending"
+      ]
+    },
+    {
+      "name": "Baked Beans 420 g",
+      "sku": "FFDEMO-V1-0108",
+      "unit": "420 g can",
+      "description": "Baked Beans 420 g — Demo catalogue selection for sauces, pickles & canned food and everyday Bangladesh households. Pack size: 420 g can.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Baked%20Beans%20420%20g"
+      ],
+      "pricePoisha": 18000,
+      "compareAtPoisha": 24000,
+      "category": "Sauces, Pickles & Canned Food — Canned & Packaged Food",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 18,
+      "status": "active",
+      "badges": [
+        "sale"
+      ]
+    },
+    {
+      "name": "Organic Brown Rice 1 kg",
+      "sku": "FFDEMO-V1-0109",
+      "unit": "1 kg pack",
+      "description": "Organic Brown Rice 1 kg — Demo catalogue selection for health & organic food and everyday Bangladesh households. Pack size: 1 kg pack.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Organic%20Brown%20Rice%201%20kg"
+      ],
+      "pricePoisha": 21000,
+      "category": "Health & Organic Food",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 24,
+      "status": "active",
+      "badges": [
+        "featured"
+      ]
+    },
+    {
+      "name": "Raw Honey 250 g",
+      "sku": "FFDEMO-V1-0110",
+      "unit": "250 g jar",
+      "description": "Raw Honey 250 g — Demo catalogue selection for health & organic food and everyday Bangladesh households. Pack size: 250 g jar.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Raw%20Honey%20250%20g"
+      ],
+      "pricePoisha": 45000,
+      "category": "Health & Organic Food",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 30,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Chia Seeds 250 g",
+      "sku": "FFDEMO-V1-0111",
+      "unit": "250 g pack",
+      "description": "Chia Seeds 250 g — Demo catalogue selection for health & organic food and everyday Bangladesh households. Pack size: 250 g pack.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Chia%20Seeds%20250%20g"
+      ],
+      "pricePoisha": 28000,
+      "category": "Health & Organic Food",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 36,
+      "status": "active",
+      "badges": [
+        "trending"
+      ]
+    },
+    {
+      "name": "Seedless Dates 500 g",
+      "sku": "FFDEMO-V1-0112",
+      "unit": "500 g pack",
+      "description": "Seedless Dates 500 g — Demo catalogue selection for health & organic food and everyday Bangladesh households. Pack size: 500 g pack.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Seedless%20Dates%20500%20g"
+      ],
+      "pricePoisha": 32000,
+      "category": "Health & Organic Food — Organic Snacks & Honey",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 42,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Rolled Oats 500 g",
+      "sku": "FFDEMO-V1-0113",
+      "unit": "500 g pack",
+      "description": "Rolled Oats 500 g — Demo catalogue selection for health & organic food and everyday Bangladesh households. Pack size: 500 g pack.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Rolled%20Oats%20500%20g"
+      ],
+      "pricePoisha": 26000,
+      "category": "Health & Organic Food — Organic Snacks & Honey",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 50,
+      "status": "active",
+      "badges": [
+        "featured"
+      ]
+    },
+    {
+      "name": "Mixed Nuts 250 g",
+      "sku": "FFDEMO-V1-0114",
+      "unit": "250 g pack",
+      "description": "Mixed Nuts 250 g — Demo catalogue selection for health & organic food and everyday Bangladesh households. Pack size: 250 g pack.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Mixed%20Nuts%20250%20g"
+      ],
+      "pricePoisha": 38000,
+      "compareAtPoisha": 43182,
+      "category": "Health & Organic Food — Organic Snacks & Honey",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 18,
+      "status": "active",
+      "badges": [
+        "sale"
+      ]
+    },
+    {
+      "name": "Malted Drink Powder 400 g",
+      "sku": "FFDEMO-V1-0115",
+      "unit": "400 g jar",
+      "description": "Malted Drink Powder 400 g — Demo catalogue selection for health & organic food and everyday Bangladesh households. Pack size: 400 g jar.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Malted%20Drink%20Powder%20400%20g"
+      ],
+      "pricePoisha": 36000,
+      "category": "Health & Organic Food — Health Drinks & Nutrition",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 24,
+      "status": "active",
+      "badges": [
+        "trending"
+      ]
+    },
+    {
+      "name": "Oral Saline Sachets 10 pcs",
+      "sku": "FFDEMO-V1-0116",
+      "unit": "10 sachets",
+      "description": "Oral Saline Sachets 10 pcs — Demo catalogue selection for health & organic food and everyday Bangladesh households. Pack size: 10 sachets.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Oral%20Saline%20Sachets%2010%20pcs"
+      ],
+      "pricePoisha": 5000,
+      "category": "Health & Organic Food — Health Drinks & Nutrition",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 30,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Multigrain Flour 1 kg",
+      "sku": "FFDEMO-V1-0117",
+      "unit": "1 kg pack",
+      "description": "Multigrain Flour 1 kg — Demo catalogue selection for health & organic food and everyday Bangladesh households. Pack size: 1 kg pack.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Multigrain%20Flour%201%20kg"
+      ],
+      "pricePoisha": 19000,
+      "category": "Health & Organic Food — Health Drinks & Nutrition",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 36,
+      "status": "active",
+      "badges": [
+        "featured"
+      ]
+    },
+    {
+      "name": "Organic Red Lentils 500 g",
+      "sku": "FFDEMO-V1-0118",
+      "unit": "500 g pack",
+      "description": "Organic Red Lentils 500 g — Demo catalogue selection for health & organic food and everyday Bangladesh households. Pack size: 500 g pack.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Organic%20Red%20Lentils%20500%20g"
+      ],
+      "pricePoisha": 15500,
+      "category": "Health & Organic Food — Natural Pantry Staples",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 42,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Pumpkin Seeds 200 g",
+      "sku": "FFDEMO-V1-0119",
+      "unit": "200 g pack",
+      "description": "Pumpkin Seeds 200 g — Demo catalogue selection for health & organic food and everyday Bangladesh households. Pack size: 200 g pack.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Pumpkin%20Seeds%20200%20g"
+      ],
+      "pricePoisha": 19000,
+      "category": "Health & Organic Food — Natural Pantry Staples",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 50,
+      "status": "active",
+      "badges": [
+        "trending"
+      ]
+    },
+    {
+      "name": "Flaxseed 250 g",
+      "sku": "FFDEMO-V1-0120",
+      "unit": "250 g pack",
+      "description": "Flaxseed 250 g — Demo catalogue selection for health & organic food and everyday Bangladesh households. Pack size: 250 g pack.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Flaxseed%20250%20g"
+      ],
+      "pricePoisha": 16000,
+      "compareAtPoisha": 17778,
+      "category": "Health & Organic Food — Natural Pantry Staples",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 18,
+      "status": "active",
+      "badges": [
+        "sale"
+      ]
+    },
+    {
+      "name": "Nonstick Frying Pan 24 cm",
+      "sku": "FFDEMO-V1-0121",
+      "unit": "1 piece",
+      "description": "Nonstick Frying Pan 24 cm — Demo catalogue selection for kitchenware & plastics and everyday Bangladesh households. Pack size: 1 piece.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Nonstick%20Frying%20Pan%2024%20cm"
+      ],
+      "pricePoisha": 75000,
+      "category": "Kitchenware & Plastics",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 24,
+      "status": "active",
+      "badges": [
+        "featured"
+      ]
+    },
+    {
+      "name": "Stainless Steel Saucepan 2 L",
+      "sku": "FFDEMO-V1-0122",
+      "unit": "2 L, 1 piece",
+      "description": "Stainless Steel Saucepan 2 L — Demo catalogue selection for kitchenware & plastics and everyday Bangladesh households. Pack size: 2 L, 1 piece.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Stainless%20Steel%20Saucepan%202%20L"
+      ],
+      "pricePoisha": 95000,
+      "category": "Kitchenware & Plastics",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 30,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Kitchen Knife 8 inch",
+      "sku": "FFDEMO-V1-0123",
+      "unit": "1 piece",
+      "description": "Kitchen Knife 8 inch — Demo catalogue selection for kitchenware & plastics and everyday Bangladesh households. Pack size: 1 piece.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Kitchen%20Knife%208%20inch"
+      ],
+      "pricePoisha": 42000,
+      "category": "Kitchenware & Plastics",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 36,
+      "status": "active",
+      "badges": [
+        "trending"
+      ]
+    },
+    {
+      "name": "Pressure Cooker 3 L",
+      "sku": "FFDEMO-V1-0124",
+      "unit": "3 L, 1 piece",
+      "description": "Pressure Cooker 3 L — Demo catalogue selection for kitchenware & plastics and everyday Bangladesh households. Pack size: 3 L, 1 piece.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Pressure%20Cooker%203%20L"
+      ],
+      "pricePoisha": 280000,
+      "category": "Kitchenware & Plastics — Cookware & Utensils",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 42,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Silicone Spatula",
+      "sku": "FFDEMO-V1-0125",
+      "unit": "1 piece",
+      "description": "Silicone Spatula — Demo catalogue selection for kitchenware & plastics and everyday Bangladesh households. Pack size: 1 piece.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Silicone%20Spatula"
+      ],
+      "pricePoisha": 18000,
+      "category": "Kitchenware & Plastics — Cookware & Utensils",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 50,
+      "status": "active",
+      "badges": [
+        "featured"
+      ]
+    },
+    {
+      "name": "Stainless Steel Ladle",
+      "sku": "FFDEMO-V1-0126",
+      "unit": "1 piece",
+      "description": "Stainless Steel Ladle — Demo catalogue selection for kitchenware & plastics and everyday Bangladesh households. Pack size: 1 piece.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Stainless%20Steel%20Ladle"
+      ],
+      "pricePoisha": 15000,
+      "compareAtPoisha": 17648,
+      "category": "Kitchenware & Plastics — Cookware & Utensils",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 18,
+      "status": "active",
+      "badges": [
+        "sale"
+      ]
+    },
+    {
+      "name": "Airtight Container Set 3 pcs",
+      "sku": "FFDEMO-V1-0127",
+      "unit": "3 pieces",
+      "description": "Airtight Container Set 3 pcs — Demo catalogue selection for kitchenware & plastics and everyday Bangladesh households. Pack size: 3 pieces.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Airtight%20Container%20Set%203%20pcs"
+      ],
+      "pricePoisha": 45000,
+      "category": "Kitchenware & Plastics — Food Storage & Plastics",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 24,
+      "status": "active",
+      "badges": [
+        "trending"
+      ]
+    },
+    {
+      "name": "Plastic Lunch Box",
+      "sku": "FFDEMO-V1-0128",
+      "unit": "1 piece",
+      "description": "Plastic Lunch Box — Demo catalogue selection for kitchenware & plastics and everyday Bangladesh households. Pack size: 1 piece.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Plastic%20Lunch%20Box"
+      ],
+      "pricePoisha": 35000,
+      "category": "Kitchenware & Plastics — Food Storage & Plastics",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 30,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Water Bottle 1 L",
+      "sku": "FFDEMO-V1-0129",
+      "unit": "1 L, 1 piece",
+      "description": "Water Bottle 1 L — Demo catalogue selection for kitchenware & plastics and everyday Bangladesh households. Pack size: 1 L, 1 piece.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Water%20Bottle%201%20L"
+      ],
+      "pricePoisha": 28000,
+      "category": "Kitchenware & Plastics — Food Storage & Plastics",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 36,
+      "status": "active",
+      "badges": [
+        "featured"
+      ]
+    },
+    {
+      "name": "Scrub Sponge 2 pcs",
+      "sku": "FFDEMO-V1-0130",
+      "unit": "2 pieces",
+      "description": "Scrub Sponge 2 pcs — Demo catalogue selection for kitchenware & plastics and everyday Bangladesh households. Pack size: 2 pieces.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Scrub%20Sponge%202%20pcs"
+      ],
+      "pricePoisha": 6000,
+      "category": "Kitchenware & Plastics — Kitchen Cleaning Tools",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 42,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Stainless Steel Scrubber 2 pcs",
+      "sku": "FFDEMO-V1-0131",
+      "unit": "2 pieces",
+      "description": "Stainless Steel Scrubber 2 pcs — Demo catalogue selection for kitchenware & plastics and everyday Bangladesh households. Pack size: 2 pieces.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Stainless%20Steel%20Scrubber%202%20pcs"
+      ],
+      "pricePoisha": 5000,
+      "category": "Kitchenware & Plastics — Kitchen Cleaning Tools",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 50,
+      "status": "active",
+      "badges": [
+        "trending"
+      ]
+    },
+    {
+      "name": "Microfiber Cleaning Cloth 2 pcs",
+      "sku": "FFDEMO-V1-0132",
+      "unit": "2 pieces",
+      "description": "Microfiber Cleaning Cloth 2 pcs — Demo catalogue selection for kitchenware & plastics and everyday Bangladesh households. Pack size: 2 pieces.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Microfiber%20Cleaning%20Cloth%202%20pcs"
+      ],
+      "pricePoisha": 12000,
+      "compareAtPoisha": 15000,
+      "category": "Kitchenware & Plastics — Kitchen Cleaning Tools",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 18,
+      "status": "active",
+      "badges": [
+        "sale"
+      ]
+    },
+    {
+      "name": "A4 Exercise Notebook 80 Pages",
+      "sku": "FFDEMO-V1-0133",
+      "unit": "80 pages",
+      "description": "A4 Exercise Notebook 80 Pages — Demo catalogue selection for stationery and everyday Bangladesh households. Pack size: 80 pages.",
+      "images": [
+        "https://placehold.co/600x600/png?text=A4%20Exercise%20Notebook%2080%20Pages"
+      ],
+      "pricePoisha": 8000,
+      "category": "Stationery",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 24,
+      "status": "active",
+      "badges": [
+        "featured"
+      ]
+    },
+    {
+      "name": "Ballpoint Pens 5 pcs",
+      "sku": "FFDEMO-V1-0134",
+      "unit": "5 pieces",
+      "description": "Ballpoint Pens 5 pcs — Demo catalogue selection for stationery and everyday Bangladesh households. Pack size: 5 pieces.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Ballpoint%20Pens%205%20pcs"
+      ],
+      "pricePoisha": 10000,
+      "category": "Stationery",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 30,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "A4 Printer Paper 500 Sheets",
+      "sku": "FFDEMO-V1-0135",
+      "unit": "500 sheets",
+      "description": "A4 Printer Paper 500 Sheets — Demo catalogue selection for stationery and everyday Bangladesh households. Pack size: 500 sheets.",
+      "images": [
+        "https://placehold.co/600x600/png?text=A4%20Printer%20Paper%20500%20Sheets"
+      ],
+      "pricePoisha": 60000,
+      "category": "Stationery",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 36,
+      "status": "active",
+      "badges": [
+        "trending"
+      ]
+    },
+    {
+      "name": "HB Pencils 10 pcs",
+      "sku": "FFDEMO-V1-0136",
+      "unit": "10 pieces",
+      "description": "HB Pencils 10 pcs — Demo catalogue selection for stationery and everyday Bangladesh households. Pack size: 10 pieces.",
+      "images": [
+        "https://placehold.co/600x600/png?text=HB%20Pencils%2010%20pcs"
+      ],
+      "pricePoisha": 6000,
+      "category": "Stationery — School & Office Supplies",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 42,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Erasers 2 pcs",
+      "sku": "FFDEMO-V1-0137",
+      "unit": "2 pieces",
+      "description": "Erasers 2 pcs — Demo catalogue selection for stationery and everyday Bangladesh households. Pack size: 2 pieces.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Erasers%202%20pcs"
+      ],
+      "pricePoisha": 2500,
+      "category": "Stationery — School & Office Supplies",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 50,
+      "status": "active",
+      "badges": [
+        "featured"
+      ]
+    },
+    {
+      "name": "Geometry Box",
+      "sku": "FFDEMO-V1-0138",
+      "unit": "1 set",
+      "description": "Geometry Box — Demo catalogue selection for stationery and everyday Bangladesh households. Pack size: 1 set.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Geometry%20Box"
+      ],
+      "pricePoisha": 18000,
+      "compareAtPoisha": 24000,
+      "category": "Stationery — School & Office Supplies",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 18,
+      "status": "active",
+      "badges": [
+        "sale"
+      ]
+    },
+    {
+      "name": "A4 Notebook 200 Pages",
+      "sku": "FFDEMO-V1-0139",
+      "unit": "200 pages",
+      "description": "A4 Notebook 200 Pages — Demo catalogue selection for stationery and everyday Bangladesh households. Pack size: 200 pages.",
+      "images": [
+        "https://placehold.co/600x600/png?text=A4%20Notebook%20200%20Pages"
+      ],
+      "pricePoisha": 18000,
+      "category": "Stationery — Writing & Paper",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 24,
+      "status": "active",
+      "badges": [
+        "trending"
+      ]
+    },
+    {
+      "name": "Sticky Notes 100 Sheets",
+      "sku": "FFDEMO-V1-0140",
+      "unit": "100 sheets",
+      "description": "Sticky Notes 100 Sheets — Demo catalogue selection for stationery and everyday Bangladesh households. Pack size: 100 sheets.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Sticky%20Notes%20100%20Sheets"
+      ],
+      "pricePoisha": 7000,
+      "category": "Stationery — Writing & Paper",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 30,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Envelopes 10 pcs",
+      "sku": "FFDEMO-V1-0141",
+      "unit": "10 pieces",
+      "description": "Envelopes 10 pcs — Demo catalogue selection for stationery and everyday Bangladesh households. Pack size: 10 pieces.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Envelopes%2010%20pcs"
+      ],
+      "pricePoisha": 5000,
+      "category": "Stationery — Writing & Paper",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 36,
+      "status": "active",
+      "badges": [
+        "featured"
+      ]
+    },
+    {
+      "name": "Wax Crayons 12 Colours",
+      "sku": "FFDEMO-V1-0142",
+      "unit": "12 colours",
+      "description": "Wax Crayons 12 Colours — Demo catalogue selection for stationery and everyday Bangladesh households. Pack size: 12 colours.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Wax%20Crayons%2012%20Colours"
+      ],
+      "pricePoisha": 15000,
+      "category": "Stationery — Art & Craft Supplies",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 42,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Colour Pencils 12 Colours",
+      "sku": "FFDEMO-V1-0143",
+      "unit": "12 colours",
+      "description": "Colour Pencils 12 Colours — Demo catalogue selection for stationery and everyday Bangladesh households. Pack size: 12 colours.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Colour%20Pencils%2012%20Colours"
+      ],
+      "pricePoisha": 26000,
+      "category": "Stationery — Art & Craft Supplies",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 50,
+      "status": "active",
+      "badges": [
+        "trending"
+      ]
+    },
+    {
+      "name": "Glue Stick 20 g",
+      "sku": "FFDEMO-V1-0144",
+      "unit": "20 g",
+      "description": "Glue Stick 20 g — Demo catalogue selection for stationery and everyday Bangladesh households. Pack size: 20 g.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Glue%20Stick%2020%20g"
+      ],
+      "pricePoisha": 4500,
+      "compareAtPoisha": 5114,
+      "category": "Stationery — Art & Craft Supplies",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 18,
+      "status": "active",
+      "badges": [
+        "sale"
+      ]
+    },
+    {
+      "name": "Dry Cat Food 1 kg",
+      "sku": "FFDEMO-V1-0145",
+      "unit": "1 kg pack",
+      "description": "Dry Cat Food 1 kg — Demo catalogue selection for pet care and everyday Bangladesh households. Pack size: 1 kg pack.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Dry%20Cat%20Food%201%20kg"
+      ],
+      "pricePoisha": 65000,
+      "category": "Pet Care",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 24,
+      "status": "active",
+      "badges": [
+        "featured"
+      ]
+    },
+    {
+      "name": "Dry Dog Food 1 kg",
+      "sku": "FFDEMO-V1-0146",
+      "unit": "1 kg pack",
+      "description": "Dry Dog Food 1 kg — Demo catalogue selection for pet care and everyday Bangladesh households. Pack size: 1 kg pack.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Dry%20Dog%20Food%201%20kg"
+      ],
+      "pricePoisha": 70000,
+      "category": "Pet Care",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 30,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Tropical Fish Flakes 50 g",
+      "sku": "FFDEMO-V1-0147",
+      "unit": "50 g pack",
+      "description": "Tropical Fish Flakes 50 g — Demo catalogue selection for pet care and everyday Bangladesh households. Pack size: 50 g pack.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Tropical%20Fish%20Flakes%2050%20g"
+      ],
+      "pricePoisha": 13000,
+      "category": "Pet Care",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 36,
+      "status": "active",
+      "badges": [
+        "trending"
+      ]
+    },
+    {
+      "name": "Clumping Cat Litter 5 kg",
+      "sku": "FFDEMO-V1-0148",
+      "unit": "5 kg bag",
+      "description": "Clumping Cat Litter 5 kg — Demo catalogue selection for pet care and everyday Bangladesh households. Pack size: 5 kg bag.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Clumping%20Cat%20Litter%205%20kg"
+      ],
+      "pricePoisha": 60000,
+      "category": "Pet Care — Cat Food & Litter",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 42,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Wet Cat Food 80 g",
+      "sku": "FFDEMO-V1-0149",
+      "unit": "80 g pouch",
+      "description": "Wet Cat Food 80 g — Demo catalogue selection for pet care and everyday Bangladesh households. Pack size: 80 g pouch.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Wet%20Cat%20Food%2080%20g"
+      ],
+      "pricePoisha": 10000,
+      "category": "Pet Care — Cat Food & Litter",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 50,
+      "status": "active",
+      "badges": [
+        "featured"
+      ]
+    },
+    {
+      "name": "Cat Scratching Toy",
+      "sku": "FFDEMO-V1-0150",
+      "unit": "1 piece",
+      "description": "Cat Scratching Toy — Demo catalogue selection for pet care and everyday Bangladesh households. Pack size: 1 piece.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Cat%20Scratching%20Toy"
+      ],
+      "pricePoisha": 35000,
+      "compareAtPoisha": 38889,
+      "category": "Pet Care — Cat Food & Litter",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 18,
+      "status": "active",
+      "badges": [
+        "sale"
+      ]
+    },
+    {
+      "name": "Dog Biscuits 500 g",
+      "sku": "FFDEMO-V1-0151",
+      "unit": "500 g pack",
+      "description": "Dog Biscuits 500 g — Demo catalogue selection for pet care and everyday Bangladesh households. Pack size: 500 g pack.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Dog%20Biscuits%20500%20g"
+      ],
+      "pricePoisha": 30000,
+      "category": "Pet Care — Dog Food & Treats",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 24,
+      "status": "active",
+      "badges": [
+        "trending"
+      ]
+    },
+    {
+      "name": "Nylon Dog Leash",
+      "sku": "FFDEMO-V1-0152",
+      "unit": "1 piece",
+      "description": "Nylon Dog Leash — Demo catalogue selection for pet care and everyday Bangladesh households. Pack size: 1 piece.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Nylon%20Dog%20Leash"
+      ],
+      "pricePoisha": 45000,
+      "category": "Pet Care — Dog Food & Treats",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 30,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Rubber Chew Toy",
+      "sku": "FFDEMO-V1-0153",
+      "unit": "1 piece",
+      "description": "Rubber Chew Toy — Demo catalogue selection for pet care and everyday Bangladesh households. Pack size: 1 piece.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Rubber%20Chew%20Toy"
+      ],
+      "pricePoisha": 22000,
+      "category": "Pet Care — Dog Food & Treats",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 36,
+      "status": "active",
+      "badges": [
+        "featured"
+      ]
+    },
+    {
+      "name": "Pet Shampoo 200 ml",
+      "sku": "FFDEMO-V1-0154",
+      "unit": "200 ml bottle",
+      "description": "Pet Shampoo 200 ml — Demo catalogue selection for pet care and everyday Bangladesh households. Pack size: 200 ml bottle.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Pet%20Shampoo%20200%20ml"
+      ],
+      "pricePoisha": 32000,
+      "category": "Pet Care — Pet Hygiene & Accessories",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 42,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Pet Waste Bags 20 pcs",
+      "sku": "FFDEMO-V1-0155",
+      "unit": "20 pieces",
+      "description": "Pet Waste Bags 20 pcs — Demo catalogue selection for pet care and everyday Bangladesh households. Pack size: 20 pieces.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Pet%20Waste%20Bags%2020%20pcs"
+      ],
+      "pricePoisha": 10000,
+      "category": "Pet Care — Pet Hygiene & Accessories",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 50,
+      "status": "active",
+      "badges": [
+        "trending"
+      ]
+    },
+    {
+      "name": "Cat Litter Scoop",
+      "sku": "FFDEMO-V1-0156",
+      "unit": "1 piece",
+      "description": "Cat Litter Scoop — Demo catalogue selection for pet care and everyday Bangladesh households. Pack size: 1 piece.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Cat%20Litter%20Scoop"
+      ],
+      "pricePoisha": 13000,
+      "compareAtPoisha": 15295,
+      "category": "Pet Care — Pet Hygiene & Accessories",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 18,
+      "status": "active",
+      "badges": [
+        "sale"
+      ]
+    },
+    {
+      "name": "LED Bulb 9 W",
+      "sku": "FFDEMO-V1-0157",
+      "unit": "1 piece",
+      "description": "LED Bulb 9 W — Demo catalogue selection for electrical & basics and everyday Bangladesh households. Pack size: 1 piece.",
+      "images": [
+        "https://placehold.co/600x600/png?text=LED%20Bulb%209%20W"
+      ],
+      "pricePoisha": 12000,
+      "category": "Electrical & Basics",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 24,
+      "status": "active",
+      "badges": [
+        "featured"
+      ]
+    },
+    {
+      "name": "AA Batteries 4 pcs",
+      "sku": "FFDEMO-V1-0158",
+      "unit": "4 pieces",
+      "description": "AA Batteries 4 pcs — Demo catalogue selection for electrical & basics and everyday Bangladesh households. Pack size: 4 pieces.",
+      "images": [
+        "https://placehold.co/600x600/png?text=AA%20Batteries%204%20pcs"
+      ],
+      "pricePoisha": 18000,
+      "category": "Electrical & Basics",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 30,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Extension Board 3 Sockets",
+      "sku": "FFDEMO-V1-0159",
+      "unit": "1 piece",
+      "description": "Extension Board 3 Sockets — Demo catalogue selection for electrical & basics and everyday Bangladesh households. Pack size: 1 piece.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Extension%20Board%203%20Sockets"
+      ],
+      "pricePoisha": 45000,
+      "category": "Electrical & Basics",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 36,
+      "status": "active",
+      "badges": [
+        "trending"
+      ]
+    },
+    {
+      "name": "LED Bulb 12 W",
+      "sku": "FFDEMO-V1-0160",
+      "unit": "1 piece",
+      "description": "LED Bulb 12 W — Demo catalogue selection for electrical & basics and everyday Bangladesh households. Pack size: 1 piece.",
+      "images": [
+        "https://placehold.co/600x600/png?text=LED%20Bulb%2012%20W"
+      ],
+      "pricePoisha": 16000,
+      "category": "Electrical & Basics — Bulbs & Batteries",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 42,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Rechargeable Emergency Bulb 9 W",
+      "sku": "FFDEMO-V1-0161",
+      "unit": "1 piece",
+      "description": "Rechargeable Emergency Bulb 9 W — Demo catalogue selection for electrical & basics and everyday Bangladesh households. Pack size: 1 piece.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Rechargeable%20Emergency%20Bulb%209%20W"
+      ],
+      "pricePoisha": 50000,
+      "category": "Electrical & Basics — Bulbs & Batteries",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 50,
+      "status": "active",
+      "badges": [
+        "featured"
+      ]
+    },
+    {
+      "name": "LED Night Light",
+      "sku": "FFDEMO-V1-0162",
+      "unit": "1 piece",
+      "description": "LED Night Light — Demo catalogue selection for electrical & basics and everyday Bangladesh households. Pack size: 1 piece.",
+      "images": [
+        "https://placehold.co/600x600/png?text=LED%20Night%20Light"
+      ],
+      "pricePoisha": 25000,
+      "compareAtPoisha": 31250,
+      "category": "Electrical & Basics — Bulbs & Batteries",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 18,
+      "status": "active",
+      "badges": [
+        "sale"
+      ]
+    },
+    {
+      "name": "USB-C Cable 1 m",
+      "sku": "FFDEMO-V1-0163",
+      "unit": "1 piece",
+      "description": "USB-C Cable 1 m — Demo catalogue selection for electrical & basics and everyday Bangladesh households. Pack size: 1 piece.",
+      "images": [
+        "https://placehold.co/600x600/png?text=USB-C%20Cable%201%20m"
+      ],
+      "pricePoisha": 22000,
+      "category": "Electrical & Basics — Cables & Small Electrical",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 24,
+      "status": "active",
+      "badges": [
+        "trending"
+      ]
+    },
+    {
+      "name": "Power Strip 4 Sockets",
+      "sku": "FFDEMO-V1-0164",
+      "unit": "1 piece",
+      "description": "Power Strip 4 Sockets — Demo catalogue selection for electrical & basics and everyday Bangladesh households. Pack size: 1 piece.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Power%20Strip%204%20Sockets"
+      ],
+      "pricePoisha": 65000,
+      "category": "Electrical & Basics — Cables & Small Electrical",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 30,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "USB Wall Charger 2 A",
+      "sku": "FFDEMO-V1-0165",
+      "unit": "1 piece",
+      "description": "USB Wall Charger 2 A — Demo catalogue selection for electrical & basics and everyday Bangladesh households. Pack size: 1 piece.",
+      "images": [
+        "https://placehold.co/600x600/png?text=USB%20Wall%20Charger%202%20A"
+      ],
+      "pricePoisha": 35000,
+      "category": "Electrical & Basics — Cables & Small Electrical",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 36,
+      "status": "active",
+      "badges": [
+        "featured"
+      ]
+    },
+    {
+      "name": "Safety Matches 10 Boxes",
+      "sku": "FFDEMO-V1-0166",
+      "unit": "10 boxes",
+      "description": "Safety Matches 10 Boxes — Demo catalogue selection for electrical & basics and everyday Bangladesh households. Pack size: 10 boxes.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Safety%20Matches%2010%20Boxes"
+      ],
+      "pricePoisha": 3500,
+      "category": "Electrical & Basics — Household Basics",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 42,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Mosquito Coils 10 pcs",
+      "sku": "FFDEMO-V1-0167",
+      "unit": "10 pieces",
+      "description": "Mosquito Coils 10 pcs — Demo catalogue selection for electrical & basics and everyday Bangladesh households. Pack size: 10 pieces.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Mosquito%20Coils%2010%20pcs"
+      ],
+      "pricePoisha": 7000,
+      "category": "Electrical & Basics — Household Basics",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 50,
+      "status": "active",
+      "badges": [
+        "trending"
+      ]
+    },
+    {
+      "name": "Kitchen Gas Lighter",
+      "sku": "FFDEMO-V1-0168",
+      "unit": "1 piece",
+      "description": "Kitchen Gas Lighter — Demo catalogue selection for electrical & basics and everyday Bangladesh households. Pack size: 1 piece.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Kitchen%20Gas%20Lighter"
+      ],
+      "pricePoisha": 13000,
+      "compareAtPoisha": 17334,
+      "category": "Electrical & Basics — Household Basics",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 18,
+      "status": "active",
+      "badges": [
+        "sale"
+      ]
+    },
+    {
+      "name": "Vermicelli Semai 500 g",
+      "sku": "FFDEMO-V1-0169",
+      "unit": "500 g pack",
+      "description": "Vermicelli Semai 500 g — Demo catalogue selection for seasonal & misc and everyday Bangladesh households. Pack size: 500 g pack.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Vermicelli%20Semai%20500%20g"
+      ],
+      "pricePoisha": 9000,
+      "category": "Seasonal & Misc",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 24,
+      "status": "active",
+      "badges": [
+        "featured"
+      ]
+    },
+    {
+      "name": "Sheer Khurma Mix 300 g",
+      "sku": "FFDEMO-V1-0170",
+      "unit": "300 g pack",
+      "description": "Sheer Khurma Mix 300 g — Demo catalogue selection for seasonal & misc and everyday Bangladesh households. Pack size: 300 g pack.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Sheer%20Khurma%20Mix%20300%20g"
+      ],
+      "pricePoisha": 18000,
+      "category": "Seasonal & Misc",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 30,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Date Palm Jaggery 500 g",
+      "sku": "FFDEMO-V1-0171",
+      "unit": "500 g pack",
+      "description": "Date Palm Jaggery 500 g — Demo catalogue selection for seasonal & misc and everyday Bangladesh households. Pack size: 500 g pack.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Date%20Palm%20Jaggery%20500%20g"
+      ],
+      "pricePoisha": 35000,
+      "category": "Seasonal & Misc",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 36,
+      "status": "active",
+      "badges": [
+        "trending"
+      ]
+    },
+    {
+      "name": "Fine Vermicelli 500 g",
+      "sku": "FFDEMO-V1-0172",
+      "unit": "500 g pack",
+      "description": "Fine Vermicelli 500 g — Demo catalogue selection for seasonal & misc and everyday Bangladesh households. Pack size: 500 g pack.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Fine%20Vermicelli%20500%20g"
+      ],
+      "pricePoisha": 9500,
+      "category": "Seasonal & Misc — Ramadan & Eid Essentials",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 42,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Roasted Vermicelli 500 g",
+      "sku": "FFDEMO-V1-0173",
+      "unit": "500 g pack",
+      "description": "Roasted Vermicelli 500 g — Demo catalogue selection for seasonal & misc and everyday Bangladesh households. Pack size: 500 g pack.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Roasted%20Vermicelli%20500%20g"
+      ],
+      "pricePoisha": 11000,
+      "category": "Seasonal & Misc — Ramadan & Eid Essentials",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 50,
+      "status": "active",
+      "badges": [
+        "featured"
+      ]
+    },
+    {
+      "name": "Kheer Mix 250 g",
+      "sku": "FFDEMO-V1-0174",
+      "unit": "250 g pack",
+      "description": "Kheer Mix 250 g — Demo catalogue selection for seasonal & misc and everyday Bangladesh households. Pack size: 250 g pack.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Kheer%20Mix%20250%20g"
+      ],
+      "pricePoisha": 15000,
+      "compareAtPoisha": 17046,
+      "category": "Seasonal & Misc — Ramadan & Eid Essentials",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 18,
+      "status": "active",
+      "badges": [
+        "sale"
+      ]
+    },
+    {
+      "name": "Balloons 10 pcs",
+      "sku": "FFDEMO-V1-0175",
+      "unit": "10 pieces",
+      "description": "Balloons 10 pcs — Demo catalogue selection for seasonal & misc and everyday Bangladesh households. Pack size: 10 pieces.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Balloons%2010%20pcs"
+      ],
+      "pricePoisha": 8000,
+      "category": "Seasonal & Misc — Gift Wrap & Party Supplies",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 24,
+      "status": "active",
+      "badges": [
+        "trending"
+      ]
+    },
+    {
+      "name": "Birthday Candles 12 pcs",
+      "sku": "FFDEMO-V1-0176",
+      "unit": "12 pieces",
+      "description": "Birthday Candles 12 pcs — Demo catalogue selection for seasonal & misc and everyday Bangladesh households. Pack size: 12 pieces.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Birthday%20Candles%2012%20pcs"
+      ],
+      "pricePoisha": 3500,
+      "category": "Seasonal & Misc — Gift Wrap & Party Supplies",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 30,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Gift Wrap Sheet",
+      "sku": "FFDEMO-V1-0177",
+      "unit": "1 sheet",
+      "description": "Gift Wrap Sheet — Demo catalogue selection for seasonal & misc and everyday Bangladesh households. Pack size: 1 sheet.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Gift%20Wrap%20Sheet"
+      ],
+      "pricePoisha": 4500,
+      "category": "Seasonal & Misc — Gift Wrap & Party Supplies",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 36,
+      "status": "active",
+      "badges": [
+        "featured"
+      ]
+    },
+    {
+      "name": "Folding Umbrella",
+      "sku": "FFDEMO-V1-0178",
+      "unit": "1 piece",
+      "description": "Folding Umbrella — Demo catalogue selection for seasonal & misc and everyday Bangladesh households. Pack size: 1 piece.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Folding%20Umbrella"
+      ],
+      "pricePoisha": 55000,
+      "category": "Seasonal & Misc — Travel & Daily Misc",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 42,
+      "status": "active",
+      "badges": []
+    },
+    {
+      "name": "Reusable Shopping Bag",
+      "sku": "FFDEMO-V1-0179",
+      "unit": "1 piece",
+      "description": "Reusable Shopping Bag — Demo catalogue selection for seasonal & misc and everyday Bangladesh households. Pack size: 1 piece.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Reusable%20Shopping%20Bag"
+      ],
+      "pricePoisha": 10000,
+      "category": "Seasonal & Misc — Travel & Daily Misc",
+      "store": "FreshFly Demo Dhanmondi Super Shop",
+      "stockQty": 50,
+      "status": "active",
+      "badges": [
+        "trending"
+      ]
+    },
+    {
+      "name": "Pocket Tissue 10 Packs",
+      "sku": "FFDEMO-V1-0180",
+      "unit": "10 packs",
+      "description": "Pocket Tissue 10 Packs — Demo catalogue selection for seasonal & misc and everyday Bangladesh households. Pack size: 10 packs.",
+      "images": [
+        "https://placehold.co/600x600/png?text=Pocket%20Tissue%2010%20Packs"
+      ],
+      "pricePoisha": 5500,
+      "compareAtPoisha": 6112,
+      "category": "Seasonal & Misc — Travel & Daily Misc",
+      "store": "FreshFly Demo Uttara Family Market",
+      "stockQty": 18,
+      "status": "active",
+      "badges": [
+        "sale"
+      ]
+    }
+  ]
+}
