@@ -1,0 +1,401 @@
+{
+  "categories": [
+    {
+      "name": "Fresh Produce",
+      "image": "https://placehold.co/480x320/png?text=Fresh+Produce",
+      "sortOrder": 10
+    },
+    {
+      "name": "Rice & Grains",
+      "image": "https://placehold.co/480x320/png?text=Rice+and+Grains",
+      "sortOrder": 20
+    },
+    {
+      "name": "Lentils & Pulses",
+      "image": "https://placehold.co/480x320/png?text=Lentils+and+Pulses",
+      "sortOrder": 30
+    },
+    {
+      "name": "Dairy & Eggs",
+      "image": "https://placehold.co/480x320/png?text=Dairy+and+Eggs",
+      "sortOrder": 40
+    },
+    {
+      "name": "Meat & Fish",
+      "image": "https://placehold.co/480x320/png?text=Meat+and+Fish",
+      "sortOrder": 50
+    },
+    {
+      "name": "Cooking Essentials",
+      "image": "https://placehold.co/480x320/png?text=Cooking+Essentials",
+      "sortOrder": 60
+    },
+    {
+      "name": "Bakery & Snacks",
+      "image": "https://placehold.co/480x320/png?text=Bakery+and+Snacks",
+      "sortOrder": 70
+    },
+    {
+      "name": "Tea & Beverages",
+      "image": "https://placehold.co/480x320/png?text=Tea+and+Beverages",
+      "sortOrder": 80
+    }
+  ],
+  "stores": [
+    {
+      "name": "Dhanmondi Daily Grocers",
+      "description": "Demo neighbourhood grocer offering everyday staples and fresh market produce in Dhanmondi.",
+      "area": "Dhanmondi",
+      "city": "Dhaka"
+    },
+    {
+      "name": "Uttara Family Market",
+      "description": "Demo family grocery store with pantry essentials, dairy, and fresh produce in Uttara.",
+      "area": "Uttara",
+      "city": "Dhaka"
+    }
+  ],
+  "products": [
+    {
+      "name": "Miniket Rice 5 kg",
+      "unit": "5 kg bag",
+      "description": "Polished everyday miniket rice, suitable for daily meals.",
+      "images": ["https://placehold.co/600x600/png?text=Miniket+Rice+5kg"],
+      "pricePoisha": 42000,
+      "category": "Rice & Grains",
+      "store": "Dhanmondi Daily Grocers",
+      "stockQty": 35,
+      "status": "draft"
+    },
+    {
+      "name": "Masoor Dal 1 kg",
+      "unit": "1 kg pack",
+      "description": "Cleaned red lentils for soups, dal, and everyday cooking.",
+      "images": ["https://placehold.co/600x600/png?text=Masoor+Dal+1kg"],
+      "pricePoisha": 17000,
+      "category": "Lentils & Pulses",
+      "store": "Dhanmondi Daily Grocers",
+      "stockQty": 40,
+      "status": "draft"
+    },
+    {
+      "name": "Mung Dal 1 kg",
+      "unit": "1 kg pack",
+      "description": "Whole mung beans selected for home cooking and khichuri.",
+      "images": ["https://placehold.co/600x600/png?text=Mung+Dal+1kg"],
+      "pricePoisha": 22000,
+      "category": "Lentils & Pulses",
+      "store": "Dhanmondi Daily Grocers",
+      "stockQty": 24,
+      "status": "draft"
+    },
+    {
+      "name": "Local Potato 1 kg",
+      "unit": "1 kg",
+      "description": "Locally sourced potatoes for curries, bhorta, and snacks.",
+      "images": ["https://placehold.co/600x600/png?text=Local+Potato+1kg"],
+      "pricePoisha": 5000,
+      "category": "Fresh Produce",
+      "store": "Dhanmondi Daily Grocers",
+      "stockQty": 60,
+      "status": "draft"
+    },
+    {
+      "name": "Local Red Onion 1 kg",
+      "unit": "1 kg",
+      "description": "Red onions for everyday Bangladeshi cooking.",
+      "images": ["https://placehold.co/600x600/png?text=Red+Onion+1kg"],
+      "pricePoisha": 8000,
+      "category": "Fresh Produce",
+      "store": "Dhanmondi Daily Grocers",
+      "stockQty": 50,
+      "status": "draft"
+    },
+    {
+      "name": "Tomato 1 kg",
+      "unit": "1 kg",
+      "description": "Fresh tomatoes suitable for salads, bhorta, and curries.",
+      "images": ["https://placehold.co/600x600/png?text=Tomato+1kg"],
+      "pricePoisha": 9000,
+      "category": "Fresh Produce",
+      "store": "Dhanmondi Daily Grocers",
+      "stockQty": 30,
+      "status": "draft"
+    },
+    {
+      "name": "Green Chili 250 g",
+      "unit": "250 g",
+      "description": "Fresh green chilies for adding heat to meals.",
+      "images": ["https://placehold.co/600x600/png?text=Green+Chili+250g"],
+      "pricePoisha": 4000,
+      "category": "Fresh Produce",
+      "store": "Dhanmondi Daily Grocers",
+      "stockQty": 25,
+      "status": "draft"
+    },
+    {
+      "name": "Pasteurized Milk 1 L",
+      "unit": "1 L carton",
+      "description": "Pasteurized milk for tea, breakfast, and family use.",
+      "images": ["https://placehold.co/600x600/png?text=Milk+1L"],
+      "pricePoisha": 9500,
+      "category": "Dairy & Eggs",
+      "store": "Dhanmondi Daily Grocers",
+      "stockQty": 28,
+      "status": "draft"
+    },
+    {
+      "name": "Farm Eggs 12 pcs",
+      "unit": "12 pieces",
+      "description": "A tray of twelve fresh farm eggs.",
+      "images": ["https://placehold.co/600x600/png?text=Farm+Eggs+12"],
+      "pricePoisha": 14500,
+      "category": "Dairy & Eggs",
+      "store": "Dhanmondi Daily Grocers",
+      "stockQty": 22,
+      "status": "draft"
+    },
+    {
+      "name": "Broiler Chicken 1 kg",
+      "unit": "1 kg",
+      "description": "Freshly dressed broiler chicken, packed for chilled delivery.",
+      "images": ["https://placehold.co/600x600/png?text=Broiler+Chicken+1kg"],
+      "pricePoisha": 19500,
+      "category": "Meat & Fish",
+      "store": "Dhanmondi Daily Grocers",
+      "stockQty": 18,
+      "status": "draft"
+    },
+    {
+      "name": "Rohu Fish 1 kg",
+      "unit": "1 kg",
+      "description": "Fresh rohu fish, cleaned and cut on request by the store.",
+      "images": ["https://placehold.co/600x600/png?text=Rohu+Fish+1kg"],
+      "pricePoisha": 36000,
+      "category": "Meat & Fish",
+      "store": "Dhanmondi Daily Grocers",
+      "stockQty": 12,
+      "status": "draft"
+    },
+    {
+      "name": "Soybean Oil 2 L",
+      "unit": "2 L bottle",
+      "description": "Refined soybean cooking oil for daily family meals.",
+      "images": ["https://placehold.co/600x600/png?text=Soybean+Oil+2L"],
+      "pricePoisha": 34500,
+      "category": "Cooking Essentials",
+      "store": "Dhanmondi Daily Grocers",
+      "stockQty": 20,
+      "status": "draft"
+    },
+    {
+      "name": "Mustard Oil 500 ml",
+      "unit": "500 ml bottle",
+      "description": "Aromatic mustard oil for pickles, bhorta, and traditional cooking.",
+      "images": ["https://placehold.co/600x600/png?text=Mustard+Oil+500ml"],
+      "pricePoisha": 17000,
+      "category": "Cooking Essentials",
+      "store": "Dhanmondi Daily Grocers",
+      "stockQty": 16,
+      "status": "draft"
+    },
+    {
+      "name": "Atta 2 kg",
+      "unit": "2 kg pack",
+      "description": "Whole wheat flour for roti and paratha.",
+      "images": ["https://placehold.co/600x600/png?text=Atta+2kg"],
+      "pricePoisha": 12500,
+      "category": "Rice & Grains",
+      "store": "Dhanmondi Daily Grocers",
+      "stockQty": 26,
+      "status": "draft"
+    },
+    {
+      "name": "Iodized Salt 1 kg",
+      "unit": "1 kg pack",
+      "description": "Everyday iodized table salt for household cooking.",
+      "images": ["https://placehold.co/600x600/png?text=Iodized+Salt+1kg"],
+      "pricePoisha": 4200,
+      "category": "Cooking Essentials",
+      "store": "Dhanmondi Daily Grocers",
+      "stockQty": 45,
+      "status": "draft"
+    },
+    {
+      "name": "Black Tea 200 g",
+      "unit": "200 g pack",
+      "description": "Strong black tea leaves for the familiar daily cup.",
+      "images": ["https://placehold.co/600x600/png?text=Black+Tea+200g"],
+      "pricePoisha": 16500,
+      "category": "Tea & Beverages",
+      "store": "Dhanmondi Daily Grocers",
+      "stockQty": 20,
+      "status": "draft"
+    },
+    {
+      "name": "White Bread Loaf 400 g",
+      "unit": "400 g loaf",
+      "description": "Soft sliced bread for breakfast and quick snacks.",
+      "images": ["https://placehold.co/600x600/png?text=White+Bread+400g"],
+      "pricePoisha": 6500,
+      "category": "Bakery & Snacks",
+      "store": "Dhanmondi Daily Grocers",
+      "stockQty": 18,
+      "status": "draft"
+    },
+    {
+      "name": "Plain Biscuits 300 g",
+      "unit": "300 g pack",
+      "description": "Crisp plain biscuits to serve with tea.",
+      "images": ["https://placehold.co/600x600/png?text=Plain+Biscuits+300g"],
+      "pricePoisha": 7500,
+      "category": "Bakery & Snacks",
+      "store": "Dhanmondi Daily Grocers",
+      "stockQty": 24,
+      "status": "draft"
+    },
+    {
+      "name": "Miniket Rice 5 kg",
+      "unit": "5 kg bag",
+      "description": "Polished everyday miniket rice, selected for family meals.",
+      "images": ["https://placehold.co/600x600/png?text=Miniket+Rice+5kg"],
+      "pricePoisha": 41500,
+      "category": "Rice & Grains",
+      "store": "Uttara Family Market",
+      "stockQty": 32,
+      "status": "draft"
+    },
+    {
+      "name": "Nazirshail Rice 5 kg",
+      "unit": "5 kg bag",
+      "description": "Fragrant Nazirshail rice for special meals and everyday cooking.",
+      "images": ["https://placehold.co/600x600/png?text=Nazirshail+Rice+5kg"],
+      "pricePoisha": 56000,
+      "category": "Rice & Grains",
+      "store": "Uttara Family Market",
+      "stockQty": 20,
+      "status": "draft"
+    },
+    {
+      "name": "Masoor Dal 1 kg",
+      "unit": "1 kg pack",
+      "description": "Red lentils cleaned and packed for everyday dal.",
+      "images": ["https://placehold.co/600x600/png?text=Masoor+Dal+1kg"],
+      "pricePoisha": 16500,
+      "category": "Lentils & Pulses",
+      "store": "Uttara Family Market",
+      "stockQty": 38,
+      "status": "draft"
+    },
+    {
+      "name": "Local Potato 1 kg",
+      "unit": "1 kg",
+      "description": "Locally sourced potatoes for curries and family meals.",
+      "images": ["https://placehold.co/600x600/png?text=Potato+1kg"],
+      "pricePoisha": 4800,
+      "category": "Fresh Produce",
+      "store": "Uttara Family Market",
+      "stockQty": 55,
+      "status": "draft"
+    },
+    {
+      "name": "Local Red Onion 1 kg",
+      "unit": "1 kg",
+      "description": "Red onions suitable for curries, bhorta, and everyday cooking.",
+      "images": ["https://placehold.co/600x600/png?text=Red+Onion+1kg"],
+      "pricePoisha": 7800,
+      "category": "Fresh Produce",
+      "store": "Uttara Family Market",
+      "stockQty": 48,
+      "status": "draft"
+    },
+    {
+      "name": "Tomato 1 kg",
+      "unit": "1 kg",
+      "description": "Fresh tomatoes for salads and cooked dishes.",
+      "images": ["https://placehold.co/600x600/png?text=Tomato+1kg"],
+      "pricePoisha": 8500,
+      "category": "Fresh Produce",
+      "store": "Uttara Family Market",
+      "stockQty": 28,
+      "status": "draft"
+    },
+    {
+      "name": "Farm Eggs 12 pcs",
+      "unit": "12 pieces",
+      "description": "A tray of twelve fresh farm eggs for the household.",
+      "images": ["https://placehold.co/600x600/png?text=Farm+Eggs+12"],
+      "pricePoisha": 14000,
+      "category": "Dairy & Eggs",
+      "store": "Uttara Family Market",
+      "stockQty": 20,
+      "status": "draft"
+    },
+    {
+      "name": "Pasteurized Milk 1 L",
+      "unit": "1 L carton",
+      "description": "Pasteurized milk for tea, breakfast, and cooking.",
+      "images": ["https://placehold.co/600x600/png?text=Milk+1L"],
+      "pricePoisha": 9000,
+      "category": "Dairy & Eggs",
+      "store": "Uttara Family Market",
+      "stockQty": 26,
+      "status": "draft"
+    },
+    {
+      "name": "Broiler Chicken 1 kg",
+      "unit": "1 kg",
+      "description": "Fresh broiler chicken, packed for chilled delivery.",
+      "images": ["https://placehold.co/600x600/png?text=Chicken+1kg"],
+      "pricePoisha": 19000,
+      "category": "Meat & Fish",
+      "store": "Uttara Family Market",
+      "stockQty": 16,
+      "status": "draft"
+    },
+    {
+      "name": "Rohu Fish 1 kg",
+      "unit": "1 kg",
+      "description": "Fresh rohu fish, prepared by the store for home cooking.",
+      "images": ["https://placehold.co/600x600/png?text=Rohu+Fish+1kg"],
+      "pricePoisha": 35000,
+      "category": "Meat & Fish",
+      "store": "Uttara Family Market",
+      "stockQty": 10,
+      "status": "draft"
+    },
+    {
+      "name": "Sugar 1 kg",
+      "unit": "1 kg pack",
+      "description": "Refined white sugar for tea, desserts, and baking.",
+      "images": ["https://placehold.co/600x600/png?text=Sugar+1kg"],
+      "pricePoisha": 14000,
+      "category": "Cooking Essentials",
+      "store": "Uttara Family Market",
+      "stockQty": 30,
+      "status": "draft"
+    },
+    {
+      "name": "Lemon Soda 1 L",
+      "unit": "1 L bottle",
+      "description": "Chilled lemon-flavoured soft drink for sharing.",
+      "images": ["https://placehold.co/600x600/png?text=Lemon+Soda+1L"],
+      "pricePoisha": 6500,
+      "category": "Tea & Beverages",
+      "store": "Uttara Family Market",
+      "stockQty": 18,
+      "status": "draft"
+    },
+    {
+      "name": "Butter Cookies 250 g",
+      "unit": "250 g pack",
+      "description": "Light butter cookies for tea-time snacks.",
+      "images": ["https://placehold.co/600x600/png?text=Butter+Cookies+250g"],
+      "pricePoisha": 9500,
+      "category": "Bakery & Snacks",
+      "store": "Uttara Family Market",
+      "stockQty": 16,
+      "status": "draft"
+    }
+  ]
+}

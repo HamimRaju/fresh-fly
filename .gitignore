@@ -1,0 +1,19 @@
+# Dependencies & builds
+node_modules/
+dist/
+build/
+.next/
+.vercel/
+
+# Environment (NEVER commit secrets)
+.env
+.env.*
+!.env.example
+
+# Logs & OS/editor
+*.log
+.DS_Store
+.idea/
+.vscode/
+.vercel
+.env*
