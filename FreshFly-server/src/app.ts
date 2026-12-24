@@ -41,6 +41,16 @@ app.use(express.urlencoded({ extended: false, limit: "1mb" }));
 
 const startedAt = Date.now();
 
+/** Public service landing response; does not probe the database. */
+app.get("/", (_req, res) => {
+  sendSuccess(res, {
+    service: "Fresh Fly API",
+    status: "ok",
+    apiVersion: "v1",
+    health: "/health",
+  });
+});
+
 /** Application liveness only — never touches the database, never leaks infra detail. */
 app.get("/health", (_req, res) => {
   sendSuccess(res, {

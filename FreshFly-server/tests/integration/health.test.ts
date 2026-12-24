@@ -28,6 +28,20 @@ async function get(path: string, headers?: Record<string, string>) {
   return { res, body };
 }
 
+describe("GET /", () => {
+  it("returns public service information in the standard envelope", async () => {
+    const { res, body } = await get("/");
+    assert.equal(res.status, 200);
+    assert.equal(body.success, true);
+    assert.deepEqual(body.data, {
+      service: "Fresh Fly API",
+      status: "ok",
+      apiVersion: "v1",
+      health: "/health",
+    });
+  });
+});
+
 describe("GET /health", () => {
   it("returns application-only health in the standard envelope", async () => {
     const { res, body } = await get("/health");

@@ -5,6 +5,7 @@
 ## 1. Conventions (apply to every endpoint)
 
 - **Base:** domain APIs under `/api/v1`; `/api/auth/*` is Better Auth's (do not proxy/rename).
+- **Service root:** public `GET /` returns Fresh Fly API service/version information and the `/health` path; it does not probe the database.
 - **Envelope:** success `{ success: true, data, message? }`; list adding `meta: { page, limit, total, totalPages }`; error `{ success: false, error: { code, message } }`. (Matches existing `/health`.)
 - **Auth:** session cookie (`credentials: include`). Roles: `public` / `customer` / `store_manager` / `admin`. Ownership always additionally enforced in the service.
 - **Validation:** zod on body/query/params server-side for every endpoint; unknown fields rejected/striped by schema policy per route. Money in/out of the API: **poisha integers** with `currency: "BDT"` (D2) — the frontend formats for display.
