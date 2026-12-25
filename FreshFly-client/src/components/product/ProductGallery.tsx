@@ -5,6 +5,7 @@ import { useCart } from "../../lib/cart-context";
 import { cx } from "../../lib/cx";
 import { Icon } from "../ui/Icon";
 import type { GalleryImage } from "./data";
+import { ProductImage } from "./ProductImage";
 
 /**
  * Product image gallery with thumbnails, wishlist toggle, and the
@@ -39,10 +40,10 @@ export function ProductGallery({
   return (
     <div className="flex flex-col gap-gutter-md lg:sticky lg:top-24">
       <div className="group relative aspect-square overflow-hidden rounded-xl border border-outline-variant bg-surface-container-low shadow-sm">
-        <img
+        <ProductImage
           src={active.src}
           alt={active.alt}
-          onClick={() => setLightboxOpen(true)}
+          onClick={active.src ? () => setLightboxOpen(true) : undefined}
           className="h-full w-full cursor-zoom-in object-cover"
         />
 
@@ -109,7 +110,7 @@ export function ProductGallery({
                 isActive ? "border-2 border-primary shadow-sm" : "border border-outline-variant opacity-80 hover:opacity-100",
               )}
             >
-              <img src={img.src} alt={`${img.caption} thumbnail`} loading="lazy" decoding="async" className="h-full w-full object-cover" />
+              <ProductImage src={img.src} alt={`${img.caption} thumbnail`} className="h-full w-full object-cover" />
             </button>
           );
         })}
@@ -139,7 +140,7 @@ export function ProductGallery({
               </button>
             </div>
             <div className="aspect-square overflow-hidden rounded-lg bg-surface">
-              <img src={active.src} alt={`${productName} fullscreen preview`} className="h-full w-full object-cover" />
+              <ProductImage src={active.src} alt={`${productName} fullscreen preview`} className="h-full w-full object-cover" />
             </div>
           </div>
         </div>

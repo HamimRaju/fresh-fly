@@ -6,6 +6,8 @@ export const ERROR_CODES = {
   NOT_FOUND: 404,
   CONFLICT: 409,
   RATE_LIMITED: 429,
+  PAYLOAD_TOO_LARGE: 413,
+  SERVICE_UNAVAILABLE: 503,
   INTERNAL: 500,
 } as const;
 
@@ -41,6 +43,12 @@ export class ApiError extends Error {
   }
   static rateLimited(message = "Too many requests"): ApiError {
     return new ApiError("RATE_LIMITED", message);
+  }
+  static payloadTooLarge(message = "Request payload is too large"): ApiError {
+    return new ApiError("PAYLOAD_TOO_LARGE", message);
+  }
+  static unavailable(message = "Service temporarily unavailable"): ApiError {
+    return new ApiError("SERVICE_UNAVAILABLE", message);
   }
   static internal(message = "Internal server error"): ApiError {
     return new ApiError("INTERNAL", message);

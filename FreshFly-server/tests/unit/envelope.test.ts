@@ -57,6 +57,8 @@ describe("envelope helpers", () => {
       NOT_FOUND: 404,
       CONFLICT: 409,
       RATE_LIMITED: 429,
+      PAYLOAD_TOO_LARGE: 413,
+      SERVICE_UNAVAILABLE: 503,
       INTERNAL: 500,
     });
   });

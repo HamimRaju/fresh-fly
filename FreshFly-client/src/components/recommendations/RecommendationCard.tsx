@@ -4,6 +4,8 @@ import Link from "next/link";
 import type { RecommendationItem, RecommendationUiState } from "../../lib/ai-data";
 import { formatPrice } from "../../lib/shop-data";
 import { cx } from "../../lib/cx";
+import { ProductImage } from "../product/ProductImage";
+import { resolveProductImage } from "../../lib/product-image-resolution";
 
 interface RecommendationCardProps {
   item: RecommendationItem;
@@ -28,11 +30,9 @@ export function RecommendationCard({
   return (
     <article className="flex flex-col gap-3 rounded-lg border border-outline-variant bg-surface-container-low p-4">
       <div className="relative">
-        <img
-          src={item.image}
+        <ProductImage
+          src={resolveProductImage({ id: item.productId, images: [item.image] })}
           alt={item.name}
-          loading="lazy"
-          decoding="async"
           className="h-40 w-full rounded-sm border border-outline-variant object-cover"
         />
         {item.discountLabel && (

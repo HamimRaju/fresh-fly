@@ -4,6 +4,20 @@ import { getModel } from "../../common/model-registry.js";
 export const PRODUCT_STATUSES = ["active", "draft", "archived"] as const;
 export type ProductStatus = (typeof PRODUCT_STATUSES)[number];
 
+export const productImageAssetSchema = new Schema(
+  {
+    provider: { type: String, enum: ["cloudinary"], required: true },
+    url: { type: String, required: true, maxlength: 2048 },
+    publicId: { type: String, required: true, maxlength: 512 },
+    format: { type: String, enum: ["jpeg", "png", "webp"], required: true },
+    width: { type: Number, required: true, min: 1, max: 6000 },
+    height: { type: Number, required: true, min: 1, max: 6000 },
+    bytes: { type: Number, required: true, min: 1 },
+    createdAt: { type: Date, required: true },
+  },
+  { _id: false },
+);
+
 export const productSchema = new Schema(
   {
     name: { type: String, required: true, trim: true, maxlength: 200 },
@@ -13,6 +27,8 @@ export const productSchema = new Schema(
     unit: { type: String, required: true, trim: true, maxlength: 50 },
     description: { type: String, trim: true, maxlength: 5000, default: "" },
     images: { type: [String], default: [] },
+    /** Metadata for the currently uploaded primary Cloudinary image, if any. */
+    imageAsset: { type: productImageAssetSchema, default: undefined },
     /** Integer poisha (minor units, BDT) — never float taka (decision D2). */
     pricePoisha: { type: Number, required: true, min: 0 },
     compareAtPoisha: { type: Number, default: null, min: 0 },
@@ -42,6 +58,16 @@ productSchema.index({ pricePoisha: 1 });
 
 export type ProductDoc = InferSchemaType<typeof productSchema>;
 export type ProductLean = ProductDoc & { _id: unknown };
+export type ProductImageAsset = {
+  provider: "cloudinary";
+  url: string;
+  publicId: string;
+  format: "jpeg" | "png" | "webp";
+  width: number;
+  height: number;
+  bytes: number;
+  createdAt: Date;
+};
 
 export function getProductModel() {
   return getModel<ProductDoc>("Product", (conn) => conn.model<ProductDoc>("Product", productSchema));

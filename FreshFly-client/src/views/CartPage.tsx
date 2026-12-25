@@ -17,6 +17,8 @@ import { ErrorState } from "../components/ui/ErrorState";
 import { CartSkeleton } from "../components/ui/Skeletons";
 import { buttonClasses } from "../lib/button-classes";
 import { cx } from "../lib/cx";
+import { resolveProductImage } from "../lib/product-image-resolution";
+import { ProductImage } from "../components/product/ProductImage";
 
 /** Human labels for server unavailable reasons (cart.service resolveLines). */
 const REASON_LABELS: Record<string, string> = {
@@ -33,6 +35,7 @@ interface DisplayLine {
   name: string;
   unit: string;
   image: string;
+  sku?: string | null;
   priceTaka: number;
   quantity: number;
   /** Server lines only: null for guest-resolved lines. */
@@ -81,7 +84,8 @@ export function CartPage() {
         slug: l.slug,
         name: l.name,
         unit: l.unit,
-        image: l.image ?? PRODUCT_IMAGE_FALLBACK,
+        image: resolveProductImage({ id: l.productId, sku: l.sku, images: [l.image] }) || PRODUCT_IMAGE_FALLBACK,
+        sku: l.sku,
         priceTaka: poishaToTaka(l.pricePoisha),
         quantity: l.quantity,
         purchasable: l.purchasable,
@@ -204,7 +208,7 @@ export function CartPage() {
                 return (
                   <article key={line.productId} className="flex flex-col justify-between gap-4 p-4 sm:flex-row sm:items-center">
                     <div className="flex min-w-0 items-center gap-4">
-                      <img src={line.image} alt={line.name} loading="lazy" decoding="async"
+                      <ProductImage src={line.image} alt={line.name}
                         className={cx("size-20 shrink-0 rounded-md bg-cream object-cover", unavailable && "grayscale-[35%]")} />
                       <div className="min-w-0">
                         <h2 className="truncate font-semibold text-forest">

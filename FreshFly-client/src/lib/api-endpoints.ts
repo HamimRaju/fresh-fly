@@ -92,6 +92,7 @@ export const apiEndpoints = {
     store: `${v1}/store-manager/store`,
     products: `${v1}/store-manager/products`,
     product: (id: string) => `${v1}/store-manager/products/${seg(id)}`,
+    productImages: (id: string) => `${v1}/store-manager/products/${seg(id)}/images`,
     productsBulk: `${v1}/store-manager/products/bulk`,
     inventory: `${v1}/store-manager/inventory`,
     inventoryAdjustments: (productId: string) =>

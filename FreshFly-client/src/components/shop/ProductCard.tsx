@@ -6,6 +6,7 @@ import { Heart, ShoppingCart } from "lucide-react";
 import { discountPct, formatPrice, type Product } from "../../lib/shop-data";
 import { useCart } from "../../lib/cart-context";
 import { cx } from "../../lib/cx";
+import { ProductImage } from "../product/ProductImage";
 
 interface Props {
   product: Product;
@@ -38,16 +39,10 @@ export const ProductCard = memo(function ProductCard({ product, layout }: Props)
             aria-label={`View ${product.name} details`}
             className="block size-full rounded-sm focus-visible:outline-2 focus-visible:outline-forest"
           >
-            <img
+            <ProductImage
               src={product.image}
               alt={product.name}
-              loading="lazy"
-              decoding="async"
               className="size-full object-cover transition-transform duration-card-lift ease-card-lift group-hover:scale-105 motion-reduce:transition-none"
-              onError={(e) => {
-                e.currentTarget.src =
-                  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Crect width='400' height='400' fill='%23e5e7eb'/%3E%3C/svg%3E";
-              }}
             />
           </Link>
           {pct > 0 && (

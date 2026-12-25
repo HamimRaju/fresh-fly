@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { z } from "zod";
+import { ApiError } from "../../common/api-error.js";
 import { sendList, sendSuccess, buildMeta } from "../../common/envelope.js";
 import { authenticate, requireAuth } from "../../middlewares/authenticate.js";
 import { requireAdmin, requireCustomer, requireStoreManager } from "../../middlewares/authorize.js";
@@ -20,6 +21,9 @@ import {
 } from "./products.validator.js";
 import * as service from "./products.service.js";
 import * as reviewsService from "../reviews/reviews.service.js";
+import { replaceManagerProductImage } from "./product-image-upload.js";
+import { parseProductImageMultipart } from "./product-image-multipart.js";
+import { validateProductImage } from "./product-image.validator.js";
 
 const reviewCreateSchema = z
   .object({
@@ -94,7 +98,13 @@ productsRouter.post(
 export const storeManagerProductsRouter = Router();
 storeManagerProductsRouter.use(authenticate, requireAuth, requireStoreManager);
 const managerWriteLimiter = createRateLimiter({ label: "store-manager-product-write", windowMs: 60_000, max: 60 });
+const managerImageUploadLimiter = createRateLimiter({
+  label: "store-manager-product-image-upload",
+  windowMs: 60_000,
+  max: 10,
+});
 const productIdParamsSchema = z.object({ id: z.string().regex(/^[a-f\d]{24}$/i) }).strict();
+const emptyImageQuerySchema = z.object({}).strict();
 
 storeManagerProductsRouter.get("/", validate({ query: managerListQuerySchema }), async (req, res, next) => {
   try {
@@ -175,6 +185,28 @@ storeManagerProductsRouter.patch(
   } catch (err) {
     next(err);
   }
+  },
+);
+
+/** Authenticated manager upload; product ownership is rechecked in the service. */
+storeManagerProductsRouter.post(
+  "/:id/images",
+  managerImageUploadLimiter,
+  validate({ params: productIdParamsSchema, query: emptyImageQuerySchema }),
+  parseProductImageMultipart,
+  async (req, res, next) => {
+    try {
+      if (!req.file) throw ApiError.validation("Choose an image file to upload.");
+      const image = await validateProductImage(req.file.buffer, req.file.mimetype);
+      const product = await replaceManagerProductImage(
+        req.authUser!.storeId,
+        String(req.params.id),
+        image,
+      );
+      sendSuccess(res, product);
+    } catch (err) {
+      next(err);
+    }
   },
 );
 

@@ -10,6 +10,7 @@ export interface WishlistItemDto {
   name: string;
   unit: string;
   image: string | null;
+  sku?: string | null;
   pricePoisha: number;
   availableQty: number;
   inStock: boolean;
@@ -49,6 +50,7 @@ export async function getWishlist(userId: string): Promise<WishlistItemDto[]> {
       name: product.name,
       unit: product.unit,
       image: product.images?.[0] ?? null,
+      sku: product.sku ?? null,
       pricePoisha: product.pricePoisha,
       availableQty: available,
       inStock: available > 0 && !reason,

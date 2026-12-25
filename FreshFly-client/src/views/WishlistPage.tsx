@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { useCart } from "../lib/cart-context";
 import { formatPrice } from "../lib/shop-data";
-import { poishaToTaka, PRODUCT_IMAGE_FALLBACK } from "../lib/catalogue";
+import { poishaToTaka } from "../lib/catalogue";
 import type { WishlistItemDto } from "../lib/cart-api";
 import { CustomerShell } from "../components/customer/CustomerSidebar";
 import { CustomerToast } from "../components/customer/CustomerToast";
@@ -26,6 +26,8 @@ import { Modal } from "../components/ui/Modal";
 import { Button } from "../components/ui/Button";
 import { buttonClasses } from "../lib/button-classes";
 import { cx } from "../lib/cx";
+import { resolveProductImage } from "../lib/product-image-resolution";
+import { ProductImage } from "../components/product/ProductImage";
 
 type SortKey = "recent" | "name" | "price-asc" | "price-desc";
 
@@ -351,11 +353,9 @@ function WishlistCard({
               aria-label={`View ${item.name} details`}
               className="block size-full focus-visible:outline-2 focus-visible:outline-forest"
             >
-              <img
-                src={item.image ?? PRODUCT_IMAGE_FALLBACK}
+              <ProductImage
+                src={resolveProductImage({ id: item.productId, sku: item.sku, images: [item.image] })}
                 alt={item.name}
-                loading="lazy"
-                decoding="async"
                 className={cx(
                   "size-full object-cover transition-transform duration-card-lift group-hover:scale-105 motion-reduce:transition-none",
                   !item.inStock && "grayscale-[35%]",
@@ -363,11 +363,9 @@ function WishlistCard({
               />
             </Link>
           ) : (
-            <img
-              src={item.image ?? PRODUCT_IMAGE_FALLBACK}
+            <ProductImage
+              src={resolveProductImage({ id: item.productId, sku: item.sku, images: [item.image] })}
               alt={item.name}
-              loading="lazy"
-              decoding="async"
               className={cx("size-full object-cover", !item.inStock && "grayscale-[35%]")}
             />
           )}

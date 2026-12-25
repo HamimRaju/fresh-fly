@@ -4,6 +4,8 @@ import { AlertCircle } from "lucide-react";
 import type { RecommendationItem, RecommendationUiState } from "../../lib/ai-data";
 import { formatPrice } from "../../lib/shop-data";
 import { cx } from "../../lib/cx";
+import { ProductImage } from "../product/ProductImage";
+import { resolveProductImage } from "../../lib/product-image-resolution";
 
 interface ProductComparisonPanelProps {
   items: RecommendationItem[];
@@ -72,11 +74,9 @@ export function ProductComparisonPanel({
                 className="flex flex-col gap-3 rounded-md border border-outline-variant bg-surface p-4"
               >
                 <div className="flex items-start gap-3">
-                  <img
-                    src={p.image}
+                  <ProductImage
+                    src={resolveProductImage({ id: p.productId, images: [p.image] })}
                     alt={p.name}
-                    loading="lazy"
-                    decoding="async"
                     className="size-14 shrink-0 rounded-sm border border-outline-variant object-cover"
                   />
                   <div className="min-w-0 flex-1">

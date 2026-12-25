@@ -18,7 +18,9 @@ import {
   Phone, RefreshCw, RotateCcw,
 } from "lucide-react";
 import { formatPrice } from "../lib/shop-data";
-import { poishaToTaka, PRODUCT_IMAGE_FALLBACK } from "../lib/catalogue";
+import { poishaToTaka } from "../lib/catalogue";
+import { resolveProductImage } from "../lib/product-image-resolution";
+import { ProductImage } from "../components/product/ProductImage";
 import {
   canCustomerCancelOrder, canRetryPayment, cancelOrder, DELIVERY_METHOD_LABELS,
   fetchOrder, ORDER_STATUS_CLASSES, ORDER_STATUS_LABELS, PAYMENT_METHOD_LABELS,
@@ -304,7 +306,7 @@ export function OrderDetailsPage({ orderRef }: { orderRef: string }) {
                   <ul className="divide-y divide-line">
                     {order.items.map((l) => (
                       <li key={l.productId} className="flex items-center gap-4 py-3.5">
-                        <img src={l.image ?? PRODUCT_IMAGE_FALLBACK} alt={l.name} loading="lazy" className="size-14 shrink-0 rounded-md object-cover" />
+                        <ProductImage src={resolveProductImage({ id: l.productId, images: [l.image] })} alt={l.name} className="size-14 shrink-0 rounded-md object-cover" />
                         <div className="min-w-0 flex-1">
                           <p className="font-medium text-forest">{l.name}</p>
                           <p className="text-sm text-muted">{l.unit}</p>

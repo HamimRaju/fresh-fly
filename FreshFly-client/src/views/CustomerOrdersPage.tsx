@@ -18,7 +18,7 @@ import {
 import { useCart } from "../lib/cart-context";
 import { useSession } from "../lib/auth-client";
 import { formatPrice } from "../lib/shop-data";
-import { poishaToTaka, PRODUCT_IMAGE_FALLBACK } from "../lib/catalogue";
+import { poishaToTaka } from "../lib/catalogue";
 import {
   canCustomerCancelOrder, canRetryPayment, cancelOrder, DELIVERY_METHOD_LABELS,
   listOrders, ORDER_STATUS_CLASSES, ORDER_STATUS_LABELS, PAYMENT_METHOD_LABELS,
@@ -33,6 +33,8 @@ import { SectionSkeleton } from "../components/ui/Skeletons";
 import { Modal } from "../components/ui/Modal";
 import { Button } from "../components/ui/Button";
 import { buttonClasses } from "../lib/button-classes";
+import { resolveProductImage } from "../lib/product-image-resolution";
+import { ProductImage } from "../components/product/ProductImage";
 import { cx } from "../lib/cx";
 
 const STATUS_TABS: Array<"All Orders" | ServerOrderStatus> = [
@@ -389,11 +391,10 @@ function OrderRow({
         <div className="flex items-center gap-3 lg:col-span-3">
           <span className="flex shrink-0 -space-x-2" aria-hidden="true">
             {order.items.slice(0, 3).map((l) => (
-              <img
+              <ProductImage
                 key={l.productId}
-                src={l.image ?? PRODUCT_IMAGE_FALLBACK}
-                alt=""
-                loading="lazy"
+                src={resolveProductImage({ id: l.productId, images: [l.image] })}
+                alt={l.name}
                 className="size-9 rounded-full border-2 border-white object-cover"
               />
             ))}

@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { BadgePercent, CheckCircle2, TriangleAlert } from "lucide-react";
 import { COUPONS, computeTotals, type CartLine, type DeliveryMethod } from "../../lib/customer-data";
 import { formatPrice } from "../../lib/shop-data";
+import { ProductImage } from "../product/ProductImage";
 
 /** Coupon input shared by Cart + Checkout (FRESH10 = 10% off, per Stitch copy). */
 export function CouponForm({ appliedCode, onApply }: {
@@ -86,7 +87,7 @@ export function OrderSummary({ lines, deliveryMethod = "standard", appliedCode, 
         <ul className="mt-4 flex flex-col divide-y divide-line">
           {lines.map(({ product, quantity }) => (
             <li key={product.id} className="flex items-center gap-3 py-2.5">
-              <img src={product.image} alt={product.name} loading="lazy" decoding="async"
+              <ProductImage src={product.image} alt={product.name}
                 className="size-12 shrink-0 rounded-md bg-cream object-cover" />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold text-forest">{product.name}</p>

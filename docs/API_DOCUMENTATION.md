@@ -43,6 +43,7 @@ See `FreshFly-server/docs/API_SPECIFICATION.md` §10 for the Phase 7 contract:
 All routes below are scoped to the session's assigned store in both route and service/database queries:
 - `GET /store-manager/dashboard`
 - `GET|POST /store-manager/products`, `GET|PATCH|DELETE /store-manager/products/:id`, `PATCH /store-manager/products/bulk` (price/status only); product filters support search, category and status.
+- `POST /store-manager/products/:id/images` accepts authenticated `multipart/form-data` with one `image` file (JPEG, PNG, or WebP; maximum 5 MiB). Store Manager role and assigned-store ownership are checked server-side; decoded image dimensions/pixels are bounded and uploads are rate-limited. Success returns the updated product DTO in the standard envelope. Cloudinary credentials remain server-only; live provider authentication is not yet verified.
 - `GET /store-manager/inventory`; `POST /store-manager/inventory/:productId/adjustments` with `{delta,reason}`; paged adjustment audit history at the same path.
 - `GET /store-manager/orders`, `GET /store-manager/orders/:id`, and `PATCH /store-manager/orders/:id/fulfilment` with a sequential status.
 - Bounded date reports at `GET /store-manager/reports` (`from`/`to`, maximum 366 days), with `/sales` as an alias and paged read-only `/transactions`.

@@ -29,6 +29,7 @@ export interface CartLineDto {
   name: string;
   unit: string;
   image: string | null;
+  sku?: string | null;
   storeId: string;
   pricePoisha: number;
   quantity: number;
@@ -75,6 +76,7 @@ export interface WishlistItemDto {
   name: string;
   unit: string;
   image: string | null;
+  sku?: string | null;
   pricePoisha: number;
   availableQty: number;
   inStock: boolean;

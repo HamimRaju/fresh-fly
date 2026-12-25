@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  buildProductDetail, fetchProducts, poishaToTaka, takaToPoisha, toCategoryPills,
+  buildProductDetail, fetchProducts, poishaToTaka, PRODUCT_IMAGE_FALLBACK, takaToPoisha, toCategoryPills,
   toProduct, toReview, type ProductDto,
 } from "../catalogue";
 
@@ -57,10 +57,10 @@ describe("toProduct", () => {
     });
     expect(p.addedAt).toBe(Date.parse(dto.createdAt));
   });
-  it("drops compareAt when not higher and falls back to a placeholder image", () => {
+  it("drops compareAt when not higher and defers the neutral fallback to ProductImage", () => {
     const p = toProduct({ ...dto, compareAtPoisha: 42000, images: [] });
     expect(p.oldPrice).toBeUndefined();
-    expect(p.image.startsWith("data:image/svg+xml")).toBe(true);
+    expect(p.image).toBe(PRODUCT_IMAGE_FALLBACK);
     expect(p.category).toBe("");
   });
 });
