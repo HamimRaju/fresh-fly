@@ -1,6 +1,11 @@
 import { config } from "dotenv";
 import { z } from "zod";
 
+const optionalNonBlankString = z.preprocess(
+  (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
+  z.string().trim().min(1).optional(),
+);
+
 // `.env.local` (machine-local overrides, e.g. localhost URLs for dev) wins
 // over the committed-shape `.env`; neither file is committed (see .gitignore).
 config({ path: [".env.local", ".env"] });
@@ -67,6 +72,10 @@ const envSchema = z.object({
   STORAGE_BUCKET: z.string().optional(),
   STORAGE_ACCESS_KEY: z.string().optional(),
   STORAGE_SECRET_KEY: z.string().optional(),
+  // Cloudinary credentials are server-only. Blank values count as unset.
+  CLOUDINARY_CLOUD_NAME: optionalNonBlankString,
+  CLOUDINARY_API_KEY: optionalNonBlankString,
+  CLOUDINARY_API_SECRET: optionalNonBlankString,
 }).superRefine((v, ctx) => {
   // Google OAuth is only usable as a pair: a half-configured provider must
   // fail fast (naming the fields) instead of silently staying disabled.
@@ -85,6 +94,24 @@ const envSchema = z.object({
       path: ["SSLCOMMERZ_STORE_ID", "SSLCOMMERZ_STORE_PASSWORD"],
       message: "SSLCOMMERZ_STORE_ID and SSLCOMMERZ_STORE_PASSWORD must be set together",
     });
+  }
+
+  const cloudinaryFields = [
+    ["CLOUDINARY_CLOUD_NAME", v.CLOUDINARY_CLOUD_NAME],
+    ["CLOUDINARY_API_KEY", v.CLOUDINARY_API_KEY],
+    ["CLOUDINARY_API_SECRET", v.CLOUDINARY_API_SECRET],
+  ] as const;
+  if (cloudinaryFields.some(([, value]) => Boolean(value))) {
+    for (const [field, value] of cloudinaryFields) {
+      if (!value) {
+        ctx.addIssue({
+          code: "custom",
+          path: [field],
+          message:
+            "CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET must be set together",
+        });
+      }
+    }
   }
 });
 

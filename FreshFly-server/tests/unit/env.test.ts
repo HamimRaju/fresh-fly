@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import "../setup.js";
-const { parseEnv } = await import("../../src/config/env.js");
+
+// Pin Cloudinary fixtures before env.ts loads .env so local values cannot affect this test.
+process.env.CLOUDINARY_CLOUD_NAME = "fixture-cloud-name";
+process.env.CLOUDINARY_API_KEY = "fixture-api-key";
+process.env.CLOUDINARY_API_SECRET = "fixture-api-secret";
+
+const { env: exportedEnv, parseEnv } = await import("../../src/config/env.js");
 
 const base = {
   MONGODB_URI: "mongodb://127.0.0.1:27017/freshfly_test",
@@ -40,6 +46,68 @@ describe("parseEnv", () => {
     assert.equal(env.GEMINI_API_KEY, "k");
     assert.equal(env.GOOGLE_CLIENT_ID, undefined);
     assert.equal(env.GOOGLE_CLIENT_SECRET, undefined);
+    assert.equal(env.CLOUDINARY_CLOUD_NAME, undefined);
+    assert.equal(env.CLOUDINARY_API_KEY, undefined);
+    assert.equal(env.CLOUDINARY_API_SECRET, undefined);
+  });
+
+  it("exposes complete Cloudinary configuration on the validated env object", () => {
+    assert.equal(exportedEnv.CLOUDINARY_CLOUD_NAME, "fixture-cloud-name");
+    assert.equal(exportedEnv.CLOUDINARY_API_KEY, "fixture-api-key");
+    assert.equal(exportedEnv.CLOUDINARY_API_SECRET, "fixture-api-secret");
+  });
+
+  it("rejects every partial Cloudinary configuration and names missing fields", () => {
+    const cloudinary = {
+      CLOUDINARY_CLOUD_NAME: "fixture-cloud-name",
+      CLOUDINARY_API_KEY: "fixture-api-key",
+      CLOUDINARY_API_SECRET: "fixture-api-secret",
+    };
+    const partialConfigurations = [
+      { CLOUDINARY_CLOUD_NAME: cloudinary.CLOUDINARY_CLOUD_NAME },
+      { CLOUDINARY_API_KEY: cloudinary.CLOUDINARY_API_KEY },
+      { CLOUDINARY_API_SECRET: cloudinary.CLOUDINARY_API_SECRET },
+      {
+        CLOUDINARY_CLOUD_NAME: cloudinary.CLOUDINARY_CLOUD_NAME,
+        CLOUDINARY_API_KEY: cloudinary.CLOUDINARY_API_KEY,
+      },
+      {
+        CLOUDINARY_CLOUD_NAME: cloudinary.CLOUDINARY_CLOUD_NAME,
+        CLOUDINARY_API_SECRET: cloudinary.CLOUDINARY_API_SECRET,
+      },
+      {
+        CLOUDINARY_API_KEY: cloudinary.CLOUDINARY_API_KEY,
+        CLOUDINARY_API_SECRET: cloudinary.CLOUDINARY_API_SECRET,
+      },
+    ];
+
+    for (const partial of partialConfigurations) {
+      const missing = Object.keys(cloudinary).filter(
+        (field) => !(field in partial),
+      );
+      assert.throws(
+        () => parseEnv({ ...base, ...partial }),
+        (err: unknown) => {
+          const message = (err as Error).message;
+          return (
+            missing.every((field) => message.includes(field)) &&
+            !message.includes("fixture-")
+          );
+        },
+      );
+    }
+  });
+
+  it("treats blank Cloudinary values as unset", () => {
+    const env = parseEnv({
+      ...base,
+      CLOUDINARY_CLOUD_NAME: "  ",
+      CLOUDINARY_API_KEY: "",
+      CLOUDINARY_API_SECRET: "\t",
+    });
+    assert.equal(env.CLOUDINARY_CLOUD_NAME, undefined);
+    assert.equal(env.CLOUDINARY_API_KEY, undefined);
+    assert.equal(env.CLOUDINARY_API_SECRET, undefined);
   });
 
   it("accepts the paired Google OAuth credentials", () => {
