@@ -4,8 +4,6 @@ import Link from "next/link";
 import type { AssistantRecommendation } from "../../lib/ai-data";
 import { formatPrice } from "../../lib/shop-data";
 import { cx } from "../../lib/cx";
-import { ProductImage } from "../product/ProductImage";
-import { resolveProductImage } from "../../lib/product-image-resolution";
 
 interface ProductRecommendationGridProps {
   items: AssistantRecommendation[];
@@ -20,9 +18,11 @@ export function ProductRecommendationGrid({ items, onAdd }: ProductRecommendatio
           key={product.id}
           className="flex gap-3 rounded-md border border-outline-variant bg-surface p-3"
         >
-          <ProductImage
-            src={resolveProductImage({ id: product.id, images: [product.image] })}
+          <img
+            src={product.image}
             alt={product.name}
+            loading="lazy"
+            decoding="async"
             className="size-16 shrink-0 rounded-sm border border-outline-variant object-cover"
           />
           <div className="flex min-w-0 flex-1 flex-col justify-between gap-1">

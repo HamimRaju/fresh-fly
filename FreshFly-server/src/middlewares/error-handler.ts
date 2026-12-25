@@ -3,7 +3,6 @@ import { ApiError } from "../common/api-error.js";
 import { sendError } from "../common/envelope.js";
 import { logger } from "../utils/logger.js";
 import { isProduction } from "../config/env.js";
-import multer from "multer";
 
 /** Unmatched route → standard NOT_FOUND envelope. Mount last. */
 export function notFoundHandler(req: Request, res: Response): void {
@@ -32,15 +31,6 @@ export function errorHandler(
 
   if (err instanceof SyntaxError && "body" in (err as { body?: unknown })) {
     sendError(res, ApiError.validation("Malformed JSON body"));
-    return;
-  }
-
-  if (err instanceof multer.MulterError) {
-    if (err.code === "LIMIT_FILE_SIZE") {
-      sendError(res, ApiError.payloadTooLarge("Image files must be 5 MB or smaller."));
-      return;
-    }
-    sendError(res, ApiError.validation("Upload exactly one image file."));
     return;
   }
 

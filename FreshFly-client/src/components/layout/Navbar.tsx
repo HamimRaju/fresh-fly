@@ -4,21 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import {
-  CalendarDays,
-  ChevronDown,
-  Heart,
-  LayoutDashboard,
-  Loader2,
-  LogOut,
-  Menu,
-  Search,
-  Settings,
-  ShoppingCart,
-  ShoppingBag,
-  Sparkles,
-  X,
-} from "lucide-react";
+import { ChevronDown, Loader2, LogOut, Menu, Search, ShoppingCart, X } from "lucide-react";
 import { cx } from "../../lib/cx";
 import { useCart } from "../../lib/cart-context";
 import { signOut, useSession } from "../../lib/auth-client";
@@ -166,147 +152,73 @@ export function Navbar() {
                     <Image
                       src={user.image}
                       alt=""
-                      width={44}
-                      height={44}
-                      className="size-11 rounded-full object-cover"
+                      width={32}
+                      height={32}
+                      className="size-8 rounded-full object-cover"
                     />
                   ) : (
-                    <span className="flex size-11 items-center justify-center rounded-full bg-forest text-sm font-semibold text-white" aria-hidden="true">
+                    <span className="flex size-8 items-center justify-center rounded-full bg-forest text-xs font-semibold text-white" aria-hidden="true">
                       {initials}
                     </span>
                   )}
-                  <span className="hidden text-left sm:block">
+                  <span className="hidden text-left md:block">
                     <span className="block max-w-32 truncate text-sm font-semibold text-forest">{user.name}</span>
                     <span className="block max-w-32 truncate text-xs text-muted">{user.email}</span>
                   </span>
-                  <ChevronDown
-                    className={cx("hidden size-5 text-muted transition-transform sm:block", accountOpen && "rotate-180")}
-                    aria-hidden="true"
-                  />
+                  <ChevronDown className="hidden size-4 text-muted md:block" aria-hidden="true" />
                 </button>
 
                 {accountOpen && (
                   <div
                     role="menu"
                     aria-label="Account"
-                    className="absolute right-0 top-full z-50 mt-3 max-h-[calc(100dvh-6.5rem)] w-[min(40rem,calc(100vw-2rem))] overflow-y-auto rounded-[1.75rem] border border-line bg-white/95 p-3 shadow-[0_20px_60px_rgba(24,43,35,0.18)] backdrop-blur-md sm:p-4"
+                    className="absolute right-0 top-full z-50 mt-2 w-56 rounded-lg border border-line bg-white p-1.5 shadow-lg"
                   >
-                    <div className="mb-2 flex items-center gap-4 rounded-[1.4rem] bg-creamdark p-4 sm:mb-3 sm:p-5">
-                      {user.image ? (
-                        <Image
-                          src={user.image}
-                          alt=""
-                          width={64}
-                          height={64}
-                          className="size-14 shrink-0 rounded-full object-cover shadow-sm"
-                        />
-                      ) : (
-                        <span
-                          className="flex size-14 shrink-0 items-center justify-center rounded-full bg-forest text-2xl font-semibold text-white shadow-sm"
-                          aria-hidden="true"
-                        >
-                          {initials}
-                        </span>
-                      )}
-                      <div className="min-w-0 flex-1">
-                        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-                          <p className="max-w-full truncate text-lg font-bold text-ink sm:text-xl">{user.name}</p>
-                          <span className="rounded-full bg-surface-container-high px-3 py-1 text-xs font-bold tracking-wide text-forest">
-                            MEMBER
-                          </span>
-                        </div>
-                        <p className="truncate text-sm text-muted sm:text-base">{user.email}</p>
-                      </div>
+                    <div className="px-3 py-2">
+                      <p className="truncate text-sm font-semibold text-forest">{user.name}</p>
+                      <p className="truncate text-xs text-muted">{user.email}</p>
                     </div>
-
-                    <Link
-                      role="menuitem"
-                      href="/dashboard"
-                      onClick={() => setAccountOpen(false)}
-                      className="flex min-h-12 items-center gap-4 rounded-xl px-4 py-3 text-base font-medium text-ink transition-colors hover:bg-cream focus-visible:outline-2 focus-visible:outline-forest sm:text-lg"
-                    >
-                      <LayoutDashboard className="size-5 shrink-0 text-muted" aria-hidden="true" />
-                      <span className="flex-1">Dashboard</span>
+                    <Link role="menuitem" href="/dashboard" onClick={() => setAccountOpen(false)}
+                      className="block rounded-md px-3 py-2 text-sm font-medium text-ink transition-colors hover:bg-cream focus-visible:outline-2 focus-visible:outline-forest">
+                      Dashboard
                     </Link>
-                    <Link
-                      role="menuitem"
-                      href="/orders"
-                      onClick={() => setAccountOpen(false)}
-                      className="flex min-h-12 items-center gap-4 rounded-xl px-4 py-3 text-base font-medium text-ink transition-colors hover:bg-cream focus-visible:outline-2 focus-visible:outline-forest sm:text-lg"
-                    >
-                      <ShoppingBag className="size-5 shrink-0 text-muted" aria-hidden="true" />
-                      <span className="flex-1">My Orders</span>
+                    <Link role="menuitem" href="/cart" onClick={() => setAccountOpen(false)}
+                      className="block rounded-md px-3 py-2 text-sm font-medium text-ink transition-colors hover:bg-cream focus-visible:outline-2 focus-visible:outline-forest">
+                      My Cart
                     </Link>
-                    <Link
-                      role="menuitem"
-                      href="/cart"
-                      onClick={() => setAccountOpen(false)}
-                      className="flex min-h-12 items-center gap-4 rounded-xl px-4 py-3 text-base font-medium text-ink transition-colors hover:bg-cream focus-visible:outline-2 focus-visible:outline-forest sm:text-lg"
-                    >
-                      <ShoppingCart className="size-5 shrink-0 text-muted" aria-hidden="true" />
-                      <span className="flex-1">My Cart</span>
-                      {cartCount > 0 && (
-                        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-container-high text-sm font-semibold tabular-nums text-forest">
-                          {cartCount}
-                        </span>
-                      )}
+                    <Link role="menuitem" href="/orders" onClick={() => setAccountOpen(false)}
+                      className="block rounded-md px-3 py-2 text-sm font-medium text-ink transition-colors hover:bg-cream focus-visible:outline-2 focus-visible:outline-forest">
+                      My Orders
                     </Link>
-                    <Link
-                      role="menuitem"
-                      href="/wishlist"
-                      onClick={() => setAccountOpen(false)}
-                      className="flex min-h-12 items-center gap-4 rounded-xl px-4 py-3 text-base font-medium text-ink transition-colors hover:bg-cream focus-visible:outline-2 focus-visible:outline-forest sm:text-lg"
-                    >
-                      <Heart className="size-5 shrink-0 text-muted" aria-hidden="true" />
-                      <span className="flex-1">My Wishlist</span>
+                    <Link role="menuitem" href="/wishlist" onClick={() => setAccountOpen(false)}
+                      className="block rounded-md px-3 py-2 text-sm font-medium text-ink transition-colors hover:bg-cream focus-visible:outline-2 focus-visible:outline-forest">
+                      My Wishlist
                     </Link>
-
-                    <div className="my-2 border-t border-line sm:my-3" role="separator" />
-
-                    <Link
-                      role="menuitem"
-                      href="/assistant"
-                      onClick={() => setAccountOpen(false)}
-                      className="flex min-h-12 items-center gap-4 rounded-xl px-4 py-3 text-base font-medium text-ink transition-colors hover:bg-cream focus-visible:outline-2 focus-visible:outline-forest sm:text-lg"
-                    >
-                      <Sparkles className="size-5 shrink-0 text-emerald-600" aria-hidden="true" />
-                      <span className="flex-1">AI Assistant</span>
-                      <span className="rounded-full bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-700">New</span>
+                    <Link role="menuitem" href="/assistant" onClick={() => setAccountOpen(false)}
+                      className="block rounded-md px-3 py-2 text-sm font-medium text-ink transition-colors hover:bg-cream focus-visible:outline-2 focus-visible:outline-forest">
+                      AI Assistant
                     </Link>
-                    <Link
-                      role="menuitem"
-                      href="/meal-planner"
-                      onClick={() => setAccountOpen(false)}
-                      className="flex min-h-12 items-center gap-4 rounded-xl px-4 py-3 text-base font-medium text-ink transition-colors hover:bg-cream focus-visible:outline-2 focus-visible:outline-forest sm:text-lg"
-                    >
-                      <CalendarDays className="size-5 shrink-0 text-muted" aria-hidden="true" />
-                      <span className="flex-1">Meal Planner</span>
+                    <Link role="menuitem" href="/meal-planner" onClick={() => setAccountOpen(false)}
+                      className="block rounded-md px-3 py-2 text-sm font-medium text-ink transition-colors hover:bg-cream focus-visible:outline-2 focus-visible:outline-forest">
+                      Meal Planner
                     </Link>
-
-                    <div className="my-2 border-t border-line sm:my-3" role="separator" />
-
-                    <Link
-                      role="menuitem"
-                      href="/profile"
-                      onClick={() => setAccountOpen(false)}
-                      className="flex min-h-12 items-center gap-4 rounded-xl px-4 py-3 text-base font-medium text-ink transition-colors hover:bg-cream focus-visible:outline-2 focus-visible:outline-forest sm:text-lg"
-                    >
-                      <Settings className="size-5 shrink-0 text-muted" aria-hidden="true" />
-                      <span className="flex-1">Profile Settings</span>
+                    <Link role="menuitem" href="/profile" onClick={() => setAccountOpen(false)}
+                      className="block rounded-md px-3 py-2 text-sm font-medium text-ink transition-colors hover:bg-cream focus-visible:outline-2 focus-visible:outline-forest">
+                      Profile Settings
                     </Link>
                     <button
                       type="button"
                       role="menuitem"
                       disabled={signingOut}
                       onClick={() => void handleSignOut()}
-                      className="flex min-h-12 w-full items-center gap-4 rounded-xl px-4 py-3 text-left text-base font-medium text-rose-600 transition-colors hover:bg-rose-50 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-forest sm:text-lg"
+                      className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-ink transition-colors hover:bg-cream disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-forest"
                     >
                       {signingOut ? (
                         <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
                       ) : (
                         <LogOut className="size-4" aria-hidden="true" />
                       )}
-                      <span>{signingOut ? "Signing out of FreshFly..." : "Sign out"}</span>
+                      {signingOut ? "Signing out of FreshFly..." : "Sign out"}
                     </button>
                   </div>
                 )}

@@ -9,8 +9,6 @@ import {
 } from "../../lib/ai-data";
 import { formatPrice } from "../../lib/shop-data";
 import { cx } from "../../lib/cx";
-import { resolveProductImage } from "../../lib/product-image-resolution";
-import { ProductImage } from "../product/ProductImage";
 
 interface SmartShoppingListProps {
   items: SmartShoppingItem[];
@@ -94,9 +92,11 @@ export function SmartShoppingList({
                           className="shrink-0 rounded-sm border-outline text-primary focus:ring-primary"
                         />
                         {!isUnmatched && item.image && (
-                          <ProductImage
-                            src={resolveProductImage({ id: item.productId, images: [item.image] })}
+                          <img
+                            src={item.image}
                             alt={item.matchedName ?? item.ingredient}
+                            loading="lazy"
+                            decoding="async"
                             className="size-11 shrink-0 rounded-sm border border-outline-variant object-cover"
                           />
                         )}

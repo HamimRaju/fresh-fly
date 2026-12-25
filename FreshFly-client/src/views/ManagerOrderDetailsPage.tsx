@@ -13,9 +13,7 @@ import { ArrowLeft, MapPin, Phone } from "lucide-react";
 import { fetchStoreOrder, nextFulfilmentStatuses, setFulfilmentStatus, type StoreOrderDto } from "../lib/manager-api";
 import { ORDER_STATUS_LABELS, PAYMENT_METHOD_LABELS } from "../lib/orders-api";
 import { ApiClientError } from "../lib/api-client";
-import { poishaToTaka } from "../lib/catalogue";
-import { resolveProductImage } from "../lib/product-image-resolution";
-import { ProductImage } from "../components/product/ProductImage";
+import { poishaToTaka, PRODUCT_IMAGE_FALLBACK } from "../lib/catalogue";
 import { formatPrice } from "../lib/shop-data";
 import { FeedbackBanner, ManagerPageHeader, type Feedback } from "../components/manager/manager-ui";
 import { AdminStatusBadge } from "../components/admin/admin-ui";
@@ -122,7 +120,7 @@ export function ManagerOrderDetailsPage({ orderId }: { orderId: string }) {
               <ul className="divide-y divide-line">
                 {order.fulfilment.items.map((item) => (
                   <li key={item.productId} className="flex items-center gap-4 py-3.5">
-                    <ProductImage src={resolveProductImage({ id: item.productId, images: [item.image] })} alt={item.name} className="size-14 shrink-0 rounded-md object-cover" />
+                    <img src={item.image ?? PRODUCT_IMAGE_FALLBACK} alt={item.name} loading="lazy" className="size-14 shrink-0 rounded-md object-cover" />
                     <div className="min-w-0 flex-1">
                       <p className="font-medium text-forest">{item.name}</p>
                       <p className="text-sm text-muted">{item.unit}</p>

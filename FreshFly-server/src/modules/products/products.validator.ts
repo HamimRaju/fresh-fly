@@ -1,17 +1,6 @@
 import { z } from "zod";
 
-const imageUrl = z
-  .string()
-  .trim()
-  .max(2048)
-  // Keep the established absolute-URL contract and additionally allow only
-  // catalogue-owned root-relative paths for the new local dummy-image mapping.
-  .refine(
-    (value) =>
-      z.string().url().safeParse(value).success ||
-      /^\/images\/products\/(?:[a-z0-9-]+\/)+[A-Za-z0-9][A-Za-z0-9._-]*\.(?:jpe?g|png|webp)$/i.test(value),
-    "Image references must be an absolute URL or an approved /images/products/ path.",
-  );
+const imageUrl = z.string().trim().max(2048).url();
 const nutritionSchema = z.record(z.string().max(50), z.union([z.number(), z.string().max(100)]));
 
 /**

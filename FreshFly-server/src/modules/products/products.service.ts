@@ -10,7 +10,6 @@ import {
   availableQty,
   discountRatio,
   getProductModel,
-  type ProductImageAsset,
   type ProductLean,
   type ProductStatus,
 } from "./products.model.js";
@@ -26,7 +25,6 @@ export interface ProductDto {
   unit: string;
   description: string;
   images: string[];
-  imageAsset?: ProductImageAsset;
   pricePoisha: number;
   compareAtPoisha: number | null;
   currency: typeof CURRENCY;
@@ -57,7 +55,6 @@ export function toProductDto(doc: ProductLean, store?: { name: string; slug: str
     unit: doc.unit,
     description: doc.description ?? "",
     images: doc.images ?? [],
-    ...(doc.imageAsset ? { imageAsset: doc.imageAsset } : {}),
     pricePoisha: doc.pricePoisha,
     compareAtPoisha: doc.compareAtPoisha ?? null,
     currency: CURRENCY,
@@ -282,25 +279,6 @@ async function loadOwnProduct(storeId: string | null, id: string): Promise<Produ
   return doc;
 }
 
-/** Upload pipeline entry points reuse the same store-scoped product service. */
-export function loadManagerProductForImageUpload(storeId: string | null, id: string): Promise<ProductLean> {
-  return loadOwnProduct(storeId, id);
-}
-
-export async function persistManagerProductImage(
-  existing: ProductLean,
-  images: string[],
-  imageAsset: ProductImageAsset,
-): Promise<ProductLean | null> {
-  const Product = await getProductModel();
-  const doc = await Product.findOneAndUpdate(
-    { _id: existing._id, storeId: existing.storeId, updatedAt: existing.updatedAt },
-    { $set: { images, imageAsset } },
-    { new: true, runValidators: true },
-  ).lean();
-  return doc as unknown as ProductLean | null;
-}
-
 export async function updateManagerProduct(
   storeId: string | null,
   id: string,
@@ -316,15 +294,9 @@ export async function updateManagerProduct(
   const Product = await getProductModel();
   let doc;
   try {
-    const update =
-      input.images !== undefined &&
-      existing.imageAsset != null &&
-      input.images[0] !== existing.imageAsset.url
-        ? { $set: input, $unset: { imageAsset: 1 } }
-        : { $set: input };
     doc = await Product.findOneAndUpdate(
       { _id: existing._id, storeId: existing.storeId },
-      update,
+      { $set: input },
       { new: true, runValidators: true },
     ).lean();
   } catch (err) {

@@ -19,7 +19,6 @@ export interface PricingLineInput {
   name: string;
   unit: string;
   image: string | null;
-  sku?: string | null;
   storeId: string;
   pricePoisha: number;
   quantity: number;

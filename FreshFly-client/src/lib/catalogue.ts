@@ -22,13 +22,10 @@ import { api } from "./api-client";
 import { apiEndpoints } from "./api-endpoints";
 import type { CategoryPill, Product } from "./shop-data";
 import type { ProductDetail, Review } from "../components/product/data";
-import {
-  PRODUCT_IMAGE_FALLBACK,
-  resolveProductImage,
-  resolveProductImages,
-} from "./product-image-resolution";
 
-export { PRODUCT_IMAGE_FALLBACK };
+/** Placeholder shown when a product has no image (matches ProductCard's onError fallback). */
+export const PRODUCT_IMAGE_FALLBACK =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Crect width='400' height='400' fill='%23e5e7eb'/%3E%3C/svg%3E";
 
 /** Mirrors server `ProductDto` (products.service.ts). Dates arrive as ISO strings. */
 export interface ProductDto {
@@ -39,16 +36,6 @@ export interface ProductDto {
   unit: string;
   description: string;
   images: string[];
-  imageAsset?: {
-    provider: "cloudinary";
-    url: string;
-    publicId: string;
-    format: "jpeg" | "png" | "webp";
-    width: number;
-    height: number;
-    bytes: number;
-    createdAt: string;
-  };
   pricePoisha: number;
   compareAtPoisha: number | null;
   currency: string;
@@ -167,7 +154,7 @@ export function toProduct(
     oldPrice: compareAt != null && compareAt > price ? compareAt : undefined,
     addedAt: Number.isFinite(created) ? created : 0,
     inStock: dto.inStock,
-    image: resolveProductImage(dto) || PRODUCT_IMAGE_FALLBACK,
+    image: dto.images?.[0] ?? PRODUCT_IMAGE_FALLBACK,
   };
 }
 
@@ -182,8 +169,7 @@ export function toCategoryPills(categories: readonly CategoryDto[]): CategoryPil
 /** Build the detail view-model the existing product components consume. */
 export function buildProductDetail(dto: ProductDetailDto, categoryName: string): ProductDetail {
   const product = toProduct(dto, new Map([[dto.categoryId, categoryName]]));
-  const resolvedImages = resolveProductImages(dto);
-  const images = resolvedImages.length ? resolvedImages : [PRODUCT_IMAGE_FALLBACK];
+  const images = dto.images?.length ? dto.images : [PRODUCT_IMAGE_FALLBACK];
   return {
     eyebrow: categoryName || "FreshFly",
     gallery: images.map((src, i) => ({ src, alt: dto.name, caption: `Photo ${i + 1}` })),

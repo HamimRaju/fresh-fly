@@ -5,7 +5,7 @@
  * Stock is intentionally not edited here (use audited adjustments on the
  * Products page); nutrition facts are preserved untouched (partial PATCH).
  */
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
   buildUpdateProductBody, fetchManagerProduct, updateManagerProduct, type ProductDto,
@@ -16,8 +16,6 @@ import { parseCsv, parseLines, ProductForm, type ProductFormValues } from "../co
 import { ManagerPageHeader } from "../components/manager/manager-ui";
 import { ErrorState } from "../components/ui/ErrorState";
 import { SectionSkeleton } from "../components/ui/Skeletons";
-import { uploadManagerProductImage } from "../lib/manager-api";
-import { resolveProductImage } from "../lib/product-image-resolution";
 
 function toForm(p: ProductDto): ProductFormValues {
   return {
@@ -44,7 +42,6 @@ export function EditProductPage({ productId }: { productId: string }) {
   const [retryNonce, setRetryNonce] = useState(0);
   const [busy, setBusy] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const submittingRef = useRef(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -68,14 +65,9 @@ export function EditProductPage({ productId }: { productId: string }) {
     return () => { cancelled = true; controller.abort(); };
   }, [productId, retryNonce]);
 
-  async function onSubmit(
-    e: FormEvent,
-    imageFile: File | null,
-    onUploadProgress: (progress: number) => void,
-  ) {
+  async function onSubmit(e: FormEvent) {
     e.preventDefault();
     if (!product || !values) return;
-    if (busy || submittingRef.current) return;
     const body = buildUpdateProductBody(product, {
       name: values.name,
       sku: values.sku,
@@ -88,29 +80,18 @@ export function EditProductPage({ productId }: { productId: string }) {
       status: values.status,
       badges: parseCsv(values.badgesText),
     });
-    if (!body && !imageFile) {
+    if (!body) {
       setSubmitError("No changes to save.");
       return;
     }
-    submittingRef.current = true;
     setBusy(true);
     setSubmitError(null);
     try {
-      if (body) {
-        const updated = await updateManagerProduct(product.id, body);
-        setProduct(updated);
-        setValues(toForm(updated));
-      }
-      if (imageFile) {
-        const updated = await uploadManagerProductImage(product.id, imageFile, onUploadProgress);
-        setProduct(updated);
-        setValues(toForm(updated));
-      }
+      await updateManagerProduct(product.id, body);
       router.push("/store-manager/products");
       router.refresh();
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : "Couldn’t save this product.");
-      submittingRef.current = false;
       setBusy(false);
     }
   }
@@ -136,7 +117,6 @@ export function EditProductPage({ productId }: { productId: string }) {
           busy={busy}
           submitError={submitError}
           onSubmit={onSubmit}
-          currentImage={resolveProductImage(product) || undefined}
           onCancel={() => router.push("/store-manager/products")}
         />
       )}

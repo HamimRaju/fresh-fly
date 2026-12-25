@@ -6,14 +6,12 @@
  * builders in manager-api.ts — the server stores poisha. Update submissions
  * never send stockQty (stock changes only via audited inventory adjustments).
  */
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import type { CategoryDto } from "../../lib/catalogue";
 import type { ProductStatus } from "../../lib/manager-api";
-import { MAX_PRODUCT_IMAGE_BYTES } from "../../lib/product-upload-constraints";
 import { Button } from "../ui/Button";
 import { Input } from "../ui/Input";
 import { Label } from "../ui/Label";
-import { ProductImage } from "../product/ProductImage";
 
 export interface ProductFormValues {
   name: string;
@@ -50,7 +48,6 @@ export function parseCsv(text: string): string[] {
 
 export function ProductForm({
   values, onChange, categories, showStockQty, submitLabel, busy, submitError, onSubmit, onCancel,
-  currentImage, fieldsLocked = false,
 }: {
   values: ProductFormValues;
   onChange: (patch: Partial<ProductFormValues>) => void;
@@ -59,21 +56,10 @@ export function ProductForm({
   submitLabel: string;
   busy: boolean;
   submitError: string | null;
-  onSubmit: (e: FormEvent, imageFile: File | null, onUploadProgress: (progress: number) => void) => void;
+  onSubmit: (e: FormEvent) => void;
   onCancel?: () => void;
-  currentImage?: string;
-  fieldsLocked?: boolean;
 }) {
   const [localError, setLocalError] = useState<string | null>(null);
-  const [selectedImage, setSelectedImage] = useState<File | null>(null);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
-    };
-  }, [previewUrl]);
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -88,44 +74,23 @@ export function ProductForm({
         return setLocalError("Compare-at price must be at least the selling price (or blank).");
       }
     }
+    for (const url of parseLines(values.imagesText)) {
+      try {
+        const parsed = new URL(url);
+        if (parsed.protocol !== "http:" && parsed.protocol !== "https:") throw new Error("scheme");
+      } catch {
+        return setLocalError(`Invalid image URL: ${url}`);
+      }
+    }
     setLocalError(null);
-    if (selectedImage) setUploadProgress(0);
-    onSubmit(e, selectedImage, setUploadProgress);
+    onSubmit(e);
   }
 
   const set = (key: keyof ProductFormValues) => (value: string) => onChange({ [key]: value });
-  function chooseImage(file: File | undefined) {
-    setLocalError(null);
-    setUploadProgress(null);
-    if (!file) {
-      setPreviewUrl(null);
-      setSelectedImage(null);
-      return;
-    }
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-      setPreviewUrl(null);
-      setSelectedImage(null);
-      setLocalError("Choose a JPEG, PNG, or WebP image.");
-      return;
-    }
-    if (file.size > MAX_PRODUCT_IMAGE_BYTES) {
-      setPreviewUrl(null);
-      setSelectedImage(null);
-      setLocalError("Image files must be 5 MB or smaller.");
-      return;
-    }
-    setPreviewUrl(URL.createObjectURL(file));
-    setSelectedImage(file);
-  }
 
   return (
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5 rounded-lg border border-line bg-white p-5 shadow-sm md:p-6">
-      {fieldsLocked && (
-        <p role="status" className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
-          Product details are saved. Retry the image upload below to finish.
-        </p>
-      )}
-      <fieldset disabled={busy || fieldsLocked} className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor="pf-name">Product Name</Label>
           <Input id="pf-name" required value={values.name} onChange={(e) => set("name")(e.target.value)} />
@@ -176,46 +141,21 @@ export function ProductForm({
             onChange={(e) => set("badgesText")(e.target.value)} placeholder="e.g. Popular, Fresh" />
         </div>
         <div className="space-y-1.5 md:col-span-2">
+          <Label htmlFor="pf-images">Image URLs (one per line, max 8)</Label>
+          <textarea
+            id="pf-images" rows={3} value={values.imagesText}
+            onChange={(e) => set("imagesText")(e.target.value)}
+            placeholder={"https://…/photo.jpg"}
+            className="w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink focus:outline-2 focus:outline-forest"
+          />
+        </div>
+        <div className="space-y-1.5 md:col-span-2">
           <Label htmlFor="pf-description">Description</Label>
           <textarea
             id="pf-description" rows={4} value={values.description}
             onChange={(e) => set("description")(e.target.value)}
             className="w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink focus:outline-2 focus:outline-forest"
           />
-        </div>
-      </fieldset>
-
-      <div className="space-y-3">
-        <Label htmlFor="pf-image">Product Image</Label>
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-          <ProductImage
-            src={previewUrl ?? currentImage}
-            alt={values.name.trim() || "Product preview"}
-            loading="eager"
-            className="size-32 shrink-0 rounded-lg border border-line object-cover"
-          />
-          <div className="min-w-0 flex-1 space-y-2">
-            <input
-              id="pf-image"
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              disabled={busy}
-              onChange={(event) => chooseImage(event.currentTarget.files?.[0])}
-              className="block w-full text-sm text-ink file:mr-3 file:rounded-md file:border file:border-line file:bg-cream file:px-3 file:py-2 file:text-sm file:font-medium file:text-forest disabled:opacity-60"
-            />
-            <p className="text-xs text-muted">
-              JPEG, PNG, or WebP · up to 5 MB. The image is validated and uploaded securely when you save.
-            </p>
-            {selectedImage && <p className="truncate text-sm text-forest">Preview: {selectedImage.name}</p>}
-            {uploadProgress !== null && busy && (
-              <div className="space-y-1" aria-live="polite">
-                <div className="h-2 overflow-hidden rounded-full bg-cream" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={uploadProgress}>
-                  <div className="h-full rounded-full bg-brand transition-[width]" style={{ width: `${uploadProgress}%` }} />
-                </div>
-                <p className="text-xs text-muted">Uploading image… {uploadProgress}%</p>
-              </div>
-            )}
-          </div>
         </div>
       </div>
 

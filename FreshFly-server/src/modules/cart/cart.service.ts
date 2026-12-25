@@ -107,7 +107,6 @@ export async function resolveLines(
       name: product.name,
       unit: product.unit,
       image: product.images?.[0] ?? null,
-      sku: product.sku ?? null,
       storeId: String(product.storeId),
       pricePoisha: product.pricePoisha,
       availableQty: available,

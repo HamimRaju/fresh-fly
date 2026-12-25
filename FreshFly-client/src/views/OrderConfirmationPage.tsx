@@ -21,9 +21,7 @@ import { EmptyState } from "../components/ui/EmptyState";
 import { ErrorState } from "../components/ui/ErrorState";
 import { buttonClasses } from "../lib/button-classes";
 import { formatPrice } from "../lib/shop-data";
-import { poishaToTaka } from "../lib/catalogue";
-import { resolveProductImage } from "../lib/product-image-resolution";
-import { ProductImage } from "../components/product/ProductImage";
+import { poishaToTaka, PRODUCT_IMAGE_FALLBACK } from "../lib/catalogue";
 import {
   canRetryPayment, DELIVERY_METHOD_LABELS, fetchOrder,
   ORDER_STATUS_LABELS, PAYMENT_METHOD_LABELS, retryPayment, type OrderDto,
@@ -287,7 +285,7 @@ export function OrderConfirmationPage() {
               <ul className="mt-3 flex flex-col gap-2.5">
                 {order.items.map((item) => (
                   <li key={item.productId} className="flex items-center gap-3 text-sm">
-                    <ProductImage src={resolveProductImage({ id: item.productId, images: [item.image] })} alt={item.name}
+                    <img src={item.image ?? PRODUCT_IMAGE_FALLBACK} alt="" loading="lazy"
                       className="size-10 shrink-0 rounded-md bg-cream object-cover" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-medium text-forest">{item.name}</span>

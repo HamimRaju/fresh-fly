@@ -3,8 +3,6 @@
 import { useCart } from "../../lib/cart-context";
 import { formatPrice, type Product } from "../../lib/shop-data";
 import { Icon } from "../ui/Icon";
-import { ProductImage } from "./ProductImage";
-import { resolveProductImage } from "../../lib/product-image-resolution";
 
 /** Frequently Bought Together — connected item row with combined total and add-all. */
 export function FrequentlyBoughtTogether({ items, copy }: { items: Product[]; copy?: string }) {
@@ -42,9 +40,11 @@ export function FrequentlyBoughtTogether({ items, copy }: { items: Product[]; co
                   )}
                   <div className="flex w-36 flex-col gap-2 rounded-lg border border-outline-variant bg-surface p-3 sm:w-44">
                     <div className="aspect-square overflow-hidden rounded-md bg-surface-container-low">
-                      <ProductImage
-                        src={resolveProductImage({ id: p.id, images: [p.image] })}
+                      <img
+                        src={p.image}
                         alt={p.name}
+                        loading="lazy"
+                        decoding="async"
                         className="h-full w-full object-cover"
                       />
                     </div>

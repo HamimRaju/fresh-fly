@@ -16,7 +16,7 @@ import {
   adjustStock, archiveManagerProduct, bulkUpdateManagerProducts, fetchInventory,
   fetchManagerProducts, fetchStockAdjustments, type InventoryItemDto, type ProductDto,
 } from "../lib/manager-api";
-import { fetchCategories, poishaToTaka, takaToPoisha, type CategoryDto } from "../lib/catalogue";
+import { fetchCategories, poishaToTaka, PRODUCT_IMAGE_FALLBACK, takaToPoisha, type CategoryDto } from "../lib/catalogue";
 import { ApiClientError } from "../lib/api-client";
 import { formatPrice } from "../lib/shop-data";
 import { FeedbackBanner, ManagerPageHeader, StatCards, type Feedback } from "../components/manager/manager-ui";
@@ -28,8 +28,6 @@ import { Input } from "../components/ui/Input";
 import { Label } from "../components/ui/Label";
 import { Modal } from "../components/ui/Modal";
 import { cx } from "../lib/cx";
-import { resolveProductImage } from "../lib/product-image-resolution";
-import { ProductImage } from "../components/product/ProductImage";
 
 const selectClasses =
   "h-10 rounded-lg border border-line bg-white px-3 text-sm text-forest focus:outline-2 focus:outline-forest";
@@ -266,7 +264,7 @@ export function ManagerProductsPage() {
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
-                        <ProductImage src={resolveProductImage(p)} alt={p.name} className="size-10 shrink-0 rounded-md bg-cream object-cover" />
+                        <img src={p.images?.[0] ?? PRODUCT_IMAGE_FALLBACK} alt="" loading="lazy" className="size-10 shrink-0 rounded-md bg-cream object-cover" />
                         <div>
                           <p className="font-medium text-forest">{p.name}</p>
                           <p className="text-xs text-muted">{p.sku ? `SKU ${p.sku} · ` : ""}{p.unit}</p>

@@ -13,8 +13,7 @@
  * `storeId` is never accepted.
  */
 
-import { API_BASE_URL } from "./api-config";
-import { ApiClientError, api } from "./api-client";
+import { api } from "./api-client";
 import { apiEndpoints } from "./api-endpoints";
 import type { ProductDto, StoreDto } from "./catalogue";
 import type { ServerOrderStatus } from "./orders-api";
@@ -123,77 +122,6 @@ export interface StoreOrderDto {
 /** Inventory row = product DTO + lowStock flag. */
 export interface InventoryItemDto extends ProductDto {
   lowStock: boolean;
-}
-
-export interface ProductImageUploadResult extends ProductDto {}
-
-/** Upload through the authenticated API; XHR is used to report actual upload progress. */
-export function uploadManagerProductImage(
-  productId: string,
-  file: File,
-  onProgress?: (percent: number) => void,
-): Promise<ProductImageUploadResult> {
-  return new Promise((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    const url = new URL(apiEndpoints.storeManager.productImages(productId), API_BASE_URL);
-    const form = new FormData();
-    form.append("image", file);
-    xhr.open("POST", url);
-    xhr.withCredentials = true;
-    xhr.timeout = 120_000;
-    xhr.upload.onprogress = (event) => {
-      if (event.lengthComputable && event.total > 0) {
-        onProgress?.(Math.min(100, Math.round((event.loaded / event.total) * 100)));
-      }
-    };
-    xhr.onload = () => {
-      let payload: unknown;
-      try {
-        payload = JSON.parse(xhr.responseText);
-      } catch {
-        reject(new ApiClientError("UNKNOWN_ERROR", "The server returned an invalid image upload response.", xhr.status));
-        return;
-      }
-      if (
-        typeof payload !== "object" ||
-        payload === null ||
-        !("success" in payload) ||
-        payload.success !== true ||
-        !("data" in payload)
-      ) {
-        const error =
-          typeof payload === "object" && payload !== null && "error" in payload
-            ? payload.error
-            : null;
-        const message =
-          typeof error === "object" && error !== null && "message" in error && typeof error.message === "string"
-            ? error.message
-            : "Product image upload failed.";
-        const code =
-          typeof error === "object" && error !== null && "code" in error
-            ? error.code
-            : "UNKNOWN_ERROR";
-        const apiCode =
-          code === "UNAUTHENTICATED" || code === "FORBIDDEN" || code === "VALIDATION_ERROR" ||
-          code === "RATE_LIMITED" || code === "PAYLOAD_TOO_LARGE" || code === "SERVICE_UNAVAILABLE" ||
-          code === "NOT_FOUND" || code === "CONFLICT" || code === "INTERNAL"
-            ? code
-            : "UNKNOWN_ERROR";
-        reject(new ApiClientError(apiCode, message, xhr.status));
-        return;
-      }
-      if (xhr.status < 200 || xhr.status >= 300) {
-        reject(new ApiClientError("UNKNOWN_ERROR", "Product image upload failed.", xhr.status));
-        return;
-      }
-      onProgress?.(100);
-      resolve(payload.data as ProductImageUploadResult);
-    };
-    xhr.onerror = () => reject(new ApiClientError("NETWORK_ERROR", "Could not reach the server during image upload.", 0));
-    xhr.ontimeout = () => reject(new ApiClientError("NETWORK_ERROR", "Image upload timed out. Please retry.", 0));
-    xhr.onabort = () => reject(new ApiClientError("ABORTED", "Image upload was cancelled.", 0));
-    xhr.send(form);
-  });
 }
 
 /** Mirrors `StockAdjustmentDto`. */

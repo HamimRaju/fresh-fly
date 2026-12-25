@@ -47,8 +47,6 @@ export type ApiErrorCode =
   | "NOT_FOUND"
   | "CONFLICT"
   | "RATE_LIMITED"
-  | "PAYLOAD_TOO_LARGE"
-  | "SERVICE_UNAVAILABLE"
   | "INTERNAL"
   | "NETWORK_ERROR"
   | "ABORTED"
@@ -101,8 +99,6 @@ function toErrorCode(value: unknown): ApiErrorCode {
     case "NOT_FOUND":
     case "CONFLICT":
     case "RATE_LIMITED":
-    case "PAYLOAD_TOO_LARGE":
-    case "SERVICE_UNAVAILABLE":
     case "INTERNAL":
       return value;
     default:

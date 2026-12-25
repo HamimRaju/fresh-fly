@@ -26,7 +26,7 @@ import { useCart } from "../lib/cart-context";
 import { useSession } from "../lib/auth-client";
 import { CITIES } from "../lib/customer-data";
 import { formatPrice } from "../lib/shop-data";
-import { poishaToTaka } from "../lib/catalogue";
+import { poishaToTaka, PRODUCT_IMAGE_FALLBACK } from "../lib/catalogue";
 import {
   buildCheckoutPayload, createOrder, initiatePayment, newIdempotencyKey,
   type ServerDeliveryMethod, type ServerPaymentMethod,
@@ -43,8 +43,6 @@ import { Label } from "../components/ui/Label";
 import { Badge } from "../components/ui/Badge";
 import { buttonClasses } from "../lib/button-classes";
 import { cx } from "../lib/cx";
-import { resolveProductImage } from "../lib/product-image-resolution";
-import { ProductImage } from "../components/product/ProductImage";
 
 interface FormState {
   name: string; phone: string; street: string; apartment: string;
@@ -487,7 +485,7 @@ export function CheckoutPage() {
               <ul className="mt-4 flex flex-col divide-y divide-line">
                 {lines.map((l) => (
                   <li key={l.productId} className="flex items-center gap-3 py-2.5">
-                    <ProductImage src={resolveProductImage({ id: l.productId, sku: l.sku, images: [l.image] })} alt={l.name}
+                    <img src={l.image ?? PRODUCT_IMAGE_FALLBACK} alt={l.name} loading="lazy" decoding="async"
                       className="size-12 shrink-0 rounded-md bg-cream object-cover" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold text-forest">{l.name}</p>

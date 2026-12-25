@@ -70,28 +70,6 @@ describe("validators", () => {
     assert.equal(createProductSchema.safeParse({ ...base, compareAtPoisha: 4000 }).success, false);
     assert.equal(createProductSchema.safeParse({ ...base, pricePoisha: 0 }).success, false);
     assert.equal(createProductSchema.safeParse({ ...base, pricePoisha: 49.99 }).success, false);
-    assert.equal(
-      createProductSchema.safeParse({ ...base, images: ["https://example.test/untrusted.jpg"] }).success,
-      true,
-    );
-    assert.equal(
-      createProductSchema.safeParse({
-        ...base,
-        images: ["https://res.cloudinary.com/freshfly/image/upload/image.webp"],
-      }).success,
-      true,
-    );
-    assert.equal(
-      createProductSchema.safeParse({ ...base, images: ["not-an-image-path.webp"] }).success,
-      false,
-    );
-    assert.equal(
-      createProductSchema.safeParse({
-        ...base,
-        images: ["/images/products/fresh-produce/FFDEMO-V1-0013.webp"],
-      }).success,
-      true,
-    );
   });
 
   it("bulk requires at least one updatable field per item", () => {
