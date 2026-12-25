@@ -17,6 +17,11 @@ export interface Product {
   storeSlug?: string;
   /** Product slug when known (real API products); used for /shop/<slug> links. */
   slug?: string;
+  sku?: string | null;
+  brand?: string;
+  description?: string;
+  stockCount?: number;
+  featured?: boolean;
   price: number;
   oldPrice?: number;
   /** Higher = newer; powers the "Newest" sort the prototype lacked a field for. */

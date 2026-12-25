@@ -61,6 +61,8 @@ export function ProductPurchasePanel({
         <h1 className="mb-2 font-display text-display-md-mobile text-balance text-deep-forest-green md:text-display-md">
           {title}
         </h1>
+        {product.brand && <p className="mb-2 font-body text-body-sm text-on-surface-variant">Brand: {product.brand}</p>}
+        {product.sku && <p className="mb-2 font-body text-body-sm text-on-surface-variant">SKU: {product.sku}</p>}
 
         {detail.rating && (
           <div className="flex flex-wrap items-center gap-gutter-sm">
@@ -175,7 +177,7 @@ export function ProductPurchasePanel({
         <div className="flex items-center justify-between gap-2 font-body text-body-sm text-on-surface-variant">
           <span className="inline-flex items-center gap-1.5">
             <Icon name="bolt" className="text-title-md text-primary" />
-            Available for immediate purchase.
+            {product.stockCount != null ? `${product.stockCount} available for immediate purchase.` : "Available for immediate purchase."}
           </span>
           {justAdded && (
             <span role="status" className="inline-flex items-center gap-1 font-label text-label-md text-primary">

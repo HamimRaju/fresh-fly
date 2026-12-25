@@ -18,8 +18,15 @@
  * store display name/slug come from the DTO summary fields.
  */
 
-import { api } from "./api-client";
+import { api, ApiClientError } from "./api-client";
 import { apiEndpoints } from "./api-endpoints";
+import {
+  DEMO_CATALOGUE_ENABLED,
+  getDemoCategories,
+  getDemoProduct,
+  getDemoProducts,
+  getDemoStores,
+} from "./demo-catalogue";
 import type { CategoryPill, Product } from "./shop-data";
 import type { ProductDetail, Review } from "../components/product/data";
 
@@ -32,6 +39,7 @@ export interface ProductDto {
   id: string;
   slug: string;
   sku: string | null;
+  brand?: string;
   name: string;
   unit: string;
   description: string;
@@ -46,6 +54,8 @@ export interface ProductDto {
   stockQty: number;
   reservedQty: number;
   availableQty: number;
+  featured?: boolean;
+  discountPercent?: number;
   inStock: boolean;
   status: string;
   ratingAvg: number;
@@ -141,11 +151,17 @@ export function toProduct(
   const compareAt = dto.compareAtPoisha != null ? poishaToTaka(dto.compareAtPoisha) : undefined;
   const created = Date.parse(dto.createdAt);
   return {
-    // `id` is the server ObjectId: cart/wishlist APIs accept ONLY ObjectIds
-    // (Step 03B). `slug` is kept for pretty product URLs (detail accepts both).
+    // Production IDs are server ObjectIds; demo IDs are deliberately
+    // non-ObjectId so CartProvider never sends them to cart/wishlist APIs.
+    // `slug` is kept for pretty product URLs (detail accepts both).
     id: dto.id,
     slug: dto.slug,
     name: dto.name,
+    sku: dto.sku,
+    brand: dto.brand,
+    description: dto.description,
+    stockCount: dto.availableQty,
+    featured: dto.featured,
     category: categoriesById.get(dto.categoryId) ?? "",
     unit: dto.unit,
     store: dto.storeName ?? dto.storeSlug ?? "",
@@ -204,6 +220,7 @@ export function toReview(dto: ReviewDto): Review {
 /* ------------------------------- fetchers ------------------------------- */
 
 export function fetchCategories(signal?: AbortSignal): Promise<CategoryDto[]> {
+  if (DEMO_CATALOGUE_ENABLED) return Promise.resolve(getDemoCategories() as CategoryDto[]);
   return api.get<CategoryDto[]>(apiEndpoints.categories.list, { signal });
 }
 
@@ -211,10 +228,17 @@ export function fetchStores(
   query: { q?: string; area?: string; page?: number; limit?: number } = {},
   signal?: AbortSignal,
 ) {
+  if (DEMO_CATALOGUE_ENABLED) return Promise.resolve(getDemoStores(query) as ReturnType<typeof getDemoStores>);
   return api.list<StoreDto>(apiEndpoints.stores.list, { query, signal });
 }
 
 export function fetchProducts(query: ShopApiQuery = {}, signal?: AbortSignal) {
+  if (DEMO_CATALOGUE_ENABLED) {
+    if (signal?.aborted) {
+      return Promise.reject(new ApiClientError("ABORTED", "Request was aborted", 0));
+    }
+    return Promise.resolve(getDemoProducts(query));
+  }
   return api.list<ProductDto>(apiEndpoints.products.list, {
     query: {
       q: query.q, category: query.category, sort: query.sort,
@@ -226,6 +250,12 @@ export function fetchProducts(query: ShopApiQuery = {}, signal?: AbortSignal) {
 }
 
 export function fetchProductDetail(idOrSlug: string, signal?: AbortSignal): Promise<ProductDetailDto> {
+  if (DEMO_CATALOGUE_ENABLED) {
+    if (signal?.aborted) return Promise.reject(new ApiClientError("ABORTED", "Request was aborted", 0));
+    const product = getDemoProduct(idOrSlug);
+    if (!product) return Promise.reject(new ApiClientError("NOT_FOUND", "Product not found", 404));
+    return Promise.resolve(product as ProductDetailDto);
+  }
   return api.get<ProductDetailDto>(apiEndpoints.products.detail(idOrSlug), { signal });
 }
 
@@ -234,6 +264,15 @@ export function fetchProductReviews(
   query: { page?: number; limit?: number } = {},
   signal?: AbortSignal,
 ) {
+  if (DEMO_CATALOGUE_ENABLED) {
+    if (signal?.aborted) {
+      return Promise.reject(new ApiClientError("ABORTED", "Request was aborted", 0));
+    }
+    return Promise.resolve({
+      items: [],
+      meta: { page: query.page ?? 1, limit: query.limit ?? 20, total: 0, totalPages: 1 },
+    });
+  }
   return api.list<ReviewDto>(apiEndpoints.products.reviews(idOrSlug), { query, signal });
 }
 
@@ -242,9 +281,16 @@ export function postProductReview(
   body: { rating: number; comment?: string },
   signal?: AbortSignal,
 ): Promise<ReviewDto> {
+  if (DEMO_CATALOGUE_ENABLED) {
+    return Promise.reject(new ApiClientError("FORBIDDEN", "Reviews are unavailable in demo mode.", 403));
+  }
   return api.post<ReviewDto>(apiEndpoints.products.reviews(idOrSlug), body, { signal });
 }
 
 export function checkDeliveryCoverage(address: string, signal?: AbortSignal): Promise<DeliveryCoverage> {
+  if (DEMO_CATALOGUE_ENABLED) {
+    if (signal?.aborted) return Promise.reject(new ApiClientError("ABORTED", "Request was aborted", 0));
+    return Promise.resolve({ address, covered: false, matchedArea: null, configured: false });
+  }
   return api.get<DeliveryCoverage>(apiEndpoints.delivery.coverage, { query: { address }, signal });
 }

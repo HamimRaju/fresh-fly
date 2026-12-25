@@ -17,6 +17,7 @@ import { ErrorState } from "../components/ui/ErrorState";
 import { CartSkeleton } from "../components/ui/Skeletons";
 import { buttonClasses } from "../lib/button-classes";
 import { cx } from "../lib/cx";
+import { DEMO_CATALOGUE_ENABLED } from "../lib/demo-catalogue";
 
 /** Human labels for server unavailable reasons (cart.service resolveLines). */
 const REASON_LABELS: Record<string, string> = {
@@ -63,9 +64,9 @@ export function CartPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  /* Guests: resolve in-memory item ids (ObjectIds) against the public catalogue. */
+  /* Guests and demo mode resolve in-memory ids against the selected catalogue. */
   useEffect(() => {
-    if (isCustomer) return;
+    if (isCustomer && !DEMO_CATALOGUE_ENABLED) return;
     const controller = new AbortController();
     let cancelled = false;
     fetchProducts({ page: 1, limit: 100 }, controller.signal)
@@ -75,7 +76,7 @@ export function CartPage() {
   }, [isCustomer]);
 
   const lines: DisplayLine[] = useMemo(() => {
-    if (isCustomer) {
+    if (isCustomer && !DEMO_CATALOGUE_ENABLED) {
       return (cart?.lines ?? []).map((l) => ({
         productId: l.productId,
         slug: l.slug,
@@ -113,7 +114,7 @@ export function CartPage() {
   const itemCount = lines.reduce((s, l) => s + l.quantity, 0);
 
   const totals = useMemo(() => {
-    if (isCustomer && cart) {
+    if (isCustomer && !DEMO_CATALOGUE_ENABLED && cart) {
       return {
         subtotal: poishaToTaka(cart.subtotalPoisha),
         discount: poishaToTaka(cart.discountPoisha),
@@ -125,7 +126,7 @@ export function CartPage() {
     return { subtotal, discount: 0, deliveryFee: null, total: subtotal };
   }, [isCustomer, cart, lines]);
 
-  const appliedCoupon = isCustomer ? cart?.coupon ?? null : null;
+  const appliedCoupon = isCustomer && !DEMO_CATALOGUE_ENABLED ? cart?.coupon ?? null : null;
 
   async function onApplyCoupon(e: FormEvent) {
     e.preventDefault();
@@ -167,7 +168,11 @@ export function CartPage() {
           </Link>
         </section>
 
-        {!isCustomer && lines.length > 0 && (
+        {DEMO_CATALOGUE_ENABLED && lines.length > 0 ? (
+          <p role="status" className="rounded-lg border border-line bg-cream px-4 py-3 text-sm text-forest">
+            Demo cart only: items stay in memory for this browser session. Checkout, orders, and payments are disabled; no account or production data is changed.
+          </p>
+        ) : !isCustomer && lines.length > 0 && (
           <p role="status" className="rounded-lg border border-line bg-cream px-4 py-3 text-sm text-forest">
             You’re browsing as a guest.{" "}
             <Link href="/login" className="font-semibold text-brand hover:underline">Sign in</Link>{" "}
@@ -181,7 +186,7 @@ export function CartPage() {
           </p>
         )}
 
-        {!hydrated || cartLoading || (!isCustomer && guestCatalogue == null && Object.keys(items).length > 0) ? (
+        {!hydrated || cartLoading || ((!isCustomer || DEMO_CATALOGUE_ENABLED) && guestCatalogue == null && Object.keys(items).length > 0) ? (
           <CartSkeleton rows={3} />
         ) : isCustomer && cartError ? (
           <ErrorState title="Couldn’t load your cart" message={cartError} onRetry={retryCart} />
@@ -253,7 +258,7 @@ export function CartPage() {
                 </h2>
 
                 <div className="mt-4 flex flex-col gap-4">
-                  {isCustomer ? (
+                  {isCustomer && !DEMO_CATALOGUE_ENABLED ? (
                     <form onSubmit={onApplyCoupon} className="flex flex-col gap-2">
                       <div className="flex gap-2">
                         <label htmlFor="cart-coupon" className="sr-only">Coupon code</label>
@@ -285,6 +290,8 @@ export function CartPage() {
                         </p>
                       )}
                     </form>
+                  ) : DEMO_CATALOGUE_ENABLED ? (
+                    <p className="text-sm text-muted">Coupons are disabled for the demo catalogue.</p>
                   ) : (
                     <p className="text-sm text-muted">
                       <Link href="/login" className="font-semibold text-brand hover:underline">Sign in</Link> to apply a coupon — discounts are verified by the server.
@@ -303,19 +310,27 @@ export function CartPage() {
                   </dl>
                   <div className="flex items-center justify-between border-t border-line pt-4">
                     <span className="font-headline text-title-md text-forest">
-                      {isCustomer ? "Total" : "Estimated Total"}
+                      {isCustomer && !DEMO_CATALOGUE_ENABLED ? "Total" : "Estimated Total"}
                     </span>
                     <span className="font-headline text-headline-sm text-forest tabular-nums">{formatPrice(totals.total)}</span>
                   </div>
-                  {!isCustomer && (
+                  {DEMO_CATALOGUE_ENABLED ? (
+                    <p className="text-xs text-muted">Demo estimate from the sample catalogue. No order or payment will be created.</p>
+                  ) : !isCustomer ? (
                     <p className="text-xs text-muted">Guest estimate from catalogue prices — the server confirms pricing after sign-in.</p>
-                  )}
+                  ) : null}
                 </div>
 
                 <div className="mt-5 flex flex-col gap-2">
-                  <Link href="/checkout" className={buttonClasses("primary", "lg", "w-full")}>
-                    Proceed to Checkout <ArrowRight className="size-4" aria-hidden="true" />
-                  </Link>
+                  {DEMO_CATALOGUE_ENABLED ? (
+                    <p className="rounded-md bg-cream px-3 py-2 text-center text-sm font-medium text-muted">
+                      Checkout is unavailable in demo mode.
+                    </p>
+                  ) : (
+                    <Link href="/checkout" className={buttonClasses("primary", "lg", "w-full")}>
+                      Proceed to Checkout <ArrowRight className="size-4" aria-hidden="true" />
+                    </Link>
+                  )}
                   <Link href="/shop" className={buttonClasses("outline", "md", "w-full")}>Continue Shopping</Link>
                 </div>
               </section>

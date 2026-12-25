@@ -55,6 +55,11 @@ export const ProductCard = memo(function ProductCard({ product, layout }: Props)
               {pct}% OFF
             </span>
           )}
+          {product.featured && (
+            <span className="absolute right-2.5 bottom-2.5 rounded-full bg-softlime px-2.5 py-0.5 text-xs font-semibold text-forest">
+              Featured
+            </span>
+          )}
           <button
             type="button"
             onClick={() => void toggleWishlist(product.id)}
@@ -76,7 +81,8 @@ export const ProductCard = memo(function ProductCard({ product, layout }: Props)
             </span>
             {product.inStock ? (
               <span className="inline-flex items-center gap-1 text-xs font-medium text-brand">
-                <span className="size-2 rounded-full bg-brand" aria-hidden="true" /> In Stock
+                <span className="size-2 rounded-full bg-brand" aria-hidden="true" />
+                {product.stockCount != null ? `${product.stockCount} in stock` : "In Stock"}
               </span>
             ) : (
               <span className="text-xs font-medium text-muted">Out of Stock</span>
@@ -90,7 +96,10 @@ export const ProductCard = memo(function ProductCard({ product, layout }: Props)
               {product.name}
             </Link>
           </h3>
+          {product.brand && <p className="text-xs font-medium text-muted">{product.brand}</p>}
+          {product.description && <p className="mt-1 line-clamp-2 text-sm text-muted">{product.description}</p>}
           <p className="text-sm text-muted">{product.store}</p>
+          {product.sku && <p className="text-xs text-muted">SKU: {product.sku}</p>}
         </div>
       </div>
 

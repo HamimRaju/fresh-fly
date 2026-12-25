@@ -2,6 +2,8 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { PRODUCTS } from "../../lib/shop-data";
 import { ProductCard } from "../shop/ProductCard";
+import { DEMO_CATALOGUE_ENABLED, DEMO_PRODUCTS, DEMO_CATEGORY_NAMES } from "../../lib/demo-catalogue";
+import { toProduct } from "../../lib/catalogue";
 
 /**
  * "You might also need" (Cart) / "Picked for You" (Dashboard) — one block,
@@ -12,7 +14,10 @@ export function Recommendations({ title, excludeIds = [], limit = 3 }: {
   excludeIds?: string[];
   limit?: number;
 }) {
-  const picks = PRODUCTS.filter((p) => !excludeIds.includes(p.id)).slice(0, limit);
+  const catalogue = DEMO_CATALOGUE_ENABLED
+    ? DEMO_PRODUCTS.map((dto) => toProduct(dto, DEMO_CATEGORY_NAMES))
+    : PRODUCTS;
+  const picks = catalogue.filter((p) => !excludeIds.includes(p.id)).slice(0, limit);
   if (picks.length === 0) return null;
   return (
     <section aria-label={title} className="flex flex-col gap-4">

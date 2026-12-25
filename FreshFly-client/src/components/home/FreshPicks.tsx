@@ -14,7 +14,7 @@ import {
 import type { Product } from "../../lib/shop-data";
 import { ApiClientError } from "../../lib/api-client";
 
-/** Fresh Picks — top recommended products from GET /api/v1/products (Step 03A). */
+/** Fresh Picks — top recommended products from the active catalogue. */
 export function FreshPicks() {
   const [picks, setPicks] = useState<Product[] | null>(null);
   const [error, setError] = useState<string | null>(null);

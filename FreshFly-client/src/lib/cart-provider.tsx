@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { CartContext, type CartContextValue } from "./cart-context";
 import { useSession } from "./auth-client";
 import { ApiClientError } from "./api-client";
+import { DEMO_CATALOGUE_ENABLED } from "./demo-catalogue";
 import {
   addCartItem, addWishlistItem, applyCartCoupon, clearServerCart, fetchCart, fetchWishlist,
   isProductObjectId, itemsRecordFromCart, mergeGuestCart, removeCartCoupon, removeCartItem,
@@ -21,6 +22,8 @@ import {
  *   monetary is computed or persisted client-side, and NOTHING is written to
  *   localStorage any more; legacy `freshfly-cart`/`freshfly-wishlist` keys
  *   are deleted on mount, never read).
+ * - Demo catalogue mode: cart/wishlist stay in memory for every role; the
+ *   account cart is neither read nor changed.
  * - Guests: cart additions are held in memory only for the session and merged
  *   into the server cart on sign-in via POST /cart/merge (the backend's
  *   designed guest-cart flow, stock-capped with conflicts reported).
@@ -88,7 +91,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   /* Load (and guest-merge) server cart + wishlist for a customer session. */
   useEffect(() => {
-    if (!isCustomer || !userId) {
+    if (DEMO_CATALOGUE_ENABLED || !isCustomer || !userId) {
       // Reset server state when signed out / role changes.
       // oxlint-disable-next-line react/set-state-in-effect -- clearing server state on sign-out is an external (session) sync
       setServerCart(null);
@@ -155,7 +158,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [isCustomer, userId, retryNonce]);
 
   const shouldUseServer = useCallback(
-    (productId: string) => isCustomer && isProductObjectId(productId),
+    (productId: string) => !DEMO_CATALOGUE_ENABLED && isCustomer && isProductObjectId(productId),
     [isCustomer],
   );
 
@@ -228,7 +231,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   );
 
   const clearCart = useCallback(async (): Promise<boolean> => {
-    if (isCustomer) {
+    if (isCustomer && !DEMO_CATALOGUE_ENABLED) {
       try {
         setServerCart(await clearServerCart());
         setActionError(null);
@@ -243,6 +246,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const applyCoupon = useCallback(
     async (code: string): Promise<boolean> => {
+      if (DEMO_CATALOGUE_ENABLED) {
+        setActionError("Coupons are unavailable in demo mode.");
+        return false;
+      }
       if (!isCustomer) {
         setActionError("Sign in to apply a coupon.");
         return false;
@@ -260,7 +267,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   );
 
   const removeCoupon = useCallback(async (): Promise<boolean> => {
-    if (!isCustomer) return false;
+    if (!isCustomer || DEMO_CATALOGUE_ENABLED) return false;
     try {
       setServerCart(await removeCartCoupon());
       setActionError(null);
@@ -299,16 +306,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
   );
 
   const items = useMemo(
-    () => ({ ...guestItems, ...itemsRecordFromCart(isCustomer ? serverCart : null) }),
+    () => ({ ...guestItems, ...itemsRecordFromCart(isCustomer && !DEMO_CATALOGUE_ENABLED ? serverCart : null) }),
     [guestItems, serverCart, isCustomer],
   );
 
   const wishlist = useMemo(
-    () => ({ ...guestWishlist, ...wishlistRecordFromItems(isCustomer ? wishlistItems : []) }),
+    () => ({ ...guestWishlist, ...wishlistRecordFromItems(isCustomer && !DEMO_CATALOGUE_ENABLED ? wishlistItems : []) }),
     [guestWishlist, wishlistItems, isCustomer],
   );
 
-  const hydrated = !sessionPending && (!isCustomer || loadedUserId === userId);
+  const hydrated = !sessionPending && (DEMO_CATALOGUE_ENABLED || !isCustomer || loadedUserId === userId);
 
   const value = useMemo<CartContextValue>(
     () => ({
@@ -316,7 +323,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       popKey,
       items,
       hydrated,
-      cart: isCustomer ? serverCart : null,
+      cart: isCustomer && !DEMO_CATALOGUE_ENABLED ? serverCart : null,
       cartLoading,
       cartError,
       wishlistItems,

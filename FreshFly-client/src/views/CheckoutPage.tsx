@@ -43,6 +43,7 @@ import { Label } from "../components/ui/Label";
 import { Badge } from "../components/ui/Badge";
 import { buttonClasses } from "../lib/button-classes";
 import { cx } from "../lib/cx";
+import { DEMO_CATALOGUE_ENABLED } from "../lib/demo-catalogue";
 
 interface FormState {
   name: string; phone: string; street: string; apartment: string;
@@ -116,7 +117,7 @@ export function CheckoutPage() {
 
   /* Load saved addresses for customers. */
   useEffect(() => {
-    if (!isCustomer) return;
+    if (DEMO_CATALOGUE_ENABLED || !isCustomer) return;
     const controller = new AbortController();
     let cancelled = false;
     (async () => {
@@ -151,6 +152,7 @@ export function CheckoutPage() {
 
   /* Advisory coverage probe (debounced); the server re-checks at placement. */
   useEffect(() => {
+    if (DEMO_CATALOGUE_ENABLED) return;
     if (!coverageProbe || coverageProbe.length < 3) {
       // oxlint-disable-next-line react/set-state-in-effect -- clearing a stale advisory result when the probe empties
       setCoverage(null);
@@ -176,6 +178,7 @@ export function CheckoutPage() {
   async function placeOrder(e: FormEvent) {
     e.preventDefault();
     setSubmitError(null);
+    if (DEMO_CATALOGUE_ENABLED) return;
     if (!isCustomer || lines.length === 0) return;
 
     let selection;
@@ -252,6 +255,18 @@ export function CheckoutPage() {
         <div className="mx-auto max-w-4xl">
           <CheckoutSkeleton />
         </div>
+      </Container>
+    );
+  }
+
+  if (DEMO_CATALOGUE_ENABLED) {
+    return (
+      <Container className="py-12">
+        <EmptyState
+          title="Demo checkout is disabled"
+          description="This sample catalogue only uses an in-memory cart. Orders, payments, stock, and production records are not affected."
+          action={<Link href="/cart" className={buttonClasses("primary")}>Back to Cart</Link>}
+        />
       </Container>
     );
   }
