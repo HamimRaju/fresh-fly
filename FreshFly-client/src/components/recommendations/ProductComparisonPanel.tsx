@@ -1,6 +1,7 @@
 "use client";
 
-import { AlertCircle } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { AlertCircle, Check } from "lucide-react";
 import type { RecommendationItem, RecommendationUiState } from "../../lib/ai-data";
 import { formatPrice } from "../../lib/shop-data";
 import { cx } from "../../lib/cx";
@@ -20,6 +21,23 @@ export function ProductComparisonPanel({
   onQuickAdd,
   onResetDefault,
 }: ProductComparisonPanelProps) {
+  const [addedId, setAddedId] = useState<string | null>(null);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(
+    () => () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    },
+    [],
+  );
+
+  const handleQuickAdd = (item: RecommendationItem) => {
+    onQuickAdd(item);
+    setAddedId(item.productId);
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => setAddedId(null), 1600);
+  };
+
   return (
     <section
       aria-label="Product comparison panel"
@@ -124,15 +142,23 @@ export function ProductComparisonPanel({
                 <button
                   type="button"
                   disabled={isOos}
-                  onClick={() => onQuickAdd(p)}
+                  onClick={() => handleQuickAdd(p)}
                   className={cx(
-                    "mt-auto h-9 w-full rounded-sm font-label text-label-sm transition-colors focus-visible:outline-2 focus-visible:outline-forest",
+                    "mt-auto inline-flex h-9 w-full items-center justify-center gap-1 rounded-sm font-label text-label-sm transition-[transform,background-color] focus-visible:outline-2 focus-visible:outline-forest",
                     isOos
                       ? "cursor-not-allowed bg-surface-container text-on-surface-variant"
-                      : "bg-deep-forest-green text-on-primary hover:bg-primary",
+                      : "cursor-pointer bg-deep-forest-green text-on-primary hover:bg-primary active:scale-95",
                   )}
                 >
-                  {isOos ? "Out of Stock" : "Quick Add to Cart"}
+                  {isOos ? (
+                    "Out of Stock"
+                  ) : addedId === p.productId ? (
+                    <>
+                      <Check className="animate-cart-added size-4" aria-hidden="true" /> Added!
+                    </>
+                  ) : (
+                    "Quick Add to Cart"
+                  )}
                 </button>
               </div>
             );

@@ -22,6 +22,7 @@ import {
   type ProductDetailDto, type StoreDto,
 } from "../lib/catalogue";
 import { ApiClientError } from "../lib/api-client";
+import { cx } from "../lib/cx";
 import type { Product } from "../lib/shop-data";
 
 /**
@@ -212,10 +213,22 @@ export function ProductDetailPage({ slug }: { slug: string }) {
           type="button"
           disabled={!product.inStock}
           onClick={onAdd}
-          className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-md bg-primary px-5 font-label text-label-lg text-on-primary shadow-sm transition-transform duration-state-change hover:bg-deep-forest-green active:scale-95 disabled:bg-neutral-300 disabled:text-neutral-500"
+          className={cx(
+            "inline-flex h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-5 font-label text-label-lg text-on-primary shadow-sm transition-[transform,background-color] duration-state-change hover:bg-deep-forest-green active:scale-95 disabled:cursor-not-allowed disabled:bg-neutral-300 disabled:text-neutral-500",
+            justAdded ? "bg-deep-forest-green" : "bg-primary",
+          )}
         >
-          <Icon name="add_shopping_cart" className="text-title-md" />
-          <span>Add to Cart</span>
+          {justAdded ? (
+            <>
+              <Icon name="check_circle" className="animate-cart-added text-title-md" />
+              <span>Added!</span>
+            </>
+          ) : (
+            <>
+              <Icon name="add_shopping_cart" className="text-title-md" />
+              <span>Add to Cart</span>
+            </>
+          )}
         </button>
       </div>
     </div>

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  buildProductDetail, fetchProducts, poishaToTaka, takaToPoisha, toCategoryPills,
+  buildProductDetail, poishaToTaka, takaToPoisha, toCategoryPills,
   toProduct, toReview, type ProductDto,
 } from "../catalogue";
 
@@ -31,7 +31,10 @@ const dto: ProductDto = {
   updatedAt: "2026-12-20T00:00:00.000Z",
 };
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
 
 describe("money conversion", () => {
   it("converts poisha<->taka", () => {
@@ -102,13 +105,17 @@ describe("toReview / toCategoryPills", () => {
 
 describe("fetchProducts", () => {
   it("hits /api/v1/products with the server shop query params", async () => {
+    // Demo catalogue is default-on; opt out so this exercises the API path.
+    vi.stubEnv("NEXT_PUBLIC_DEMO_CATALOGUE", "false");
+    vi.resetModules();
+    const { fetchProducts: fetchProductsFromApi } = await import("../catalogue");
     const fetchMock = vi.fn(async () => new Response(JSON.stringify({
       success: true,
       data: [dto],
       meta: { page: 1, limit: 100, total: 1, totalPages: 1 },
     }), { status: 200, headers: { "Content-Type": "application/json" } }));
     vi.stubGlobal("fetch", fetchMock);
-    const result = await fetchProducts({ q: "rice", category: "rice-grains", min: 10000, stores: "a,b", sale: "1", sort: "discount", page: 1, limit: 100 });
+    const result = await fetchProductsFromApi({ q: "rice", category: "rice-grains", min: 10000, stores: "a,b", sale: "1", sort: "discount", page: 1, limit: 100 });
     const url = String((fetchMock.mock.calls[0] as unknown[])[0]);
     expect(url).toContain("/api/v1/products?");
     expect(url).toContain("q=rice");

@@ -150,10 +150,22 @@ export function ProductPurchasePanel({
             type="button"
             disabled={!product.inStock}
             onClick={onAdd}
-            className="inline-flex h-12 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-md bg-primary px-3 text-on-primary shadow-md transition-transform duration-state-change ease-state-change hover:bg-deep-forest-green active:scale-95 disabled:pointer-events-none disabled:bg-neutral-300 disabled:text-neutral-500 sm:gap-2 sm:px-6"
+            className={cx(
+              "inline-flex h-12 min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-md px-3 text-on-primary shadow-md transition-[transform,background-color] duration-state-change ease-state-change hover:bg-deep-forest-green active:scale-95 disabled:pointer-events-none disabled:bg-neutral-300 disabled:text-neutral-500 sm:gap-2 sm:px-6",
+              justAdded ? "bg-deep-forest-green" : "bg-primary",
+            )}
           >
-            <Icon name="add_shopping_cart" className="shrink-0 text-title-md" />
-            <span className="font-label text-label-lg whitespace-nowrap">Add to Cart</span>
+            {justAdded ? (
+              <>
+                <Icon name="check_circle" className="animate-cart-added shrink-0 text-title-md" />
+                <span className="font-label text-label-lg whitespace-nowrap">Added to Cart!</span>
+              </>
+            ) : (
+              <>
+                <Icon name="add_shopping_cart" className="shrink-0 text-title-md" />
+                <span className="font-label text-label-lg whitespace-nowrap">Add to Cart</span>
+              </>
+            )}
           </button>
 
           <button

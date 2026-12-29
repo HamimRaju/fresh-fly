@@ -2,11 +2,14 @@
 
 import { useCart } from "../../lib/cart-context";
 import { formatPrice, type Product } from "../../lib/shop-data";
+import { useAddedFeedback } from "../../lib/use-added-feedback";
+import { cx } from "../../lib/cx";
 import { Icon } from "../ui/Icon";
 
 /** Frequently Bought Together — connected item row with combined total and add-all. */
 export function FrequentlyBoughtTogether({ items, copy }: { items: Product[]; copy?: string }) {
   const { addItem } = useCart();
+  const { added, flash } = useAddedFeedback();
   const total = items.reduce((sum, p) => sum + p.price, 0);
 
   return (
@@ -67,11 +70,23 @@ export function FrequentlyBoughtTogether({ items, copy }: { items: Product[]; co
               </div>
               <button
                 type="button"
-                onClick={() => { void (async () => { for (const p of items) await addItem(p.id); })(); }}
-                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-primary px-5 font-label text-label-lg text-on-primary shadow-sm transition-transform duration-state-change hover:bg-deep-forest-green active:scale-95 sm:w-auto lg:w-full"
+                onClick={() => { void (async () => { for (const p of items) await addItem(p.id); })(); flash(); }}
+                className={cx(
+                  "inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-md px-5 font-label text-label-lg text-on-primary shadow-sm transition-[transform,background-color] duration-state-change hover:bg-deep-forest-green active:scale-95 sm:w-auto lg:w-full",
+                  added ? "bg-deep-forest-green" : "bg-primary",
+                )}
               >
-                <Icon name="shopping_bag" className="text-title-md" />
-                <span>Add All to Cart</span>
+                {added ? (
+                  <>
+                    <Icon name="check_circle" className="animate-cart-added text-title-md" />
+                    <span>Added All!</span>
+                  </>
+                ) : (
+                  <>
+                    <Icon name="shopping_bag" className="text-title-md" />
+                    <span>Add All to Cart</span>
+                  </>
+                )}
               </button>
             </div>
           </div>

@@ -1,6 +1,8 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { Check } from "lucide-react";
 import type { AssistantRecommendation } from "../../lib/ai-data";
 import { formatPrice } from "../../lib/shop-data";
 import { cx } from "../../lib/cx";
@@ -11,6 +13,23 @@ interface ProductRecommendationGridProps {
 }
 
 export function ProductRecommendationGrid({ items, onAdd }: ProductRecommendationGridProps) {
+  const [addedId, setAddedId] = useState<string | null>(null);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(
+    () => () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    },
+    [],
+  );
+
+  const handleAdd = (productId: string, name: string) => {
+    onAdd(productId, name);
+    setAddedId(productId);
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => setAddedId(null), 1600);
+  };
+
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       {items.map(({ product, badge }) => (
@@ -52,10 +71,19 @@ export function ProductRecommendationGrid({ items, onAdd }: ProductRecommendatio
             <div className="flex items-center gap-2 pt-1">
               <button
                 type="button"
-                onClick={() => onAdd(product.id, product.name)}
-                className="h-8 flex-1 rounded-sm bg-primary px-2.5 font-label text-label-sm text-on-primary transition-colors hover:bg-deep-forest-green focus-visible:outline-2 focus-visible:outline-forest"
+                onClick={() => handleAdd(product.id, product.name)}
+                className={cx(
+                  "inline-flex h-8 flex-1 cursor-pointer items-center justify-center gap-1 rounded-sm px-2.5 font-label text-label-sm text-on-primary transition-[transform,background-color] hover:bg-deep-forest-green active:scale-95 focus-visible:outline-2 focus-visible:outline-forest",
+                  addedId === product.id ? "bg-deep-forest-green" : "bg-primary",
+                )}
               >
-                Add to Cart
+                {addedId === product.id ? (
+                  <>
+                    <Check className="animate-cart-added size-3.5" aria-hidden="true" /> Added!
+                  </>
+                ) : (
+                  "Add to Cart"
+                )}
               </button>
               <Link
                 href={`/shop/${product.id}`}

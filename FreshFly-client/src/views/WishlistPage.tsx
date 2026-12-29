@@ -11,8 +11,9 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowRight, Heart, LayoutGrid, List, Search, ShoppingCart, Trash2, X,
+  ArrowRight, Check, Heart, LayoutGrid, List, Search, ShoppingCart, Trash2, X,
 } from "lucide-react";
+import { useAddedFeedback } from "../lib/use-added-feedback";
 import { useCart } from "../lib/cart-context";
 import { formatPrice } from "../lib/shop-data";
 import { poishaToTaka, PRODUCT_IMAGE_FALLBACK } from "../lib/catalogue";
@@ -334,6 +335,7 @@ function WishlistCard({
     ? REASON_LABELS[item.unavailableReason ?? ""] ?? "Unavailable"
     : "Out of Stock";
   const price = poishaToTaka(item.pricePoisha);
+  const { added, flash } = useAddedFeedback();
 
   return (
     <article
@@ -413,10 +415,24 @@ function WishlistCard({
           {item.inStock ? (
             <button
               type="button"
-              onClick={onAdd}
-              className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded bg-brand px-3 text-sm font-medium text-white shadow-sm transition-[transform,background-color] duration-state-change ease-state-change hover:bg-forest active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
+              onClick={() => {
+                onAdd();
+                flash();
+              }}
+              className={cx(
+                "inline-flex h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded px-3 text-sm font-medium text-white shadow-sm transition-[transform,background-color] duration-state-change ease-state-change hover:bg-forest active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest",
+                added ? "bg-forest" : "bg-brand",
+              )}
             >
-              <ShoppingCart className="size-4" aria-hidden="true" /> Add to Cart
+              {added ? (
+                <>
+                  <Check className="animate-cart-added size-4" aria-hidden="true" /> Added to Cart
+                </>
+              ) : (
+                <>
+                  <ShoppingCart className="size-4" aria-hidden="true" /> Add to Cart
+                </>
+              )}
             </button>
           ) : (
             <button

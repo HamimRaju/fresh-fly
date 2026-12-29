@@ -2,9 +2,10 @@
 
 import { memo } from "react";
 import Link from "next/link";
-import { Heart, ShoppingCart } from "lucide-react";
+import { Check, Heart, ShoppingCart } from "lucide-react";
 import { discountPct, formatPrice, type Product } from "../../lib/shop-data";
 import { useCart } from "../../lib/cart-context";
+import { useAddedFeedback } from "../../lib/use-added-feedback";
 import { cx } from "../../lib/cx";
 
 interface Props {
@@ -18,6 +19,7 @@ export const ProductCard = memo(function ProductCard({ product, layout }: Props)
   const wished = !!wishlist[product.id];
   const pct = discountPct(product);
   const list = layout === "list";
+  const { added, flash } = useAddedFeedback();
 
   return (
     <article
@@ -113,11 +115,26 @@ export const ProductCard = memo(function ProductCard({ product, layout }: Props)
         <button
           type="button"
           disabled={!product.inStock}
-          onClick={() => void addItem(product.id)}
-          className="inline-flex h-10 items-center justify-center gap-1.5 rounded bg-brand px-3 text-sm font-medium text-white shadow-sm transition-[transform,background-color] duration-state-change ease-state-change hover:bg-forest active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest disabled:bg-neutral-300 disabled:text-neutral-500"
+          onClick={() => {
+            void addItem(product.id);
+            flash();
+          }}
+          className={cx(
+            "inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded px-3 text-sm font-medium text-white shadow-sm transition-[transform,background-color] duration-state-change ease-state-change hover:bg-forest active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest disabled:cursor-not-allowed disabled:bg-neutral-300 disabled:text-neutral-500",
+            added ? "bg-forest" : "bg-brand",
+          )}
         >
-          <ShoppingCart className="size-4" aria-hidden="true" />
-          Add to Cart
+          {added ? (
+            <>
+              <Check className="animate-cart-added size-4" aria-hidden="true" />
+              Added to Cart
+            </>
+          ) : (
+            <>
+              <ShoppingCart className="size-4" aria-hidden="true" />
+              Add to Cart
+            </>
+          )}
         </button>
       </div>
     </article>

@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { Check } from "lucide-react";
 import type { RecommendationItem, RecommendationUiState } from "../../lib/ai-data";
 import { formatPrice } from "../../lib/shop-data";
+import { useAddedFeedback } from "../../lib/use-added-feedback";
 import { cx } from "../../lib/cx";
 
 interface RecommendationCardProps {
@@ -24,6 +26,7 @@ export function RecommendationCard({
 }: RecommendationCardProps) {
   const isOos = uiState === "out-of-stock" && item.outOfStock;
   const showPriceChange = uiState === "price-changed" && item.priceChangedFrom !== null;
+  const { added, flash } = useAddedFeedback();
 
   return (
     <article className="flex flex-col gap-3 rounded-lg border border-outline-variant bg-surface-container-low p-4">
@@ -111,15 +114,26 @@ export function RecommendationCard({
         <button
           type="button"
           disabled={isOos}
-          onClick={() => onQuickAdd(item)}
+          onClick={() => {
+            onQuickAdd(item);
+            flash();
+          }}
           className={cx(
-            "h-9 rounded-sm font-label text-label-sm transition-colors focus-visible:outline-2 focus-visible:outline-forest",
+            "inline-flex h-9 items-center justify-center gap-1 rounded-sm font-label text-label-sm transition-[transform,background-color] focus-visible:outline-2 focus-visible:outline-forest",
             isOos
               ? "cursor-not-allowed bg-surface-container text-on-surface-variant"
-              : "bg-deep-forest-green text-on-primary hover:bg-primary",
+              : "cursor-pointer bg-deep-forest-green text-on-primary hover:bg-primary active:scale-95",
           )}
         >
-          {isOos ? "Unavailable" : "Quick Add"}
+          {isOos ? (
+            "Unavailable"
+          ) : added ? (
+            <>
+              <Check className="animate-cart-added size-4" aria-hidden="true" /> Added!
+            </>
+          ) : (
+            "Quick Add"
+          )}
         </button>
         <Link
           href={`/shop/${item.productId}`}
