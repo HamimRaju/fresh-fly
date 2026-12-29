@@ -6,7 +6,7 @@ import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import {
   BarChart3, Bell, ChevronDown, ChevronLeft, LayoutGrid, LifeBuoy, Loader2, LogOut,
-  Package, ReceiptText, Search, Settings, Store, Users, UserCog, X, Banknote,
+  Package, ReceiptText, Search, Settings, Store, Users, UserCog, X, Banknote, Database,
 } from "lucide-react";
 import { cx } from "../../lib/cx";
 import { signOut, useSession } from "../../lib/auth-client";
@@ -55,6 +55,7 @@ const NAV_GROUPS: NavGroup[] = [
   {
     label: "System",
     items: [
+      { href: "/admin/testing-data", label: "Test Data", icon: Database, activeOn: (p) => p.startsWith("/admin/testing-data") },
       { href: "/admin/settings", label: "Settings", icon: Settings, activeOn: (p) => p.startsWith("/admin/settings") },
       { href: "/admin/help", label: "Help & Support", icon: LifeBuoy, activeOn: (p) => p.startsWith("/admin/help") },
     ],

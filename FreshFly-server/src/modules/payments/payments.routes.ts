@@ -1,5 +1,4 @@
 import { Router } from "express";
-import { env } from "../../config/env.js";
 import { sendSuccess } from "../../common/envelope.js";
 import { authenticate, requireAuth } from "../../middlewares/authenticate.js";
 import { requireCustomer } from "../../middlewares/authorize.js";
@@ -22,6 +21,7 @@ import { logger } from "../../utils/logger.js";
 export const paymentsRouter = Router();
 
 const initiateLimiter = createRateLimiter({ label: "pay-initiate", windowMs: 60_000, max: 30 });
+const statusLimiter = createRateLimiter({ label: "pay-status", windowMs: 60_000, max: 60 });
 
 function toStringMap(input: unknown): Record<string, string> {
   const out: Record<string, string> = {};
@@ -65,22 +65,80 @@ paymentsRouter.post(
   initiateHandler,
 );
 
-function returnHandler(req: import("express").Request, res: import("express").Response, next: import("express").NextFunction) {
-  void (async () => {
+paymentsRouter.get(
+  "/orders/:orderId/status",
+  authenticate,
+  requireAuth,
+  requireCustomer,
+  statusLimiter,
+  async (req, res, next) => {
     try {
-      const payload = toStringMap({ ...(req.query as Record<string, unknown>), ...req.body });
-      const { publicOrderNo } = await service.resolveReturnOrder(payload);
-      const target = new URL("/order-confirmation", env.CLIENT_URL);
-      if (publicOrderNo) target.searchParams.set("orderId", publicOrderNo);
-      res.redirect(302, target.toString());
+      sendSuccess(res, await service.getOwnPaymentStatus(req.authUser!.id, String(req.params.orderId)));
     } catch (err) {
       next(err);
     }
-  })();
+  },
+);
+
+paymentsRouter.get(
+  "/orders/:orderId",
+  authenticate,
+  requireAuth,
+  requireCustomer,
+  statusLimiter,
+  async (req, res, next) => {
+    try {
+      sendSuccess(res, await service.getOwnPaymentInfo(req.authUser!.id, String(req.params.orderId)));
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+function providerCallback(kind?: "success" | "fail" | "cancel") {
+  return async (
+    req: import("express").Request,
+    res: import("express").Response,
+    next: import("express").NextFunction,
+  ) => {
+    const payload = toStringMap({ ...(req.query as Record<string, unknown>), ...req.body });
+    try {
+      const callbackResult = kind
+        ? await service.processBrowserCallback(kind, payload, getSslCommerzClient())
+        : { publicOrderNo: (await service.resolveReturnOrder(payload)).publicOrderNo };
+      const target = new URL("/order-confirmation", service.clientOrigin());
+      if (callbackResult.publicOrderNo) target.searchParams.set("orderId", callbackResult.publicOrderNo);
+      // The query marker only asks the UI to refresh. It is never treated as
+      // evidence of success; the page reads owner-scoped server payment state.
+      target.searchParams.set("paymentReturn", "1");
+      res.redirect(302, target.toString());
+    } catch (err) {
+      // Provider browser returns are best-effort UX. If validation or the
+      // gateway is unavailable, redirect to an owner-scoped pending status;
+      // IPN and the status API remain the source of truth.
+      try {
+        const { publicOrderNo } = await service.resolveReturnOrder(payload);
+        const target = new URL("/order-confirmation", service.clientOrigin());
+        if (publicOrderNo) target.searchParams.set("orderId", publicOrderNo);
+        target.searchParams.set("paymentReturn", "1");
+        res.redirect(302, target.toString());
+      } catch {
+        next(err);
+      }
+    }
+  };
 }
 
-paymentsRouter.get("/return", returnHandler);
-paymentsRouter.post("/return", validate({ body: gatewayPayloadSchema }), returnHandler);
+paymentsRouter.get("/success", providerCallback("success"));
+paymentsRouter.post("/success", validate({ body: gatewayPayloadSchema }), providerCallback("success"));
+paymentsRouter.get("/fail", providerCallback("fail"));
+paymentsRouter.post("/fail", validate({ body: gatewayPayloadSchema }), providerCallback("fail"));
+paymentsRouter.get("/cancel", providerCallback("cancel"));
+paymentsRouter.post("/cancel", validate({ body: gatewayPayloadSchema }), providerCallback("cancel"));
+
+/** Legacy callback URL retained for read-only redirects during configuration transition. */
+paymentsRouter.get("/return", providerCallback());
+paymentsRouter.post("/return", validate({ body: gatewayPayloadSchema }), providerCallback());
 
 paymentsRouter.post("/ipn", validate({ body: gatewayPayloadSchema }), async (req, res, next) => {
   try {

@@ -14,7 +14,7 @@
  * server at placement and shown on the confirmation page (never invented
  * here). Payment is never marked paid client-side: COD orders stay
  * `unpaid` until delivery, SSLCommerz orders stay `pending_payment` until
- * the gateway IPN confirms server-side.
+ * a server-verified SSLCommerz success notification is accepted.
  */
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
@@ -28,7 +28,7 @@ import { CITIES } from "../lib/customer-data";
 import { formatPrice } from "../lib/shop-data";
 import { poishaToTaka, PRODUCT_IMAGE_FALLBACK } from "../lib/catalogue";
 import {
-  buildCheckoutPayload, createOrder, initiatePayment, newIdempotencyKey,
+  buildCheckoutPayload, createOrder, newIdempotencyKey,
   type ServerDeliveryMethod, type ServerPaymentMethod,
 } from "../lib/orders-api";
 import { fetchAddresses, isValidServerBdPhone, normalizeBdPhone, type AddressDto } from "../lib/profile-api";
@@ -43,7 +43,7 @@ import { Label } from "../components/ui/Label";
 import { Badge } from "../components/ui/Badge";
 import { buttonClasses } from "../lib/button-classes";
 import { cx } from "../lib/cx";
-import { DEMO_CATALOGUE_ENABLED } from "../lib/demo-catalogue";
+import { canPlaceOrderFromCatalogue, DEMO_CATALOGUE_ENABLED } from "../lib/demo-catalogue";
 
 interface FormState {
   name: string; phone: string; street: string; apartment: string;
@@ -152,7 +152,7 @@ export function CheckoutPage() {
 
   /* Advisory coverage probe (debounced); the server re-checks at placement. */
   useEffect(() => {
-    if (DEMO_CATALOGUE_ENABLED) return;
+    if (!canPlaceOrderFromCatalogue(DEMO_CATALOGUE_ENABLED)) return;
     if (!coverageProbe || coverageProbe.length < 3) {
       // oxlint-disable-next-line react/set-state-in-effect -- clearing a stale advisory result when the probe empties
       setCoverage(null);
@@ -220,17 +220,10 @@ export function CheckoutPage() {
 
       if (paymentMethod === "sslcommerz") {
         setPhase("redirecting");
-        try {
-          const initiation = await initiatePayment(order.id);
-          window.location.assign(initiation.gatewayUrl);
-          return;
-        } catch {
-          // Order exists (pending_payment) but the gateway session could not
-          // start (e.g. not configured). Never fake success: confirmation
-          // shows the real pending state with a retry-payment action.
-          router.push(`/order-confirmation?orderId=${encodeURIComponent(order.publicOrderNo)}&payment=pending`);
-          return;
-        }
+        // The confirmation page shows the exact order total from the server
+        // before the customer chooses to open hosted checkout.
+        router.push(`/order-confirmation?orderId=${encodeURIComponent(order.publicOrderNo)}&payment=continue`);
+        return;
       }
       router.push(`/order-confirmation?orderId=${encodeURIComponent(order.publicOrderNo)}`);
     } catch (err) {
@@ -259,7 +252,7 @@ export function CheckoutPage() {
     );
   }
 
-  if (DEMO_CATALOGUE_ENABLED) {
+  if (!canPlaceOrderFromCatalogue(DEMO_CATALOGUE_ENABLED)) {
     return (
       <Container className="py-12">
         <EmptyState
@@ -569,8 +562,8 @@ export function CheckoutPage() {
                   className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-forest px-6 text-base font-semibold text-white shadow-md transition-[transform,background-color] duration-state-change ease-state-change hover:-translate-y-0.5 hover:bg-brand active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest disabled:pointer-events-none disabled:opacity-60">
                   {submitting
                     ? <><Loader2 className="size-5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
-                      {phase === "redirecting" ? "Redirecting to payment…" : "Placing your order…"}</>
-                    : <>{paymentMethod === "sslcommerz" ? "Place Order & Continue to Payment" : "Place Order"}
+                      {phase === "redirecting" ? "Opening payment summary…" : "Placing your order…"}</>
+                     : <>{paymentMethod === "sslcommerz" ? "Place Order & Review Payment" : "Place Order"}
                       <Lock className="size-4" aria-hidden="true" /></>}
                 </button>
                 <p className="flex items-start gap-1.5 text-xs text-muted">

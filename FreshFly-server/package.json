@@ -12,7 +12,8 @@
     "test": "npm run test:unit && npm run test:integration",
     "test:unit": "node --import tsx --test tests/unit/*.test.ts",
     "test:integration": "NODE_ENV=test MONGODB_DB_NAME=freshfly_test node --test-concurrency=1 --import tsx --import ./src/config/env.ts --test tests/integration/*.test.ts",
-    "bootstrap:admin": "tsx src/scripts/bootstrap-admin.ts"
+    "bootstrap:admin": "tsx src/scripts/bootstrap-admin.ts",
+    "seed:production-test-data": "tsx src/scripts/seed-production-test-data.ts"
   },
   "dependencies": {
     "@types/node": "^26.6.12",

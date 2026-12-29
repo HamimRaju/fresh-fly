@@ -56,6 +56,32 @@ export interface AdminDashboardDto {
   };
 }
 
+export interface AdminTestingDataDto {
+  batchId: string;
+  label: string;
+  customers: number;
+  addresses: number;
+  products: { total: number; byScenario: Record<string, number> };
+  orders: { total: number; byStatus: Record<string, number> };
+  payments: { total: number; byStatus: Record<string, number> };
+  coupons: {
+    total: number;
+    active: number;
+    expired: number;
+    usageLimitReached: number;
+    minimumOrder: number;
+  };
+  couponRedemptions: number;
+  reviews: number;
+  delivery: { supported: boolean; total: number; limitation: string };
+  lastSeedExecution: {
+    at: string;
+    inserted: Record<string, number>;
+    skipped: Record<string, number>;
+    updated: number;
+  } | null;
+}
+
 /** Admin order list item = customer OrderDto + userId + itemCount. */
 export interface AdminOrderDto extends OrderDto {
   userId: string;
@@ -208,6 +234,10 @@ export function presetRange(preset: "7d" | "30d" | "90d"): { from: string; to: s
 
 export function fetchAdminDashboard(signal?: AbortSignal): Promise<AdminDashboardDto> {
   return api.get<AdminDashboardDto>(apiEndpoints.admin.dashboard, { signal });
+}
+
+export function fetchAdminTestingData(signal?: AbortSignal): Promise<AdminTestingDataDto> {
+  return api.get<AdminTestingDataDto>(apiEndpoints.admin.testingData, { signal });
 }
 
 export function fetchAdminUsers(

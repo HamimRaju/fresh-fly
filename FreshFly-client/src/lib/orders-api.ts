@@ -18,7 +18,8 @@
  * - Payment initiation is server-derived (amount/tran from the order):
  *   `POST /payments/initiate { orderId }` or `POST /payments/retry/:orderId`
  *   returns `{ gatewayUrl, tranId, orderId, publicOrderNo, amountPoisha }`.
- *   The frontend never marks anything paid — only the gateway IPN does.
+ *   The frontend never marks anything paid — only a server-verified gateway
+ *   notification can settle the order.
  */
 
 import { api } from "./api-client";
@@ -87,6 +88,36 @@ export interface PaymentInitiationDto {
   orderId: string;
   publicOrderNo: string;
   amountPoisha: number;
+}
+
+export interface PaymentAttemptDto {
+  id: string;
+  tranId: string;
+  amountPoisha: number;
+  currency: string;
+  method: "sslcommerz";
+  status: "initiated" | "paid" | "failed" | "cancelled" | "expired" | "refund_pending" | "refunded";
+  gatewayStatus: string | null;
+  gatewayValidationStatus: string | null;
+  failureReason: string | null;
+  riskHold: boolean;
+  initiatedAt: string;
+  verifiedAt: string | null;
+  confirmedAt: string | null;
+}
+
+export interface PaymentStatusDto {
+  orderId: string;
+  publicOrderNo: string;
+  orderStatus: ServerOrderStatus;
+  paymentStatus: string;
+  amountPoisha: number;
+  currency: string;
+  latestAttempt: PaymentAttemptDto | null;
+}
+
+export interface PaymentInfoDto extends Omit<PaymentStatusDto, "latestAttempt"> {
+  attempts: PaymentAttemptDto[];
 }
 
 /** Mirrors server reorder result (orders.service reorderOwn). */
@@ -229,6 +260,14 @@ export function initiatePayment(orderId: string, signal?: AbortSignal): Promise<
 
 export function retryPayment(orderId: string, signal?: AbortSignal): Promise<PaymentInitiationDto> {
   return api.post<PaymentInitiationDto>(apiEndpoints.payments.retry(orderId), undefined, { signal });
+}
+
+export function fetchPaymentStatus(orderId: string, signal?: AbortSignal): Promise<PaymentStatusDto> {
+  return api.get<PaymentStatusDto>(apiEndpoints.payments.status(orderId), { signal });
+}
+
+export function fetchPaymentInfo(orderId: string, signal?: AbortSignal): Promise<PaymentInfoDto> {
+  return api.get<PaymentInfoDto>(apiEndpoints.payments.order(orderId), { signal });
 }
 
 /** Re-export for pages that render a selected saved address at checkout. */

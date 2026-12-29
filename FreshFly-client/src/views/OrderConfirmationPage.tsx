@@ -23,8 +23,8 @@ import { buttonClasses } from "../lib/button-classes";
 import { formatPrice } from "../lib/shop-data";
 import { poishaToTaka, PRODUCT_IMAGE_FALLBACK } from "../lib/catalogue";
 import {
-  canRetryPayment, DELIVERY_METHOD_LABELS, fetchOrder,
-  ORDER_STATUS_LABELS, PAYMENT_METHOD_LABELS, retryPayment, type OrderDto,
+  canRetryPayment, DELIVERY_METHOD_LABELS, fetchOrder, fetchPaymentStatus,
+  ORDER_STATUS_LABELS, PAYMENT_METHOD_LABELS, retryPayment, type OrderDto, type PaymentStatusDto,
 } from "../lib/orders-api";
 import { ApiClientError } from "../lib/api-client";
 import { cx } from "../lib/cx";
@@ -46,12 +46,16 @@ function formatAddress(order: OrderDto): string {
 export function OrderConfirmationPage() {
   const searchParams = useSearchParams();
   const orderRef = searchParams.get("orderId") ?? "";
+  const paymentReturn = searchParams.get("paymentReturn") === "1";
   const [order, setOrder] = useState<OrderDto | null>(null);
+  const [paymentStatus, setPaymentStatus] = useState<PaymentStatusDto | null>(null);
+  const [paymentStatusError, setPaymentStatusError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [retryNonce, setRetryNonce] = useState(0);
   const [payBusy, setPayBusy] = useState(false);
   const [payError, setPayError] = useState<string | null>(null);
+  const [pollCount, setPollCount] = useState(0);
 
   const load = useCallback(async (signal?: AbortSignal) => {
     if (!orderRef) { setLoading(false); return; }
@@ -59,6 +63,18 @@ export function OrderConfirmationPage() {
       const dto = await fetchOrder(orderRef, signal);
       setOrder(dto);
       setError(null);
+      if (dto.paymentMethod === "sslcommerz") {
+        try {
+          setPaymentStatus(await fetchPaymentStatus(dto.id, signal));
+          setPaymentStatusError(null);
+        } catch (paymentError) {
+          if (paymentError instanceof ApiClientError && paymentError.code === "ABORTED") return;
+          setPaymentStatus(null);
+          setPaymentStatusError(paymentError instanceof Error ? paymentError.message : "Couldn’t refresh payment status.");
+        }
+      } else {
+        setPaymentStatus(null);
+      }
     } catch (err) {
       if (err instanceof ApiClientError && err.code === "ABORTED") return;
       setError(err instanceof Error ? err.message : "Couldn’t load your order.");
@@ -74,6 +90,23 @@ export function OrderConfirmationPage() {
     void load(controller.signal);
     return () => controller.abort();
   }, [load]);
+
+  useEffect(() => {
+    const latestStatus = paymentStatus?.latestAttempt?.status;
+    if (
+      !paymentReturn ||
+      !order ||
+      order.paymentMethod !== "sslcommerz" ||
+      order.paymentStatus === "paid" ||
+      ["failed", "cancelled", "expired"].includes(latestStatus ?? "") ||
+      pollCount >= 10
+    ) return;
+    const timer = window.setTimeout(() => {
+      setPollCount((count) => count + 1);
+      setRetryNonce((nonce) => nonce + 1);
+    }, 1_500);
+    return () => window.clearTimeout(timer);
+  }, [paymentReturn, order, paymentStatus?.latestAttempt?.status, pollCount]);
 
   async function onPayNow() {
     if (!order) return;
@@ -126,6 +159,7 @@ export function OrderConfirmationPage() {
   const isCod = order.paymentMethod === "cod";
   const paid = order.paymentStatus === "paid";
   const cancelled = order.status === "cancelled";
+  const latestAttemptStatus = paymentStatus?.latestAttempt?.status;
   const confirmed = order.status === "confirmed" || order.status === "processing"
     || order.status === "out_for_delivery" || order.status === "delivered";
   const itemCount = order.items.reduce((s, i) => s + i.quantity, 0);
@@ -145,6 +179,21 @@ export function OrderConfirmationPage() {
     pill: "bg-amber-100 text-amber-800", pillText: "Confirmed — pay on delivery",
     title: "Order confirmed!",
     text: "Please pay by cash when your groceries arrive. Keep the order number handy for our rider.",
+  } : paymentStatus?.latestAttempt?.riskHold ? {
+    icon: <Clock3 className="size-10 text-warning" aria-hidden="true" />,
+    pill: "bg-amber-100 text-amber-800", pillText: "Payment under review",
+    title: "Payment is being reviewed",
+    text: "Fresh Fly is reviewing this payment before confirming the order. Please don’t retry or make another payment for this order yet.",
+  } : latestAttemptStatus === "failed" ? {
+    icon: <CircleAlert className="size-10 text-error" aria-hidden="true" />,
+    pill: "bg-red-100 text-red-800", pillText: "Payment failed",
+    title: "Payment wasn’t completed",
+    text: "Your order is still unpaid. You can safely retry using SSLCommerz below.",
+  } : latestAttemptStatus === "cancelled" ? {
+    icon: <CircleAlert className="size-10 text-warning" aria-hidden="true" />,
+    pill: "bg-amber-100 text-amber-800", pillText: "Payment cancelled",
+    title: "Payment was cancelled",
+    text: "Your order remains unpaid and reserved. Retry payment below if you still want to complete this order.",
   } : order.status === "pending_payment" ? {
     icon: <Clock3 className="size-10 text-warning" aria-hidden="true" />,
     pill: "bg-amber-100 text-amber-800", pillText: "Payment pending",
@@ -220,7 +269,10 @@ export function OrderConfirmationPage() {
             {detail("Order status", ORDER_STATUS_LABELS[order.status])}
             {detail("Placed", formatDateTime(order.placedAt))}
             {detail("Payment method", PAYMENT_METHOD_LABELS[order.paymentMethod])}
-            {detail("Payment status", paid ? "Paid" : "Unpaid")}
+            {detail(
+              "Payment status",
+              paid ? "Paid" : latestAttemptStatus === "initiated" ? "Awaiting gateway confirmation" : "Unpaid",
+            )}
             {detail("Delivery method", DELIVERY_METHOD_LABELS[order.deliveryMethod])}
             <div className="flex items-center justify-between gap-4 py-2.5 text-sm">
               <dt className="text-muted">Subtotal</dt>
@@ -239,7 +291,7 @@ export function OrderConfirmationPage() {
               </dd>
             </div>
             <div className="flex items-center justify-between gap-4 py-2.5 text-sm">
-              <dt className="text-muted">Total</dt>
+              <dt className="text-muted">{order.paymentMethod === "sslcommerz" && !paid ? "Final amount due" : "Total"}</dt>
               <dd className="text-right font-semibold text-forest tabular-nums">{formatPrice(poishaToTaka(order.totals.totalPoisha))}</dd>
             </div>
             {order.paymentExpiresAt && !paid && !cancelled && (
@@ -247,15 +299,19 @@ export function OrderConfirmationPage() {
             )}
           </dl>
 
-          {canRetryPayment(order) && (
+          {canRetryPayment(order) && !paymentStatus?.latestAttempt?.riskHold && (
             <div className="mt-4 flex flex-col gap-3">
+              <p className="text-sm text-muted">
+                Final payable amount confirmed by Fresh Fly:{" "}
+                <strong className="text-forest">{formatPrice(poishaToTaka(order.totals.totalPoisha))} BDT</strong>
+              </p>
               <button
                 type="button" onClick={() => { void onPayNow(); }} disabled={payBusy} aria-busy={payBusy}
                 className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-forest px-6 text-base font-semibold text-white shadow-md transition-colors hover:bg-brand disabled:opacity-60"
               >
                 {payBusy
                   ? <><Loader2 className="size-5 animate-spin motion-reduce:animate-none" aria-hidden="true" /> Starting payment…</>
-                  : <><RefreshCw className="size-5" aria-hidden="true" /> Pay Now with SSLCommerz</>}
+                  : <><RefreshCw className="size-5" aria-hidden="true" /> Pay {formatPrice(poishaToTaka(order.totals.totalPoisha))} with SSLCommerz</>}
               </button>
               {payError && (
                 <p role="alert" className="text-sm font-medium text-error">{payError}</p>
@@ -264,6 +320,26 @@ export function OrderConfirmationPage() {
                 You’ll continue to the SSLCommerz hosted payment page. This order is marked paid only
                 after the gateway confirms payment to our server.
               </p>
+            </div>
+          )}
+          {order.paymentMethod === "sslcommerz" && !paid && (
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-muted" role="status" aria-live="polite">
+                {paymentStatusError
+                  ? paymentStatusError
+                  : paymentReturn && latestAttemptStatus === "initiated"
+                    ? "Checking verified payment status with the server…"
+                    : latestAttemptStatus === "initiated"
+                      ? "Waiting for the server to confirm this payment."
+                      : "Payment status is read from Fresh Fly’s server."}
+              </p>
+              <button
+                type="button"
+                onClick={() => { setPollCount(0); setRetryNonce((nonce) => nonce + 1); }}
+                className="text-sm font-semibold text-brand underline underline-offset-2 hover:text-forest"
+              >
+                Check status again
+              </button>
             </div>
           )}
         </section>

@@ -16,6 +16,8 @@ import { getProductModel } from "../products/products.model.js";
 import { matchCoverage } from "../delivery/delivery.service.js";
 import { getDeliverySettings } from "../delivery/delivery-config.service.js";
 import { getCounterModel, getOrderModel, type OrderDoc } from "./orders.model.js";
+import { getPaymentModel } from "../payments/payments.model.js";
+import { SSL_COMMERZ_MIN_AMOUNT_POISHA } from "../../integrations/sslcommerz/client.js";
 import {
   canCustomerCancel,
   canTransitionOrder,
@@ -36,7 +38,7 @@ import type { CheckoutInput } from "./orders.validator.js";
  *
  * Stock lifecycle (business §2), guarded by `stockState` so every transition
  * is exactly-once:
- *   reserved --(IPN VALID)--> committed (stockQty -= qty, reservedQty -= qty)
+ *   reserved --(verified SSLCommerz success)--> committed (stockQty -= qty, reservedQty -= qty)
  *   reserved --(cancel/expiry)--> released (reservedQty -= qty)
  *   COD placement commits immediately (order-acceptance flow, business §2);
  *   COD cancellation restocks (stockQty += qty) and marks released.
@@ -157,7 +159,7 @@ async function moveStock(
   return res.modifiedCount === 1;
 }
 
-/** Commit a reserved order's stock (IPN VALID path). Runs in caller's transaction. */
+/** Commit reserved stock after verified online payment; runs in caller's transaction. */
 export async function commitReservedStockInSession(
   session: ClientSession,
   items: Array<{ productId: string; quantity: number }>,
@@ -205,8 +207,21 @@ export interface CreateOrderResult {
 }
 
 export async function createOrder(userId: string, input: CheckoutInput): Promise<CreateOrderResult> {
+  const connection = await connectMongoose();
+  const users = connection.db!.collection("user");
+  const testUser = /^[a-f\d]{24}$/i.test(userId)
+    ? (await users.findOne(
+        { _id: new Types.ObjectId(userId), isTestData: true },
+        { projection: { _id: 1 } },
+      )) ??
+      (await users.findOne(
+        { _id: userId, isTestData: true } as never,
+        { projection: { _id: 1 } },
+      ))
+    : await users.findOne({ _id: userId, isTestData: true } as never, { projection: { _id: 1 } });
+  if (testUser) throw ApiError.forbidden("Internal test customer accounts cannot place public orders");
   const Order = await getOrderModel();
-  const existing = await Order.findOne({ userId, idempotencyKey: input.idempotencyKey }).lean();
+  const existing = await Order.findOne({ userId, idempotencyKey: input.idempotencyKey, isTestData: { $ne: true } }).lean();
   if (existing) return { order: toOrderDto(existing as OrderLean), duplicate: true };
 
 
@@ -218,7 +233,7 @@ export async function createOrder(userId: string, input: CheckoutInput): Promise
     let duplicate = false;
     await session.withTransaction(async () => {
       // Idempotency re-check inside the transaction (concurrent duplicate submit).
-      const dup = await Order.findOne({ userId, idempotencyKey: input.idempotencyKey }).session(session).lean();
+       const dup = await Order.findOne({ userId, idempotencyKey: input.idempotencyKey, isTestData: { $ne: true } }).session(session).lean();
       if (dup) {
         created = dup as OrderLean;
         duplicate = true;
@@ -272,6 +287,17 @@ export async function createOrder(userId: string, input: CheckoutInput): Promise
           : deliverySettings.expressFeePoisha;
       const totalPoisha = subtotalPoisha - discountPoisha + (deliveryFeePoisha ?? 0);
       const isSsl = input.paymentMethod === "sslcommerz";
+      if (
+        !Number.isSafeInteger(totalPoisha) ||
+        totalPoisha < 0 ||
+        (isSsl && totalPoisha < SSL_COMMERZ_MIN_AMOUNT_POISHA)
+      ) {
+        throw ApiError.validation(
+          isSsl
+            ? "SSLCommerz orders must meet the gateway minimum payable amount"
+            : "Order total is invalid",
+        );
+      }
 
       // Reserve (SSL) or reserve+commit (COD acceptance) — atomic per line.
       for (const line of lines) {
@@ -344,7 +370,7 @@ export async function createOrder(userId: string, input: CheckoutInput): Promise
     // committed first — return that order instead of erroring.
     const code = (err as { code?: number })?.code;
     if (code === 11000) {
-      const existing = await Order.findOne({ userId, idempotencyKey: input.idempotencyKey }).lean();
+      const existing = await Order.findOne({ userId, idempotencyKey: input.idempotencyKey, isTestData: { $ne: true } }).lean();
       if (existing) return { order: toOrderDto(existing as OrderLean), duplicate: true };
     }
     throw err;
@@ -359,7 +385,7 @@ export async function getOwnOrder(userId: string, idOrPublicNo: string): Promise
   const filter: Record<string, unknown> = Types.ObjectId.isValid(idOrPublicNo) && /^[a-f\d]{24}$/i.test(idOrPublicNo)
     ? { _id: idOrPublicNo }
     : { publicOrderNo: idOrPublicNo };
-  const doc = await Order.findOne({ ...filter, userId }).lean();
+  const doc = await Order.findOne({ ...filter, userId, isTestData: { $ne: true } }).lean();
   if (!doc) throw ApiError.notFound("Order not found");
   return toOrderDto(doc as OrderLean);
 }
@@ -369,7 +395,7 @@ export async function listOwnOrders(
   opts: { status?: OrderStatus; page: number; limit: number },
 ): Promise<{ items: OrderDto[]; total: number }> {
   const Order = await getOrderModel();
-  const filter: Record<string, unknown> = { userId };
+  const filter: Record<string, unknown> = { userId, isTestData: { $ne: true } };
   if (opts.status) filter.status = opts.status;
   const skip = (opts.page - 1) * opts.limit;
   const [docs, total] = await Promise.all([
@@ -392,7 +418,7 @@ export async function cancelOwnOrder(userId: string, idOrPublicNo: string): Prom
     let result: OrderLean | null = null;
     await session.withTransaction(async () => {
       const filter: Record<string, unknown> = idFilter(idOrPublicNo);
-      const order = await Order.findOne({ ...filter, userId }).session(session).lean();
+      const order = await Order.findOne({ ...filter, userId, isTestData: { $ne: true } }).session(session).lean();
       if (!order) throw ApiError.notFound("Order not found");
       const lean = order as OrderLean;
       if (!canTransitionOrder(lean.status, "cancelled") || !canCustomerCancel(lean)) {
@@ -402,9 +428,24 @@ export async function cancelOwnOrder(userId: string, idOrPublicNo: string): Prom
       if (lean.couponRedemptionId) {
         await releaseCouponRedemptionInSession(String(lean._id), session);
       }
+      if (lean.activePaymentAttemptId) {
+        await (await getPaymentModel()).updateOne(
+          { _id: lean.activePaymentAttemptId, status: "initiated" },
+          {
+            $set: {
+              status: "cancelled",
+              gatewayStatus: "ORDER_CANCELLED",
+              failureReason: "Order cancelled by customer",
+              lastNotificationType: "order_cancelled",
+              lastCallbackAt: new Date(),
+            },
+          },
+          { session },
+        );
+      }
       const updated = await Order.findOneAndUpdate(
-        { _id: lean._id, status: lean.status },
-        { $set: { status: "cancelled", stockState: "released" } },
+        { _id: lean._id, status: lean.status, isTestData: { $ne: true } },
+        { $set: { status: "cancelled", stockState: "released", activePaymentAttemptId: null } },
         { returnDocument: "after", session },
       ).lean();
       if (!updated) throw ApiError.conflict("Order can no longer be cancelled");
@@ -424,7 +465,7 @@ export async function cancelOwnOrder(userId: string, idOrPublicNo: string): Prom
 /**
  * Admin status oversight is deliberately constrained:
  * - paymentStatus/ledger are never editable here;
- * - SSLCommerz settlement remains IPN-only;
+ * - SSLCommerz settlement requires server-side provider verification;
  * - paid orders cannot be cancelled without a verified refund flow;
  * - cancellation currently supports unpaid COD only;
  * - fulfilment advances one canonical state at a time and only when all
@@ -443,7 +484,7 @@ export async function adminTransitionOrder(
   try {
     let result: OrderLean | null = null;
     await session.withTransaction(async () => {
-      const current = (await Order.findOne(idFilter(idOrPublicNo)).session(session).lean()) as OrderLean | null;
+      const current = (await Order.findOne({ ...idFilter(idOrPublicNo), isTestData: { $ne: true } }).session(session).lean()) as OrderLean | null;
       if (!current) throw ApiError.notFound("Order not found");
       if (current.status === nextStatus) {
         result = current;
@@ -472,7 +513,7 @@ export async function adminTransitionOrder(
         }
       } else {
         if (current.paymentMethod === "sslcommerz" && current.paymentStatus !== "paid") {
-          throw ApiError.conflict("Online payment must be verified by SSLCommerz IPN before fulfilment");
+          throw ApiError.conflict("Online payment must be verified by SSLCommerz before fulfilment");
         }
         if (!groupStatuses.every((status) => canTransitionOrder(status as OrderStatus, nextStatus))) {
           throw ApiError.conflict("Store fulfilment groups cannot make this transition");
@@ -482,6 +523,7 @@ export async function adminTransitionOrder(
       const updated = (await Order.findOneAndUpdate(
         {
           _id: current._id,
+          isTestData: { $ne: true },
           status: current.status,
           fulfilmentGroups: {
             $not: { $elemMatch: { status: { $ne: current.status } } },
@@ -550,7 +592,7 @@ export async function expireOrderIfDue(orderId: string): Promise<boolean> {
   try {
     let expired = false;
     await session.withTransaction(async () => {
-      const order = await Order.findById(orderId).session(session).lean();
+      const order = await Order.findOne({ _id: orderId, isTestData: { $ne: true } }).session(session).lean();
       if (!order) return;
       const lean = order as OrderLean;
       if (
@@ -566,9 +608,24 @@ export async function expireOrderIfDue(orderId: string): Promise<boolean> {
       if (lean.couponRedemptionId) {
         await releaseCouponRedemptionInSession(String(lean._id), session);
       }
+      if (lean.activePaymentAttemptId) {
+        await (await getPaymentModel()).updateOne(
+          { _id: lean.activePaymentAttemptId, status: "initiated" },
+          {
+            $set: {
+              status: "expired",
+              gatewayStatus: "ORDER_EXPIRED",
+              failureReason: "Order payment window expired",
+              lastNotificationType: "order_expired",
+              lastCallbackAt: new Date(),
+            },
+          },
+          { session },
+        );
+      }
       const updated = await Order.updateOne(
         { _id: lean._id, status: "pending_payment" },
-        { $set: { status: "cancelled", stockState: "released" } },
+        { $set: { status: "cancelled", stockState: "released", activePaymentAttemptId: null } },
         { session },
       );
       expired = updated.modifiedCount === 1;
@@ -586,8 +643,8 @@ const ACTIVE_ORDER_STATUSES: OrderStatus[] = ["pending_payment", "confirmed", "p
 export async function countOwnOrders(userId: string): Promise<{ total: number; active: number }> {
   const Order = await getOrderModel();
   const [total, active] = await Promise.all([
-    Order.countDocuments({ userId }),
-    Order.countDocuments({ userId, status: { $in: ACTIVE_ORDER_STATUSES } }),
+    Order.countDocuments({ userId, isTestData: { $ne: true } }),
+    Order.countDocuments({ userId, status: { $in: ACTIVE_ORDER_STATUSES }, isTestData: { $ne: true } }),
   ]);
   return { total, active };
 }

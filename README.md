@@ -32,7 +32,7 @@ Customers browse stores, explore products, search/filter, build a cart, order, p
 | Server validation/env | Zod (env + future request validation), dotenv, CORS |
 | Image upload/storage | Pending |
 | Forms | Pending (no form library installed yet — add only when forms are built) |
-| Payment | SSLCommerz (planned, backend-only secrets) |
+| Payment | SSLCommerz Hosted Checkout (backend-only secrets; sandbox-only implementation) |
 | AI | Google Gemini (planned, backend-only key) |
 | Deployment | Frontend: Vercel (Root Directory `FreshFly-client`). Backend: TBD after runtime assessment. DB: MongoDB Atlas |
 
@@ -86,8 +86,9 @@ Copy each `.env.example` to the app's git-ignored `.env` / `.env.local`; placeho
 ## Deployment
 
 - **Frontend:** Vercel, Root Directory `FreshFly-client`, SPA/SSR config per chosen framework.
-- **Backend:** TBD after framework/runtime choice (must support long-lived API + payment callbacks + IPN).
+- **Backend:** host must support the Express API, MongoDB transactions, HTTPS provider callbacks, and reachable SSLCommerz IPN endpoints.
 - **Database:** MongoDB Atlas (cluster connection via server env only).
+- **Payments:** keep `SSLCOMMERZ_SANDBOX=true`; configure the empty server-only placeholders in `FreshFly-server/.env.example` during the separate sandbox setup. Live mode is disabled in this implementation.
 - Single GitHub repository containing the whole `FreshFly/` root.
 
 ## Project status

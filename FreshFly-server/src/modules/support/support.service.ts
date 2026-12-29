@@ -90,7 +90,11 @@ async function resolveOwnedOrder(
   const identifier = /^[a-f\d]{24}$/i.test(orderSelector)
     ? { _id: new ObjectId(orderSelector) }
     : { publicOrderNo: orderSelector.startsWith("#") ? orderSelector : `#${orderSelector}` };
-  const order = await Order.findOne({ ...identifier, userId: { $in: ownerIds } })
+  const order = await Order.findOne({
+    ...identifier,
+    userId: { $in: ownerIds },
+    isTestData: { $ne: true },
+  })
     .session(session ?? null)
     .select("_id publicOrderNo items.storeId items.productId fulfilmentGroups.storeId")
     .lean() as (TicketLean & { items?: Array<Record<string, unknown>>; fulfilmentGroups?: Array<Record<string, unknown>> }) | null;

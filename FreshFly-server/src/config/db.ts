@@ -45,7 +45,7 @@ function cache(): MongooseCache {
 }
 
 /** Create (once) and connect the cached Mongoose connection. */
-export function connectMongoose(): Promise<Connection> {
+export function connectMongoose(options: { autoIndex?: boolean } = {}): Promise<Connection> {
   const c = cache();
   if (c.connection && c.connection.readyState === 1) return Promise.resolve(c.connection);
   if (!c.promise) {
@@ -54,7 +54,7 @@ export function connectMongoose(): Promise<Connection> {
       maxPoolSize: 10,
       serverSelectionTimeoutMS: 10_000,
       // Production indexes are applied only by an explicit, reviewed migration.
-      autoIndex: env.NODE_ENV !== "production",
+      autoIndex: options.autoIndex ?? env.NODE_ENV !== "production",
     });
     c.connection = connection;
     c.promise = connection

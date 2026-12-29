@@ -20,6 +20,11 @@ export const DEMO_CATALOGUE_ENABLED = resolveDemoCatalogueEnabled(
   process.env.NEXT_PUBLIC_DEMO_CATALOGUE,
 );
 
+/** Demo catalogue items are display-only and can never enter paid checkout. */
+export function canPlaceOrderFromCatalogue(demoCatalogueEnabled: boolean): boolean {
+  return !demoCatalogueEnabled;
+}
+
 const DEMO_STORE_ID = "demo-store-dhanmondi";
 const DEMO_STORE_NAME = "FreshFly Dhanmondi Market";
 const DEMO_STORE_SLUG = "freshfly-dhanmondi-market";

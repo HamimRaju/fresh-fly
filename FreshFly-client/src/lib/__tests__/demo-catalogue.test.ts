@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { DEMO_PRODUCTS, getDemoProducts, resolveDemoCatalogueEnabled } from "../demo-catalogue";
+import {
+  DEMO_PRODUCTS,
+  canPlaceOrderFromCatalogue,
+  getDemoProducts,
+  resolveDemoCatalogueEnabled,
+} from "../demo-catalogue";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -31,6 +36,12 @@ describe("demo catalogue data", () => {
       expect(product.images[0]).toMatch(/^\/images\/products\/[\w-]+\.jpg$/);
       expect(product.images[0]).not.toMatch(/^https?:/);
     }
+  });
+
+  it("keeps all demo catalogue checkout/payment disabled", () => {
+    expect(canPlaceOrderFromCatalogue(true)).toBe(false);
+    expect(canPlaceOrderFromCatalogue(false)).toBe(true);
+    expect(DEMO_PRODUCTS.every((product) => product.id.startsWith("demo-product-"))).toBe(true);
   });
 
   it("filters by category, product search, and active discounts", () => {

@@ -10,7 +10,7 @@
 - **Auth:** session cookie (`credentials: include`). Roles: `public` / `customer` / `store_manager` / `admin`. Ownership always additionally enforced in the service.
 - **Validation:** zod on body/query/params server-side for every endpoint; unknown fields rejected/striped by schema policy per route. Money in/out of the API: **poisha integers** with `currency: "BDT"` (D2) — the frontend formats for display.
 - **Errors (codes):** `VALIDATION_ERROR(400)`, `UNAUTHENTICATED(401)`, `FORBIDDEN(403)`, `NOT_FOUND(404)`, `CONFLICT(409)` (state/stock/duplicate), `RATE_LIMITED(429)`, `INTERNAL(500)`. Messages are safe, generic; details only in server logs.
-- **Idempotency:** order placement and payment initiation accept/require an idempotency key; IPN handling is idempotent by `tran_id` + status transition.
+- **Idempotency:** order placement requires an idempotency key; payment initiation reuses the order's single active attempt. Provider notifications are idempotent by `tran_id` + guarded status transition.
 - **Pagination defaults:** `page=1, limit=20` (max 100) unless a route says otherwise.
 
 ## 2. Auth (Better Auth — mounted at `/api/auth/*`, not re-specified here)
@@ -90,11 +90,16 @@ Email/password sign-in/up, Google social sign-in, `requestPasswordReset` (mail �
 | `/orders/:id/cancel` | POST | Customer cancel | customer (own) | State rules (pre-fulfilment only); releases stock/refunds per rules |
 | `/payments/initiate` | POST `{orderId}` | Start SSLCommerz session | customer (own, unpaid ssl order) | Returns gateway redirect URL; stores `tran_id↔order` |
 | `/payments/retry/:orderId` | POST | Re-initiate for unpaid order | customer (own) | New session, same order |
-| `/payments/return` | POST/GET | Gateway success/fail/cancel landing | public (gateway) | **Not proof of payment** — redirects to confirmation UI; status decided by IPN |
-| `/payments/ipn` | POST | SSLCommerz IPN webhook | gateway (signature + validation API) | Idempotent; exactly-once status transition; the only path that marks `paid` |
+| `/payments/orders/:orderId/status` | GET | Own order's current verified payment status | customer (own) | Rate-limited; returns safe latest-attempt summary |
+| `/payments/orders/:orderId` | GET | Own payment-attempt history | customer (own) | Rate-limited; excludes gateway session URL and validation/card references |
+| `/payments/success` | POST/GET | SSLCommerz success return | public (gateway) | Success POST is settled only after validation API match; browser return alone is never proof |
+| `/payments/fail` | POST/GET | SSLCommerz failure return | public (gateway) | Unsigned return is display-only; signed, matching provider data may mark attempt failed |
+| `/payments/cancel` | POST/GET | SSLCommerz cancellation return | public (gateway) | Unsigned return is display-only; signed, matching provider data may mark attempt cancelled |
+| `/payments/ipn` | POST | SSLCommerz IPN webhook | gateway (signature + validation API) | Idempotent; exact transaction/amount/currency match; settles order and reserved stock atomically |
+| `/payments/return` | POST/GET | Legacy read-only callback redirect | public (gateway) | Kept for previously configured URLs; current sessions use distinct callback URLs |
 | `/admin/orders` | GET | Cross-store order list (status/payment/date filters) | admin | Server snapshots; max 366-day optional date range |
 | `/admin/orders/:id` | GET | Cross-store order detail + safe payment-attempt summary | admin | Omits gateway URL, validation id and bank/card references |
-| `/admin/orders/:id/status` | PATCH `{status}` | Guarded canonical status transition | admin | SSLCommerz payment is IPN-only; paid orders cannot be cancelled without a verified refund flow; cross-store groups must be aligned for global fulfilment |
+| `/admin/orders/:id/status` | PATCH `{status}` | Guarded canonical status transition | admin | SSLCommerz payment must already be server-verified; paid orders cannot be cancelled without a verified refund flow; cross-store groups must be aligned for global fulfilment |
 | `/admin/payments` | GET | Read-only cross-platform payment attempts | admin | Poisha; no mutation or refund endpoint in this phase |
 | `/store-manager/dashboard` | GET | Own-store metrics | store_manager | Product counts, fulfilment status counts, Dhaka-day orders and recognized revenue |
 | `/store-manager/orders` | GET | Orders containing own-store groups | store_manager | Paged; optional `status`/`q`; own group only |

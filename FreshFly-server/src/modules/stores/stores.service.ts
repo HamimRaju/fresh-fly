@@ -215,7 +215,10 @@ export async function adminUpdateStore(
           const candidates: Array<ObjectId | string> = [new ObjectId(nextManagerId), nextManagerId];
           let target: Document | null = null;
           for (const candidate of candidates) {
-            target = await users.findOne({ _id: candidate } as never, { session });
+            target = await users.findOne(
+              { _id: candidate, isTestData: { $ne: true } } as never,
+              { session },
+            );
             if (target) {
               nextUserId = candidate;
               break;
@@ -242,6 +245,7 @@ export async function adminUpdateStore(
               _id: { $in: priorIds },
               role: "store_manager",
               storeId,
+              isTestData: { $ne: true },
             } as never,
             { $set: { storeId: null, updatedAt: new Date() } },
             { session },
@@ -253,6 +257,7 @@ export async function adminUpdateStore(
             {
               _id: nextUserId,
               role: "store_manager",
+              isTestData: { $ne: true },
               $or: [{ storeId: null }, { storeId }, { storeId: { $exists: false } }],
             } as never,
             { $set: { storeId, updatedAt: new Date() } },

@@ -53,7 +53,8 @@ const envSchema = z.object({
     (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
     z.string().min(1).optional(),
   ),
-  SSLCOMMERZ_SANDBOX: z.enum(["true", "false"]).default("false"),
+  /** Defaults to sandbox; this implementation fails closed instead of supporting live mode. */
+  SSLCOMMERZ_SANDBOX: z.enum(["true", "false"]).default("true"),
   /** Unpaid SSLCommerz order payment window in minutes (Phase 4 lazy expiry). */
   ORDER_PAYMENT_EXPIRY_MINUTES: z.coerce.number().int().min(1).max(24 * 60).default(30),
   GEMINI_API_KEY: z.string().optional(),

@@ -134,6 +134,7 @@ async function getCatalogueCandidates(question: string) {
   const pattern = terms.map(escapeRegex).join("|");
   const docs = await Product.find({
     status: "active",
+    isTestData: { $ne: true },
     $or: [{ name: { $regex: pattern, $options: "i" } }],
   })
     .select("name unit pricePoisha stockQty reservedQty storeId")
@@ -169,7 +170,11 @@ async function getOwnedOrderContext(userId: string, selector: string) {
   const owners: Array<ObjectId | string> = /^[a-f\d]{24}$/i.test(userId)
     ? [new ObjectId(userId), userId]
     : [userId];
-  const order = await Order.findOne({ ...orderSelector(selector), userId: { $in: owners } })
+  const order = await Order.findOne({
+    ...orderSelector(selector),
+    userId: { $in: owners },
+    isTestData: { $ne: true },
+  })
     .select("publicOrderNo status paymentStatus paymentMethod deliveryMethod fulfilmentGroups.status")
     .lean();
   if (!order) throw ApiError.notFound("Order not found");

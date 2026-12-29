@@ -23,7 +23,7 @@ function isTransientTransactionError(err: unknown): boolean {
 export async function listStoreInventory(storeId: string | null, query: InventoryListQuery) {
   const scopedStoreId = requireAssignedStore(storeId);
   const Product = await getProductModel();
-  const filter: Record<string, unknown> = { storeId: scopedStoreId };
+  const filter: Record<string, unknown> = { storeId: scopedStoreId, isTestData: { $ne: true } };
   if (query.status) filter.status = query.status;
   if (query.q) {
     const rx = new RegExp(escapeRegExp(query.q), "i");
@@ -99,7 +99,7 @@ export async function adjustStoreProductStock(
   const result: { value?: { product: ProductLean; adjustment: Record<string, any> } } = {};
   try {
     await session.withTransaction(async () => {
-      const current = (await Product.findOne({ _id: productId, storeId: scopedStoreId })
+      const current = (await Product.findOne({ _id: productId, storeId: scopedStoreId, isTestData: { $ne: true } })
         .session(session)
         .lean()) as ProductLean | null;
       if (!current) throw ApiError.notFound("Product not found");
@@ -113,6 +113,7 @@ export async function adjustStoreProductStock(
         {
           _id: current._id,
           storeId: new Types.ObjectId(scopedStoreId),
+          isTestData: { $ne: true },
           $expr: {
             $and: [
               { $gte: [{ $add: ["$stockQty", input.delta] }, "$reservedQty"] },

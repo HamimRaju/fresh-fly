@@ -10,6 +10,8 @@ export const reviewSchema = new Schema(
     // Set only by the orders module (Phase 4) when a delivered purchase is
     // verified; always false until then — never client-settable.
     verifiedPurchase: { type: Boolean, default: false },
+    isTestData: { type: Boolean, default: false },
+    seedBatchId: { type: String, default: null },
   },
   { timestamps: true },
 );

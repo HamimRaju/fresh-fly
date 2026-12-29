@@ -28,6 +28,14 @@ export const productSchema = new Schema(
     badges: { type: [String], default: [] },
     nutrition: { type: Schema.Types.Mixed, default: undefined },
     createdBy: { type: Schema.Types.ObjectId, ref: "User", default: null },
+    /** Internal fixtures are excluded from public, manager, and genuine admin catalogue queries. */
+    isTestData: { type: Boolean, default: false },
+    seedBatchId: { type: String, default: null },
+    testFixtureType: {
+      type: String,
+      enum: ["normal", "low_stock", "out_of_stock", "restock", null],
+      default: null,
+    },
   },
   { timestamps: true },
 );

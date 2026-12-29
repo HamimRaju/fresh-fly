@@ -11,6 +11,8 @@ export const stockAdjustmentSchema = new Schema(
     previousQty: { type: Number, required: true, min: 0 },
     newQty: { type: Number, required: true, min: 0 },
     reason: { type: String, required: true, trim: true, maxlength: 250 },
+    isTestData: { type: Boolean, default: false },
+    seedBatchId: { type: String, default: null },
   },
   { timestamps: true },
 );

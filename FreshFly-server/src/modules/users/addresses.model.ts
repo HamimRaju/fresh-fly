@@ -21,6 +21,8 @@ export const customerAddressSchema = new Schema(
     postalCode: { type: String, trim: true, maxlength: 20, default: null },
     notes: { type: String, trim: true, maxlength: 500, default: null },
     isDefault: { type: Boolean, default: false },
+    isTestData: { type: Boolean, default: false },
+    seedBatchId: { type: String, default: null },
   },
   { timestamps: true },
 );

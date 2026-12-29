@@ -7,7 +7,14 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import "../setup.js";
 
-const { computeVerifySign, verifyIpnSignatureWith, poishaToTakaString, takaStringToPoisha, generateTranId } =
+const {
+  computeVerifySign,
+  verifyIpnSignatureWith,
+  poishaToTakaString,
+  takaStringToPoisha,
+  generateTranId,
+  HttpSslCommerzClient,
+} =
   await import("../../src/integrations/sslcommerz/client.js");
 const {
   canCustomerCancel,
@@ -77,6 +84,110 @@ describe("tran_id generation", () => {
       assert.ok(id.length <= 30 && id.length > 0);
       assert.match(id, /^[A-Z0-9]+$/);
     }
+  });
+});
+
+describe("HTTP SSLCommerz client with mocked fetch", () => {
+  const sessionInput = {
+    tranId: "FFTEST123",
+    amountPoisha: 12345,
+    currency: "BDT" as const,
+    successUrl: "https://api.example.test/api/v1/payments/success",
+    failUrl: "https://api.example.test/api/v1/payments/fail",
+    cancelUrl: "https://api.example.test/api/v1/payments/cancel",
+    ipnUrl: "https://api.example.test/api/v1/payments/ipn",
+    customer: { name: "Test", email: "test@example.test", phone: "01712345678", address1: "Road 1", city: "Dhaka" },
+    shipping: { name: "Test", address1: "Road 1", city: "Dhaka" },
+    productNames: ["Fresh tomatoes"],
+    itemCount: 1,
+  };
+
+  it("initiates a sandbox hosted session with documented amount and callback parameters", async () => {
+    let capturedUrl = "";
+    let capturedForm = "";
+    const client = new HttpSslCommerzClient(
+      { storeId: "sandbox-store", storePassword: "sandbox-password", sandbox: true },
+      (async (input, init) => {
+        capturedUrl = String(input);
+        capturedForm = String(init?.body);
+        return new Response(JSON.stringify({
+          status: "SUCCESS",
+          GatewayPageURL: "https://sandbox.sslcommerz.com/gwprocess/v4/gw.php?session=test",
+        }), { status: 200 });
+      }) as typeof fetch,
+    );
+
+    const result = await client.initiateSession(sessionInput);
+    const form = new URLSearchParams(capturedForm);
+    assert.equal(capturedUrl, "https://sandbox.sslcommerz.com/gwprocess/v4/api.php");
+    assert.equal(form.get("total_amount"), "123.45");
+    assert.equal(form.get("currency"), "BDT");
+    assert.equal(form.get("tran_id"), "FFTEST123");
+    assert.equal(form.get("success_url"), sessionInput.successUrl);
+    assert.equal(form.get("fail_url"), sessionInput.failUrl);
+    assert.equal(form.get("cancel_url"), sessionInput.cancelUrl);
+    assert.equal(form.get("ipn_url"), sessionInput.ipnUrl);
+    assert.equal(result.gatewayPageUrl, "https://sandbox.sslcommerz.com/gwprocess/v4/gw.php?session=test");
+  });
+
+  it("rejects missing credentials, below-minimum amount and unexpected gateway origins without external calls", async () => {
+    let calls = 0;
+    const request = (async () => {
+      calls += 1;
+      return new Response(JSON.stringify({
+        status: "SUCCESS",
+        GatewayPageURL: "https://attacker.example.test/pay",
+      }), { status: 200 });
+    }) as typeof fetch;
+    const missing = new HttpSslCommerzClient({ sandbox: true }, request);
+    assert.equal(missing.isConfigured(), false);
+    await assert.rejects(() => missing.initiateSession(sessionInput));
+
+    const configured = new HttpSslCommerzClient(
+      { storeId: "sandbox-store", storePassword: "sandbox-password", sandbox: true },
+      request,
+    );
+    await assert.rejects(() => configured.initiateSession({ ...sessionInput, amountPoisha: 999 }));
+    assert.equal(calls, 0);
+    await assert.rejects(() => configured.initiateSession(sessionInput), /invalid checkout URL/i);
+    assert.equal(calls, 1);
+    const unexpectedPort = new HttpSslCommerzClient(
+      { storeId: "sandbox-store", storePassword: "sandbox-password", sandbox: true },
+      (async () => new Response(JSON.stringify({
+        status: "SUCCESS",
+        GatewayPageURL: "https://sandbox.sslcommerz.com:8443/gwprocess/v4/gw.php?session=test",
+      }), { status: 200 })) as typeof fetch,
+    );
+    await assert.rejects(() => unexpectedPort.initiateSession(sessionInput), /invalid checkout URL/i);
+  });
+
+  it("validates through the sandbox validation API and returns only mapped fields", async () => {
+    let capturedUrl = "";
+    const client = new HttpSslCommerzClient(
+      { storeId: "sandbox-store", storePassword: "sandbox-password", sandbox: true },
+      (async (input) => {
+        capturedUrl = String(input);
+        return new Response(JSON.stringify({
+          status: "VALID",
+          tran_id: "FFTEST123",
+          val_id: "VAL123",
+          amount: "123.45",
+          currency: "BDT",
+          bank_tran_id: "BANK123",
+          card_brand: "VISA",
+        }), { status: 200 });
+      }) as typeof fetch,
+    );
+    const result = await client.validateTransaction("VAL123");
+    const url = new URL(capturedUrl);
+    assert.equal(url.origin, "https://sandbox.sslcommerz.com");
+    assert.equal(url.pathname, "/validator/api/validationserverAPI.php");
+    assert.equal(url.searchParams.get("val_id"), "VAL123");
+    assert.equal(url.searchParams.get("store_id"), "sandbox-store");
+    assert.equal(url.searchParams.get("format"), "json");
+    assert.equal(result.tranId, "FFTEST123");
+    assert.equal(result.amount, "123.45");
+    assert.equal(result.currency, "BDT");
   });
 });
 

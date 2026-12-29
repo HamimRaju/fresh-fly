@@ -33,9 +33,9 @@ async function loadActiveProduct(productIdOrSlug: string) {
   const Product = await getProductModel();
   let doc = null;
   if (Types.ObjectId.isValid(productIdOrSlug) && /^[a-f\d]{24}$/i.test(productIdOrSlug)) {
-    doc = await Product.findById(productIdOrSlug).lean();
+    doc = await Product.findOne({ _id: productIdOrSlug, isTestData: { $ne: true } }).lean();
   }
-  if (!doc) doc = await Product.findOne({ slug: productIdOrSlug }).lean();
+  if (!doc) doc = await Product.findOne({ slug: productIdOrSlug, isTestData: { $ne: true } }).lean();
   if (!doc || doc.status !== "active") throw ApiError.notFound("Product not found");
   return doc;
 }
@@ -54,8 +54,8 @@ export async function listReviews(
   const Review = await getReviewModel();
   const skip = (page - 1) * limit;
   const [docs, total] = await Promise.all([
-    Review.find({ productId: product._id }).sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
-    Review.countDocuments({ productId: product._id }),
+    Review.find({ productId: product._id, isTestData: { $ne: true } }).sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
+    Review.countDocuments({ productId: product._id, isTestData: { $ne: true } }),
   ]);
   return {
     items: docs.map((d) => toDto(d as never)),
@@ -135,7 +135,7 @@ export async function listAdminReviews(
 ) {
   await assertAdminActor(actorId);
   const Review = await getReviewModel();
-  const filter: Record<string, unknown> = {};
+  const filter: Record<string, unknown> = { isTestData: { $ne: true } };
   if (query.productId) filter.productId = query.productId;
   if (query.userId) filter.userId = query.userId;
   if (query.minRating !== undefined || query.maxRating !== undefined) {
@@ -162,13 +162,13 @@ export async function adminDeleteReview(reviewId: string, actorId: string): Prom
   const session = await conn.startSession();
   try {
     await session.withTransaction(async () => {
-      const review = await Review.findById(reviewId).session(session).lean();
+      const review = await Review.findOne({ _id: reviewId, isTestData: { $ne: true } }).session(session).lean();
       if (!review) throw ApiError.notFound("Review not found");
-      const deleted = await Review.deleteOne({ _id: review._id }, { session });
+      const deleted = await Review.deleteOne({ _id: review._id, isTestData: { $ne: true } }, { session });
       if (deleted.deletedCount !== 1) throw ApiError.conflict("Review changed concurrently");
 
       const [rating] = await Review.aggregate([
-        { $match: { productId: review.productId } },
+        { $match: { productId: review.productId, isTestData: { $ne: true } } },
         { $group: { _id: null, ratingSum: { $sum: "$rating" }, reviewCount: { $sum: 1 } } },
       ]).session(session);
       const ratingSum = rating?.ratingSum ?? 0;

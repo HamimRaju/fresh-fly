@@ -27,7 +27,7 @@ const { getCartModel } = await import("../../src/modules/cart/cart.model.js");
 const { getCouponModel, getCouponRedemptionModel } = await import("../../src/modules/coupons/coupons.model.js");
 const { getOrderModel } = await import("../../src/modules/orders/orders.model.js");
 const { getPaymentModel } = await import("../../src/modules/payments/payments.model.js");
-const { initiatePayment, processIpn } = await import("../../src/modules/payments/payments.service.js");
+const { initiatePayment, processIpn, processBrowserCallback } = await import("../../src/modules/payments/payments.service.js");
 const { computeVerifySign, poishaToTakaString } = await import("../../src/integrations/sslcommerz/client.js");
 import type {
   InitiateSessionInput,
@@ -76,6 +76,13 @@ function validIpn(opts: { tranId: string; valId: string; amountPoisha: number; s
   };
   const payload = { ...fields, verify_key: Object.keys(fields).join(",") };
   return { ...payload, verify_sign: computeVerifySign(payload, STORE_PASS) };
+}
+
+function resignPayload(payload: Record<string, string>, patch: Record<string, string>): Record<string, string> {
+  const { verify_sign: _signature, verify_key: _keys, ...fields } = payload;
+  const changed = { ...fields, ...patch };
+  const signed = { ...changed, verify_key: Object.keys(changed).join(",") };
+  return { ...signed, verify_sign: computeVerifySign(signed, STORE_PASS) };
 }
 
 function registerValidation(valId: string, tranId: string, amountPoisha: number, over: Partial<ValidationResult> = {}) {
@@ -183,7 +190,7 @@ before(async () => {
     P[label] = { id: r.json.data.id };
     return P[label]!;
   }
-  await product("p1", { name: uniq("Tomato"), unit: "1kg", pricePoisha: 10000, stockQty: 10, status: "active" });
+   await product("p1", { name: uniq("Tomato"), unit: "1kg", pricePoisha: 10000, stockQty: 100, status: "active" });
   await product("pRace", { name: uniq("Racer"), unit: "pc", pricePoisha: 1000, stockQty: 3, status: "active" });
   await product("pRoll", { name: uniq("Rollbacky"), unit: "pc", pricePoisha: 5000, stockQty: 5, status: "active" });
   await product("pOut", { name: uniq("SoldOut"), unit: "pc", pricePoisha: 1000, stockQty: 0, status: "active" });
@@ -450,6 +457,33 @@ describe("SSLCommerz payments (fake gateway)", () => {
     assert.equal(await Payment.countDocuments({ orderId: order.id }), 1);
   });
 
+  it("parallel payment initiation reuses at most one active gateway attempt", async () => {
+    const order = await sslOrder("d");
+    const results = await Promise.allSettled([
+      initiatePayment(custId.d!, order.id, fakeGateway, { name: "D", email: custEmail.d! }),
+      initiatePayment(custId.d!, order.id, fakeGateway, { name: "D", email: custEmail.d! }),
+    ]);
+    assert.ok(results.some((result) => result.status === "fulfilled"));
+    const fulfilled = results.filter((result): result is PromiseFulfilledResult<Awaited<ReturnType<typeof initiatePayment>>> => result.status === "fulfilled");
+    assert.equal(new Set(fulfilled.map((result) => result.value.tranId)).size, 1);
+    const Payment = await getPaymentModel();
+    assert.equal(await Payment.countDocuments({ orderId: order.id }), 1);
+  });
+
+  it("payment status and information APIs are customer-owned and omit provider secrets", async () => {
+    const status = await req("GET", `/api/v1/payments/orders/${fOrderId}/status`, { cookie: custCookie.f! });
+    assert.equal(status.res.status, 200);
+    assert.equal(status.json.data.paymentStatus, "unpaid");
+    assert.equal(status.json.data.latestAttempt.tranId, fTranId);
+    const info = await req("GET", `/api/v1/payments/orders/${fOrderId}`, { cookie: custCookie.f! });
+    assert.equal(info.res.status, 200);
+    assert.equal(info.json.data.attempts.length, 1);
+    assert.equal("gatewayUrl" in info.json.data.attempts[0], false);
+    assert.equal("valId" in info.json.data.attempts[0], false);
+    assert.equal((await req("GET", `/api/v1/payments/orders/${fOrderId}/status`)).res.status, 401);
+    assert.equal((await req("GET", `/api/v1/payments/orders/${fOrderId}`, { cookie: custCookie.c! })).res.status, 404);
+  });
+
   it("browser return changes nothing (302 only, order still pending_payment)", async () => {
     const form = new URLSearchParams({ tran_id: fTranId, status: "VALID", val_id: "val-return-1" }).toString();
     const r = await req("POST", "/api/v1/payments/return", { rawForm: form });
@@ -481,6 +515,9 @@ describe("SSLCommerz payments (fake gateway)", () => {
     assert.ok(settled!.fulfilmentGroups.every((group) => group.status === "confirmed"));
     const dup = await processIpn(payload, fakeGateway);
     assert.equal(dup.outcome, "duplicate_paid");
+    const duplicateSuccessReturn = await processBrowserCallback("success", payload, fakeGateway);
+    assert.equal(duplicateSuccessReturn.publicOrderNo, order!.publicOrderNo);
+    assert.equal(duplicateSuccessReturn.outcome, "duplicate_paid");
     assert.deepEqual(await productStock(P.p1!.id), afterFirst);
     // Paid orders cannot be customer-cancelled.
     const cancel = await req("POST", `/api/v1/orders/${order!._id}/cancel`, { cookie: custCookie.f! });
@@ -494,6 +531,9 @@ describe("SSLCommerz payments (fake gateway)", () => {
     const badVal = `val-${suffix}-bad`;
     registerValidation(badVal, init.tranId, 1); // gateway says 0.01 BDT
     await assert.rejects(() => processIpn(validIpn({ tranId: init.tranId, valId: badVal, amountPoisha: order.totals.totalPoisha }), fakeGateway));
+    const badCurrency = `val-${suffix}-currency`;
+    registerValidation(badCurrency, init.tranId, order.totals.totalPoisha, { currency: "USD" });
+    await assert.rejects(() => processIpn(validIpn({ tranId: init.tranId, valId: badCurrency, amountPoisha: order.totals.totalPoisha }), fakeGateway));
     const Order = await getOrderModel();
     const still = await Order.findById(order.id).lean();
     assert.equal(still!.status, "pending_payment");
@@ -502,6 +542,101 @@ describe("SSLCommerz payments (fake gateway)", () => {
     registerValidation(goodVal, init.tranId, order.totals.totalPoisha);
     const res = await processIpn(validIpn({ tranId: init.tranId, valId: goodVal, amountPoisha: order.totals.totalPoisha }), fakeGateway);
     assert.equal(res.outcome, "paid");
+  });
+
+  it("verified success browser return can settle, while an unsigned failure return cannot mutate state", async () => {
+    const order = await sslOrder("c");
+    const init = await initiatePayment(custId.c!, order.id, fakeGateway, { name: "C", email: custEmail.c! });
+    paymentTranIds.push(init.tranId);
+    const valId = `val-${suffix}-browser-success`;
+    registerValidation(valId, init.tranId, init.amountPoisha);
+    const payload = validIpn({ tranId: init.tranId, valId, amountPoisha: init.amountPoisha });
+    const stockBefore = await productStock(P.p1!.id);
+    const result = await processBrowserCallback("success", payload, fakeGateway);
+    assert.equal(result.outcome, "paid");
+    assert.equal(result.publicOrderNo, order.publicOrderNo);
+    const duplicate = await processBrowserCallback("success", payload, fakeGateway);
+    assert.equal(duplicate.outcome, "duplicate_paid");
+    const stockAfter = await productStock(P.p1!.id);
+    assert.equal(stockAfter.stock, stockBefore.stock - 1);
+    assert.equal(stockAfter.reserved, stockBefore.reserved - 1);
+
+    const unpaidOrder = await sslOrder("e");
+    const pending = await initiatePayment(custId.e!, unpaidOrder.id, fakeGateway, { name: "E", email: custEmail.e! });
+    paymentTranIds.push(pending.tranId);
+    const unsignedCancel = await processBrowserCallback("cancel", {
+      tran_id: pending.tranId,
+      status: "CANCELLED",
+      amount: poishaToTakaString(pending.amountPoisha),
+      currency: "BDT",
+    }, fakeGateway);
+    assert.equal(unsignedCancel.outcome, undefined);
+    const stillInitiated = await (await getPaymentModel()).findOne({ tranId: pending.tranId }).lean();
+    assert.equal(stillInitiated!.status, "initiated");
+  });
+
+  it("signed notification with wrong amount/currency or unknown transaction never changes state", async () => {
+    const order = await sslOrder("g");
+    const init = await initiatePayment(custId.g!, order.id, fakeGateway, { name: "G", email: custEmail.g! });
+    paymentTranIds.push(init.tranId);
+    const wrongAmount = resignPayload(
+      validIpn({ tranId: init.tranId, valId: "unused", amountPoisha: init.amountPoisha }),
+      { amount: "1.00" },
+    );
+    await assert.rejects(() => processIpn(wrongAmount, fakeGateway));
+    const wrongCurrency = resignPayload(
+      validIpn({ tranId: init.tranId, valId: "unused", amountPoisha: init.amountPoisha }),
+      { currency: "USD" },
+    );
+    await assert.rejects(() => processIpn(wrongCurrency, fakeGateway));
+    const unknownTran = resignPayload(
+      validIpn({ tranId: init.tranId, valId: "unused", amountPoisha: init.amountPoisha }),
+      { tran_id: "FF_UNKNOWN_TRANSACTION" },
+    );
+    await assert.rejects(() => processIpn(unknownTran, fakeGateway));
+    const unchanged = await (await getOrderModel()).findById(order.id).lean();
+    assert.equal(unchanged!.paymentStatus, "unpaid");
+    assert.equal(unchanged!.status, "pending_payment");
+  });
+
+  it("cancelled attempt remains unpaid and retry creates a distinct tran id", async () => {
+    const order = await sslOrder("e");
+    const first = await initiatePayment(custId.e!, order.id, fakeGateway, { name: "E", email: custEmail.e! });
+    paymentTranIds.push(first.tranId);
+    const cancelPayload = validIpn({
+      tranId: first.tranId,
+      valId: "val-cancel",
+      amountPoisha: first.amountPoisha,
+      status: "CANCELLED",
+    });
+    const cancelled = await processIpn(cancelPayload, fakeGateway);
+    assert.equal(cancelled.outcome, "attempt_cancelled");
+    const afterCancel = await (await getOrderModel()).findById(order.id).lean();
+    assert.equal(afterCancel!.paymentStatus, "unpaid");
+    assert.equal(afterCancel!.status, "pending_payment");
+    const second = await initiatePayment(custId.e!, order.id, fakeGateway, { name: "E", email: custEmail.e! });
+    paymentTranIds.push(second.tranId);
+    assert.notEqual(second.tranId, first.tranId);
+    assert.equal((await processIpn(cancelPayload, fakeGateway)).outcome, "duplicate_terminal");
+  });
+
+  it("concurrent duplicate IPN settles one order and commits inventory once", async () => {
+    const order = await sslOrder("b");
+    const init = await initiatePayment(custId.b!, order.id, fakeGateway, { name: "B", email: custEmail.b! });
+    paymentTranIds.push(init.tranId);
+    const valId = `val-${suffix}-concurrent`;
+    registerValidation(valId, init.tranId, init.amountPoisha);
+    const payload = validIpn({ tranId: init.tranId, valId, amountPoisha: init.amountPoisha });
+    const stockBefore = await productStock(P.p1!.id);
+    const results = await Promise.all([
+      processIpn(payload, fakeGateway),
+      processIpn(payload, fakeGateway),
+    ]);
+    assert.equal(results.filter((result) => result.outcome === "paid").length, 1);
+    assert.ok(results.some((result) => result.outcome === "duplicate_paid"));
+    const stockAfter = await productStock(P.p1!.id);
+    assert.equal(stockAfter.stock, stockBefore.stock - 1);
+    assert.equal(stockAfter.reserved, stockBefore.reserved - 1);
   });
 
   it("failed IPN keeps order retryable; retry uses a NEW tran and can succeed", async () => {
@@ -561,6 +696,26 @@ describe("SSLCommerz payments (fake gateway)", () => {
         /not found/i,
       );
     }
+  });
+
+  it("missing gateway credentials fail closed without creating a payment attempt", async () => {
+    const order = await sslOrder("a");
+    const unconfigured: SslCommerzClient = {
+      isConfigured: () => false,
+      async initiateSession() { throw new Error("must not call gateway"); },
+      async validateTransaction(): Promise<ValidationResult> { throw new Error("must not call gateway"); },
+      verifyIpnSignature: () => false,
+    };
+    const Payment = await getPaymentModel();
+    const countBefore = await Payment.countDocuments({ orderId: order.id });
+    await assert.rejects(
+      () => initiatePayment(custId.a!, order.id, unconfigured, { name: "A", email: custEmail.a! }),
+      /not configured/i,
+    );
+    assert.equal(await Payment.countDocuments({ orderId: order.id }), countBefore);
+    const unchanged = await (await getOrderModel()).findById(order.id).lean();
+    assert.equal(unchanged!.paymentStatus, "unpaid");
+    assert.equal(unchanged!.status, "pending_payment");
   });
 });
 

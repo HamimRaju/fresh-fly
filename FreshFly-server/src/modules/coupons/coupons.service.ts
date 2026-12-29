@@ -137,14 +137,14 @@ export function evaluateCoupon(
 
 async function loadCouponByCode(code: string) {
   const Coupon = await getCouponModel();
-  return Coupon.findOne({ code: normalizeCode(code) }).lean();
+  return Coupon.findOne({ code: normalizeCode(code), isTestData: { $ne: true } }).lean();
 }
 
 async function usageCounts(couponId: Types.ObjectId, userId: string) {
   const Redemption = await getCouponRedemptionModel();
   const [globalUsed, userUsed] = await Promise.all([
-    Redemption.countDocuments({ couponId }),
-    Redemption.countDocuments({ couponId, userId }),
+    Redemption.countDocuments({ couponId, isTestData: { $ne: true } }),
+    Redemption.countDocuments({ couponId, userId, isTestData: { $ne: true } }),
   ]);
   return { globalUsed, userUsed };
 }
@@ -213,12 +213,12 @@ export async function redeemCouponInSession(
 ): Promise<{ redemptionId: string; code: string; discountPoisha: number }> {
   const Coupon = await getCouponModel();
   const Redemption = await getCouponRedemptionModel();
-  const coupon = await Coupon.findOne({ code: normalizeCode(input.code) }).session(session);
+  const coupon = await Coupon.findOne({ code: normalizeCode(input.code), isTestData: { $ne: true } }).session(session);
   if (!coupon) throw ApiError.notFound("Coupon not found");
 
   const [globalUsed, userUsed] = await Promise.all([
-    Redemption.countDocuments({ couponId: coupon._id }).session(session),
-    Redemption.countDocuments({ couponId: coupon._id, userId: input.userId }).session(session),
+    Redemption.countDocuments({ couponId: coupon._id, isTestData: { $ne: true } }).session(session),
+    Redemption.countDocuments({ couponId: coupon._id, userId: input.userId, isTestData: { $ne: true } }).session(session),
   ]);
   const ev = evaluateCoupon(coupon, {
     eligibleSubtotalPoisha: input.eligibleSubtotalPoisha,
@@ -361,8 +361,8 @@ export async function listCoupons(page: number, limit: number, actorId: string) 
   const Coupon = await getCouponModel();
   const skip = (page - 1) * limit;
   const [docs, total] = await Promise.all([
-    Coupon.find({}).sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
-    Coupon.countDocuments({}),
+    Coupon.find({ isTestData: { $ne: true } }).sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
+    Coupon.countDocuments({ isTestData: { $ne: true } }),
   ]);
   return { items: docs.map((d) => toCouponDto(d as never)), total };
 }
@@ -378,8 +378,8 @@ export async function updateCoupon(id: string, input: UpdateCouponInput, actorId
       const $set: Record<string, unknown> = { ...input };
       if (input.startsAt !== undefined) $set.startsAt = input.startsAt ? new Date(input.startsAt) : null;
       if (input.endsAt !== undefined) $set.endsAt = input.endsAt ? new Date(input.endsAt) : null;
-      const doc = await Coupon.findByIdAndUpdate(
-        id,
+      const doc = await Coupon.findOneAndUpdate(
+        { _id: id, isTestData: { $ne: true } },
         { $set },
         { new: true, runValidators: true, session },
       ).lean();
@@ -419,7 +419,7 @@ export async function deleteCoupon(id: string, actorId: string) {
       if (await Redemption.exists({ couponId: id }).session(session)) {
         throw ApiError.conflict("Coupon has redemptions and cannot be deleted");
       }
-      const deleted = await Coupon.findByIdAndDelete(id, { session });
+      const deleted = await Coupon.findOneAndDelete({ _id: id, isTestData: { $ne: true } }, { session });
       if (!deleted) throw ApiError.notFound("Coupon not found");
       await recordAdminAction(
         actorId,

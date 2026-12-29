@@ -13,6 +13,8 @@ export const addressSnapshotSchema = new Schema(
     city: { type: String, required: true, maxlength: 100 },
     postalCode: { type: String, default: null, maxlength: 20 },
     notes: { type: String, default: null, maxlength: 500 },
+    isTestData: { type: Boolean, default: false },
+    seedBatchId: { type: String, default: null },
   },
   { _id: false },
 );
@@ -29,6 +31,8 @@ export const orderItemSnapshotSchema = new Schema(
     pricePoisha: { type: Number, required: true, min: 0 },
     quantity: { type: Number, required: true, min: 1 },
     lineSubtotalPoisha: { type: Number, required: true, min: 0 },
+    isTestData: { type: Boolean, default: false },
+    seedBatchId: { type: String, default: null },
   },
   { _id: false },
 );
@@ -39,6 +43,8 @@ export const fulfilmentGroupSchema = new Schema(
     storeId: { type: Schema.Types.ObjectId, ref: "Store", required: true },
     status: { type: String, enum: ORDER_STATUSES, required: true },
     productIds: { type: [{ type: Schema.Types.ObjectId, ref: "Product" }], default: [] },
+    isTestData: { type: Boolean, default: false },
+    seedBatchId: { type: String, default: null },
   },
   { _id: false },
 );
@@ -79,6 +85,10 @@ export const orderSchema = new Schema(
     fulfilmentGroups: { type: [fulfilmentGroupSchema], default: [] },
     /** SSLCommerz only: lazy payment-expiry deadline (no cron on Vercel — enforced on read/initiate/IPN). */
     paymentExpiresAt: { type: Date, default: null },
+    /** One active hosted-checkout attempt at a time; cleared on terminal transition. */
+    activePaymentAttemptId: { type: Schema.Types.ObjectId, ref: "Payment", default: null },
+    isTestData: { type: Boolean, default: false },
+    seedBatchId: { type: String, default: null },
     placedAt: { type: Date, default: Date.now },
   },
   { timestamps: true },

@@ -8,6 +8,11 @@ import { normalizeRole, type Role } from "../../common/roles.js";
 import { getAdminAuditModel } from "./admin.model.js";
 import { getOrderModel } from "../orders/orders.model.js";
 import { getPaymentModel } from "../payments/payments.model.js";
+import { getCustomerAddressModel } from "../users/addresses.model.js";
+import { getReviewModel } from "../reviews/reviews.model.js";
+import { getCouponRedemptionModel } from "../coupons/coupons.model.js";
+import { getTestDataSeedRunModel } from "../testing-data/testing-data.model.js";
+import { TEST_DATA_BATCH_ID } from "../testing-data/isolation.js";
 import { getStoreModel } from "../stores/stores.model.js";
 import { getProductModel } from "../products/products.model.js";
 import { getCategoryModel } from "../categories/categories.model.js";
@@ -53,7 +58,7 @@ export async function listUsers(
 ) {
   await assertAdminActor(actorId);
   const User = (await connectMongoose()).collection<UserRecord>("user");
-  const clauses: Record<string, unknown>[] = [];
+  const clauses: Record<string, unknown>[] = [{ isTestData: { $ne: true } }];
   if (query.q) {
     const rx = new RegExp(escapeRegExp(query.q), "i");
     clauses.push({ $or: [{ name: rx }, { email: rx }] });
@@ -63,7 +68,7 @@ export async function listUsers(
   if (query.status === "active") {
     clauses.push({ $or: [{ status: "active" }, { status: { $exists: false } }] });
   }
-  const filter: Record<string, unknown> = clauses.length > 1 ? { $and: clauses } : clauses[0] ?? {};
+  const filter: Record<string, unknown> = { $and: clauses };
   const skip = (query.page - 1) * query.limit;
   const [docs, total] = await Promise.all([
     User.find(filter, { projection: { password: 0, passwordHash: 0, sessions: 0, accounts: 0 } })
@@ -81,7 +86,10 @@ export async function getUser(userId: string, actorId: string) {
   const User = (await connectMongoose()).collection<UserRecord>("user");
   let user: UserRecord | null = null;
   for (const _id of userIdCandidates(userId)) {
-    user = await User.findOne({ _id }, { projection: { password: 0, passwordHash: 0, sessions: 0, accounts: 0 } });
+    user = await User.findOne(
+      { _id, isTestData: { $ne: true } },
+      { projection: { password: 0, passwordHash: 0, sessions: 0, accounts: 0 } },
+    );
     if (user) break;
   }
   if (!user) throw ApiError.notFound("User not found");
@@ -114,7 +122,10 @@ export async function updateUser(
         { upsert: true, session },
       );
       const objectId = new ObjectId(targetId);
-      const current = await users.findOne({ _id: objectId }, { session });
+      const current = await users.findOne(
+        { _id: objectId, isTestData: { $ne: true } },
+        { session },
+      );
       if (!current) throw ApiError.notFound("User not found");
       const oldRole = normalizeRole(current.role);
       const oldStatus =
@@ -129,6 +140,7 @@ export async function updateUser(
           {
             role: "admin",
             _id: { $ne: objectId },
+            isTestData: { $ne: true },
             $or: [{ status: "active" }, { status: { $exists: false } }, { status: null }],
           },
           { session },
@@ -138,7 +150,7 @@ export async function updateUser(
 
       const $set: Record<string, unknown> = { role: nextRole, status: nextStatus, updatedAt: new Date() };
       if (nextRole !== "store_manager") $set.storeId = null;
-      const filter: Record<string, unknown> = { _id: objectId };
+      const filter: Record<string, unknown> = { _id: objectId, isTestData: { $ne: true } };
       if (current.updatedAt instanceof Date) filter.updatedAt = current.updatedAt;
       const updated = await users.findOneAndUpdate(
         filter,
@@ -186,12 +198,19 @@ export async function updateUser(
 async function recognizedRevenuePipeline(match: Record<string, unknown>) {
   const Payment = await getPaymentModel();
   return [
-    { $match: match },
+    { $match: { ...match, isTestData: { $ne: true } } },
     {
       $lookup: {
         from: Payment.collection.name,
-        localField: "_id",
-        foreignField: "orderId",
+        let: { orderId: "$_id" },
+        pipeline: [
+          {
+            $match: {
+              $expr: { $eq: ["$orderId", "$$orderId"] },
+              isTestData: { $ne: true },
+            },
+          },
+        ],
         as: "paymentAttempts",
       },
     },
@@ -206,6 +225,7 @@ async function recognizedRevenuePipeline(match: Record<string, unknown>) {
                 $and: [
                   { $eq: ["$$attempt.status", "paid"] },
                   { $ne: ["$$attempt.riskHold", true] },
+                  { $ne: ["$$attempt.isTestData", true] },
                 ],
               },
             },
@@ -216,7 +236,12 @@ async function recognizedRevenuePipeline(match: Record<string, unknown>) {
             $filter: {
               input: "$paymentAttempts",
               as: "attempt",
-              cond: { $in: ["$$attempt.status", ["refund_pending", "refunded"]] },
+              cond: {
+                $and: [
+                  { $in: ["$$attempt.status", ["refund_pending", "refunded"]] },
+                  { $ne: ["$$attempt.isTestData", true] },
+                ],
+              },
             },
           },
         },
@@ -280,17 +305,17 @@ export async function getDashboard(actorId: string) {
   ]);
   const [users, suspendedUsers, stores, pendingStores, products, draftProducts, categories, coupons, orders, pendingOrders, riskHolds] =
     await Promise.all([
-      User.countDocuments({}),
-      User.countDocuments({ status: "suspended" }),
+      User.countDocuments({ isTestData: { $ne: true } }),
+      User.countDocuments({ status: "suspended", isTestData: { $ne: true } }),
       Store.countDocuments({}),
       Store.countDocuments({ status: "pending" }),
-      Product.countDocuments({}),
-      Product.countDocuments({ status: "draft" }),
+      Product.countDocuments({ isTestData: { $ne: true } }),
+      Product.countDocuments({ status: "draft", isTestData: { $ne: true } }),
       Category.countDocuments({}),
-      Coupon.countDocuments({ isActive: true }),
-      Order.countDocuments({}),
-      Order.countDocuments({ status: "pending_payment" }),
-      Payment.countDocuments({ riskHold: true, status: "initiated" }),
+      Coupon.countDocuments({ isActive: true, isTestData: { $ne: true } }),
+      Order.countDocuments({ isTestData: { $ne: true } }),
+      Order.countDocuments({ status: "pending_payment", isTestData: { $ne: true } }),
+      Payment.countDocuments({ riskHold: true, status: "initiated", isTestData: { $ne: true } }),
     ]);
   return {
     users: { total: users, active: users - suspendedUsers, suspended: suspendedUsers },
@@ -307,6 +332,88 @@ export async function getDashboard(actorId: string) {
       ordersAwaitingPayment: pendingOrders,
       paymentsOnRiskHold: riskHolds,
     },
+  };
+}
+
+function statusCounts(rows: Array<{ _id: unknown; count: number }>): Record<string, number> {
+  return Object.fromEntries(rows.map((row) => [String(row._id ?? "unknown"), row.count]));
+}
+
+/**
+ * Internal, admin-only summary. This intentionally returns counts and status
+ * buckets only—no synthetic names, addresses, emails, comments, or record IDs.
+ */
+export async function getTestingDataSummary(actorId: string) {
+  await assertAdminActor(actorId);
+  const User = (await connectMongoose()).collection("user");
+  const [Order, Payment, Product, Coupon, Review, Address, Redemption, SeedRun] = await Promise.all([
+    getOrderModel(),
+    getPaymentModel(),
+    getProductModel(),
+    getCouponModel(),
+    getReviewModel(),
+    getCustomerAddressModel(),
+    getCouponRedemptionModel(),
+    getTestDataSeedRunModel(),
+  ]);
+  const batch = { isTestData: true, seedBatchId: TEST_DATA_BATCH_ID };
+  const [customers, addresses, orders, orderRows, payments, paymentRows, products, productRows, coupons, reviews, redemptions, lastRun] =
+    await Promise.all([
+      User.countDocuments(batch),
+      Address.countDocuments(batch),
+      Order.countDocuments(batch),
+      Order.aggregate([
+        { $match: batch },
+        { $group: { _id: "$status", count: { $sum: 1 } } },
+      ]),
+      Payment.countDocuments(batch),
+      Payment.aggregate([
+        { $match: batch },
+        { $group: { _id: "$status", count: { $sum: 1 } } },
+      ]),
+      Product.countDocuments(batch),
+      Product.aggregate([
+        { $match: batch },
+        { $group: { _id: "$testFixtureType", count: { $sum: 1 } } },
+      ]),
+      Coupon.find(batch).select("isActive endsAt usageLimit usedCount minSubtotalPoisha").lean(),
+      Review.countDocuments(batch),
+      Redemption.countDocuments(batch),
+      SeedRun.findOne({ batchId: TEST_DATA_BATCH_ID, isTestData: true }).sort({ createdAt: -1 }).lean(),
+    ]);
+  const now = new Date();
+  return {
+    batchId: TEST_DATA_BATCH_ID,
+    label: "Internal test data — excluded from public and genuine business metrics",
+    customers,
+    addresses,
+    products: { total: products, byScenario: statusCounts(productRows) },
+    orders: { total: orders, byStatus: statusCounts(orderRows) },
+    payments: { total: payments, byStatus: statusCounts(paymentRows) },
+    coupons: {
+      total: coupons.length,
+      active: coupons.filter((coupon) => coupon.isActive && (!coupon.endsAt || coupon.endsAt > now)).length,
+      expired: coupons.filter((coupon) => coupon.endsAt && coupon.endsAt <= now).length,
+      usageLimitReached: coupons.filter(
+        (coupon) => coupon.usageLimit != null && coupon.usedCount >= coupon.usageLimit,
+      ).length,
+      minimumOrder: coupons.filter((coupon) => coupon.minSubtotalPoisha != null).length,
+    },
+    couponRedemptions: redemptions,
+    reviews,
+    delivery: {
+      supported: false,
+      total: 0,
+      limitation: "The current backend has no persisted delivery/rider model or tracking-event service.",
+    },
+    lastSeedExecution: lastRun
+      ? {
+          at: lastRun.createdAt,
+          inserted: lastRun.inserted,
+          skipped: lastRun.skipped,
+          updated: lastRun.updated,
+        }
+      : null,
   };
 }
 
@@ -361,7 +468,7 @@ export async function listOrders(
 ) {
   await assertAdminActor(actorId);
   const Order = await getOrderModel();
-  const filter: Record<string, unknown> = {};
+  const filter: Record<string, unknown> = { isTestData: { $ne: true } };
   if (query.status) filter.status = query.status;
   if (query.paymentStatus) filter.paymentStatus = query.paymentStatus;
   if (query.paymentMethod) filter.paymentMethod = query.paymentMethod;
@@ -394,10 +501,10 @@ export async function listOrders(
 export async function getOrder(id: string, actorId: string) {
   await assertAdminActor(actorId);
   const Order = await getOrderModel();
-  const order = await Order.findOne(orderIdFilter(id)).lean();
+  const order = await Order.findOne({ ...orderIdFilter(id), isTestData: { $ne: true } }).lean();
   if (!order) throw ApiError.notFound("Order not found");
   const Payment = await getPaymentModel();
-  const payments = await Payment.find({ orderId: order._id }).sort({ createdAt: -1 }).lean();
+  const payments = await Payment.find({ orderId: order._id, isTestData: { $ne: true } }).sort({ createdAt: -1 }).lean();
   return {
     ...toOrderDto(order as never),
     userId: String(order.userId),
@@ -416,7 +523,7 @@ export async function listPayments(
 ) {
   await assertAdminActor(actorId);
   const Payment = await getPaymentModel();
-  const filter: Record<string, unknown> = {};
+  const filter: Record<string, unknown> = { isTestData: { $ne: true } };
   if (query.status) filter.status = query.status;
   if (query.q) {
     const rx = new RegExp(escapeRegExp(query.q), "i");
@@ -486,7 +593,7 @@ export async function getReport(
   const statusField = kind === "orders" ? "status" : kind === "users" ? "role" : "status";
   const rows = await collection
     .aggregate([
-      { $match: { createdAt: bounds } },
+      { $match: { createdAt: bounds, isTestData: { $ne: true } } },
       {
         $group: {
           _id: {

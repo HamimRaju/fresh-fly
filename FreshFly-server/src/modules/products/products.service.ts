@@ -111,7 +111,7 @@ async function suspendedOrMissingStoreIds(): Promise<string[]> {
  */
 export async function listPublicProducts(query: ShopQuery) {
   const Product = await getProductModel();
-  const filter: Record<string, unknown> = { status: "active" };
+  const filter: Record<string, unknown> = { status: "active", isTestData: { $ne: true } };
   const visibleStoreIds = await suspendedOrMissingStoreIds();
   filter.storeId = { $in: visibleStoreIds };
 
@@ -166,9 +166,9 @@ export async function getPublicProduct(idOrSlug: string) {
   const Product = await getProductModel();
   let doc: ProductLean | null = null;
   if (Types.ObjectId.isValid(idOrSlug) && /^[a-f\d]{24}$/i.test(idOrSlug)) {
-    doc = (await Product.findById(idOrSlug).lean()) as ProductLean | null;
+    doc = (await Product.findOne({ _id: idOrSlug, isTestData: { $ne: true } }).lean()) as ProductLean | null;
   }
-  if (!doc) doc = (await Product.findOne({ slug: idOrSlug }).lean()) as ProductLean | null;
+  if (!doc) doc = (await Product.findOne({ slug: idOrSlug, isTestData: { $ne: true } }).lean()) as ProductLean | null;
   if (!doc || doc.status !== "active") throw ApiError.notFound("Product not found");
 
   const Store = await getStoreModel();
@@ -177,6 +177,7 @@ export async function getPublicProduct(idOrSlug: string) {
 
   const related = (await Product.find({
     status: "active",
+    isTestData: { $ne: true },
     categoryId: doc.categoryId,
     _id: { $ne: doc._id },
   })
@@ -202,7 +203,7 @@ export async function listManagerProducts(
 ) {
   const scoped = requireAssignedStore(storeId);
   const Product = await getProductModel();
-  const filter: Record<string, unknown> = { storeId: scoped };
+  const filter: Record<string, unknown> = { storeId: scoped, isTestData: { $ne: true } };
   if (query.status) filter.status = query.status;
   if (query.q) {
     const rx = new RegExp(escapeRegExp(query.q), "i");
@@ -274,7 +275,7 @@ export async function createManagerProduct(
 async function loadOwnProduct(storeId: string | null, id: string): Promise<ProductLean> {
   const scoped = requireAssignedStore(storeId);
   const Product = await getProductModel();
-  const doc = (await Product.findOne({ _id: id, storeId: scoped }).lean()) as ProductLean | null;
+  const doc = (await Product.findOne({ _id: id, storeId: scoped, isTestData: { $ne: true } }).lean()) as ProductLean | null;
   if (!doc) throw ApiError.notFound("Product not found");
   return doc;
 }
@@ -295,7 +296,7 @@ export async function updateManagerProduct(
   let doc;
   try {
     doc = await Product.findOneAndUpdate(
-      { _id: existing._id, storeId: existing.storeId },
+      { _id: existing._id, storeId: existing.storeId, isTestData: { $ne: true } },
       { $set: input },
       { new: true, runValidators: true },
     ).lean();
@@ -320,7 +321,7 @@ export async function archiveManagerProduct(storeId: string | null, id: string):
   const existing = await loadOwnProduct(storeId, id);
   const Product = await getProductModel();
   const doc = await Product.findOneAndUpdate(
-    { _id: id, storeId: existing.storeId },
+    { _id: id, storeId: existing.storeId, isTestData: { $ne: true } },
     { $set: { status: "archived" } },
     { new: true },
   ).lean();
@@ -344,7 +345,7 @@ export async function bulkUpdateManagerProducts(
     await session.withTransaction(async () => {
       const docs: ProductLean[] = [];
       for (const item of input.items) {
-        const doc = (await Product.findOne({ _id: item.id, storeId: scoped })
+        const doc = (await Product.findOne({ _id: item.id, storeId: scoped, isTestData: { $ne: true } })
           .session(session)
           .lean()) as ProductLean | null;
         if (!doc) {
@@ -369,7 +370,7 @@ export async function bulkUpdateManagerProducts(
         const { id, ...fields } = item;
         const doc = docs[i]!;
         const docUpdated = await Product.findOneAndUpdate(
-          { _id: id, storeId: scoped, updatedAt: doc.updatedAt },
+          { _id: id, storeId: scoped, updatedAt: doc.updatedAt, isTestData: { $ne: true } },
           { $set: { ...fields } },
           { new: true, runValidators: true, session },
         ).lean();
@@ -399,7 +400,7 @@ export async function listAdminProducts(
 ) {
   await assertAdminActor(actorId);
   const Product = await getProductModel();
-  const filter: Record<string, unknown> = {};
+  const filter: Record<string, unknown> = { isTestData: { $ne: true } };
   if (query.status) filter.status = query.status;
   if (query.storeId) filter.storeId = query.storeId;
   const skip = (query.page - 1) * query.limit;
@@ -418,16 +419,16 @@ export async function adminUpdateProduct(id: string, status: ProductStatus, acto
   try {
     let result: ProductDto | null = null;
     await session.withTransaction(async () => {
-      const existing = await Product.findById(id).select("status").session(session).lean();
+      const existing = await Product.findOne({ _id: id, isTestData: { $ne: true } }).select("status").session(session).lean();
       if (!existing) throw ApiError.notFound("Product not found");
       if (existing.status === status) {
-        const same = await Product.findById(id).session(session).lean();
+        const same = await Product.findOne({ _id: id, isTestData: { $ne: true } }).session(session).lean();
         if (!same) throw ApiError.notFound("Product not found");
         result = toProductDto(same as unknown as ProductLean);
         return;
       }
       const doc = await Product.findOneAndUpdate(
-        { _id: id, status: existing.status },
+        { _id: id, status: existing.status, isTestData: { $ne: true } },
         { $set: { status } },
         { new: true, runValidators: true, session },
       ).lean();

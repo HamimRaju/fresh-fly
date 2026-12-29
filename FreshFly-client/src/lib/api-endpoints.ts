@@ -79,6 +79,8 @@ export const apiEndpoints = {
   payments: {
     initiate: `${v1}/payments/initiate`,
     retry: (orderId: string) => `${v1}/payments/retry/${seg(orderId)}`,
+    order: (orderId: string) => `${v1}/payments/orders/${seg(orderId)}`,
+    status: (orderId: string) => `${v1}/payments/orders/${seg(orderId)}/status`,
   },
 
   storeManager: {
@@ -100,6 +102,7 @@ export const apiEndpoints = {
 
   admin: {
     dashboard: `${v1}/admin/dashboard`,
+    testingData: `${v1}/admin/testing-data`,
     users: `${v1}/admin/users`,
     user: (id: string) => `${v1}/admin/users/${seg(id)}`,
     orders: `${v1}/admin/orders`,

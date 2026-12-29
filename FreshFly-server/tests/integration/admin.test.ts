@@ -27,6 +27,8 @@ const { getPaymentModel } = await import("../../src/modules/payments/payments.mo
 const { getAdminAuditModel } = await import("../../src/modules/admin/admin.model.js");
 const { getDeliveryConfigModel } = await import("../../src/modules/delivery/delivery-config.model.js");
 const { dhakaDateString } = await import("../../src/modules/store-manager/reporting.logic.js");
+const { TEST_DATA_BATCH_ID } = await import("../../src/modules/testing-data/isolation.js");
+const { processIpn } = await import("../../src/modules/payments/payments.service.js");
 
 let server: Server;
 let baseUrl = "";
@@ -36,6 +38,7 @@ let managerCookie = "";
 let adminId = "";
 let customerId = "";
 let managerId = "";
+let managerStoreId = "";
 const emails: string[] = [];
 const userIds: string[] = [];
 const fixture = {
@@ -46,6 +49,7 @@ const fixture = {
   reviewIds: [] as string[],
   orderIds: [] as string[],
   paymentIds: [] as string[],
+  testUserIds: [] as string[],
 };
 let deliveryConfigBefore: Record<string, unknown> | null = null;
 let deliveryConfigTouched = false;
@@ -248,6 +252,7 @@ describe("admin store assignment, catalogue moderation, and coupons", () => {
     assert.deepEqual(assignments.map((item) => item.res.status).sort(), [200, 409]);
     const winnerIndex = assignments.findIndex((item) => item.res.status === 200);
     const assignedStoreId = fixture.storeIds[winnerIndex]!;
+    managerStoreId = assignedStoreId;
     const otherStoreId = fixture.storeIds[1 - winnerIndex]!;
     const approved = await req("PATCH", `/api/v1/admin/stores/${assignedStoreId}`, {
       cookie: adminCookie,
@@ -462,6 +467,250 @@ describe("admin order/payment oversight and financial reporting", () => {
   });
 });
 
+describe("synthetic test-data isolation", () => {
+  it("keeps test customers/products/orders/payments out of genuine APIs and protects fixtures from callbacks", async () => {
+    const beforeSummary = await req("GET", "/api/v1/admin/testing-data", { cookie: adminCookie });
+    assert.equal(beforeSummary.res.status, 200, JSON.stringify(beforeSummary.json));
+    const beforeDashboard = await req("GET", "/api/v1/admin/dashboard", { cookie: adminCookie });
+    assert.equal(beforeDashboard.res.status, 200);
+
+    const testUserId = new ObjectId();
+    fixture.testUserIds.push(String(testUserId));
+    const testEmail = `ff-test-customer-${suffix}@example.invalid`;
+    await getDb().collection("user").insertOne({
+      _id: testUserId,
+      name: "Synthetic only",
+      email: testEmail,
+      emailVerified: false,
+      image: null,
+      role: "customer",
+      status: "active",
+      isTestData: true,
+      seedBatchId: TEST_DATA_BATCH_ID,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+
+    const Product = await getProductModel();
+    const slug = `ff-test-isolation-${suffix}`;
+    const testProduct = await Product.create({
+      name: "Internal test fixture — isolation",
+      slug,
+      sku: `FFTEST-ISO-${suffix}`.slice(0, 40),
+      unit: "500 g pack",
+      description: "Synthetic isolation test fixture.",
+      images: [],
+      pricePoisha: 24000,
+      categoryId: new ObjectId(fixture.categoryIds[0]!),
+      storeId: new ObjectId(managerStoreId),
+      stockQty: 7,
+      reservedQty: 2,
+      status: "active",
+      testFixtureType: "normal",
+      isTestData: true,
+      seedBatchId: TEST_DATA_BATCH_ID,
+    });
+    fixture.productIds.push(String(testProduct._id));
+
+    const orderId = new ObjectId();
+    const paymentId = new ObjectId();
+    const publicOrderNo = `#FF-TEST-ISO-${suffix}`.slice(0, 60);
+    const tranId = `TEST_ONLY_NO_GATEWAY_${suffix}`.slice(0, 30);
+    const Order = await getOrderModel();
+    const Payment = await getPaymentModel();
+    const Coupon = await getCouponModel();
+    const Review = await getReviewModel();
+    await Order.create({
+      _id: orderId,
+      publicOrderNo,
+      userId: testUserId,
+      idempotencyKey: `test-data-${suffix}`,
+      items: [],
+      totals: { subtotalPoisha: 0, discountPoisha: 0, deliveryFeePoisha: 0, totalPoisha: 0 },
+      currency: "BDT",
+      address: { name: "Synthetic only", phone: "0000000000", street: "Internal", city: "Dhaka" },
+      billingAddress: { name: "Synthetic only", phone: "0000000000", street: "Internal", city: "Dhaka" },
+      deliveryMethod: "standard",
+      paymentMethod: "sslcommerz",
+      status: "pending_payment",
+      paymentStatus: "unpaid",
+      stockState: "reserved",
+      fulfilmentGroups: [{ storeId: new ObjectId(managerStoreId), status: "pending_payment", productIds: [] }],
+      paymentExpiresAt: new Date(Date.now() + 60_000),
+      activePaymentAttemptId: paymentId,
+      isTestData: true,
+      seedBatchId: TEST_DATA_BATCH_ID,
+    });
+    fixture.orderIds.push(String(orderId));
+    await Payment.create({
+      _id: paymentId,
+      orderId,
+      publicOrderNo,
+      userId: testUserId,
+      tranId,
+      amountPoisha: 0,
+      currency: "BDT",
+      method: "sslcommerz",
+      status: "initiated",
+      gatewayUrl: null,
+      valId: null,
+      gatewayStatus: null,
+      gatewayValidationStatus: null,
+      isTestData: true,
+      seedBatchId: TEST_DATA_BATCH_ID,
+    });
+    fixture.paymentIds.push(String(paymentId));
+
+    const couponCode = `FFTESTISO${suffix}`.slice(0, 40);
+    const testCoupon = await Coupon.create({
+      code: couponCode,
+      type: "fixed",
+      valuePoisha: 1000,
+      isActive: true,
+      isTestData: true,
+      seedBatchId: TEST_DATA_BATCH_ID,
+    });
+    fixture.couponIds.push(String(testCoupon._id));
+
+    const genuineProductId = fixture.productIds[0]!;
+    const genuineProductBefore = await Product.findById(genuineProductId).lean();
+    const publicReviewsBefore = await req("GET", `/api/v1/products/${genuineProductId}/reviews`);
+    const adminReviewsBefore = await req(
+      "GET",
+      `/api/v1/admin/reviews?productId=${genuineProductId}`,
+      { cookie: adminCookie },
+    );
+    const testReview = await Review.create({
+      productId: new ObjectId(genuineProductId),
+      userId: testUserId,
+      rating: 1,
+      comment: "Synthetic only; must not affect customer ratings.",
+      verifiedPurchase: false,
+      isTestData: true,
+      seedBatchId: TEST_DATA_BATCH_ID,
+    });
+    fixture.reviewIds.push(String(testReview._id));
+
+    assert.equal((await req("GET", "/api/v1/admin/testing-data")).res.status, 401);
+    assert.equal((await req("GET", "/api/v1/admin/testing-data", { cookie: customerCookie })).res.status, 403);
+    assert.equal(
+      (await req("GET", `/api/v1/products?q=${encodeURIComponent(slug)}`)).json.meta.total,
+      0,
+    );
+    assert.equal((await req("GET", `/api/v1/products/${slug}`)).res.status, 404);
+    const inventory = await req(
+      "GET",
+      `/api/v1/store-manager/inventory?q=${encodeURIComponent(slug)}`,
+      { cookie: managerCookie },
+    );
+    assert.equal(inventory.res.status, 200, JSON.stringify(inventory.json));
+    assert.equal(inventory.json.meta.total, 0);
+    const attemptedAdjustment = await req(
+      "POST",
+      `/api/v1/store-manager/inventory/${testProduct._id}/adjustments`,
+      { cookie: managerCookie, body: { delta: 1, reason: "Isolation check" } },
+    );
+    assert.equal(attemptedAdjustment.res.status, 404);
+    const unchangedProduct = await Product.findById(testProduct._id).lean();
+    assert.equal(unchangedProduct!.stockQty, 7);
+    assert.equal(unchangedProduct!.reservedQty, 2);
+
+    const userResults = await req(
+      "GET",
+      `/api/v1/admin/users?q=${encodeURIComponent(testEmail)}`,
+      { cookie: adminCookie },
+    );
+    assert.equal(userResults.res.status, 200);
+    assert.equal(userResults.json.meta.total, 0);
+    assert.equal(
+      (
+        await req("PATCH", `/api/v1/admin/users/${testUserId}`, {
+          cookie: adminCookie,
+          body: { status: "suspended" },
+        })
+      ).res.status,
+      404,
+    );
+    assert.equal((await getDb().collection("user").findOne({ _id: testUserId }))!.status, "active");
+    const orderResults = await req(
+      "GET",
+      `/api/v1/admin/orders?q=${encodeURIComponent(publicOrderNo)}`,
+      { cookie: adminCookie },
+    );
+    assert.equal(orderResults.res.status, 200);
+    assert.equal(orderResults.json.meta.total, 0);
+    const paymentResults = await req(
+      "GET",
+      `/api/v1/admin/payments?q=${encodeURIComponent(tranId)}`,
+      { cookie: adminCookie },
+    );
+    assert.equal(paymentResults.res.status, 200);
+    assert.equal(paymentResults.json.meta.total, 0);
+    const couponResults = await req("GET", "/api/v1/admin/coupons?page=1&limit=100", { cookie: adminCookie });
+    assert.equal(couponResults.res.status, 200);
+    assert.equal(couponResults.json.data.some((coupon: { id: string }) => coupon.id === String(testCoupon._id)), false);
+    const publicReviewsAfter = await req("GET", `/api/v1/products/${genuineProductId}/reviews`);
+    const adminReviewsAfter = await req(
+      "GET",
+      `/api/v1/admin/reviews?productId=${genuineProductId}`,
+      { cookie: adminCookie },
+    );
+    assert.equal(publicReviewsAfter.json.meta.total, publicReviewsBefore.json.meta.total);
+    assert.equal(adminReviewsAfter.json.meta.total, adminReviewsBefore.json.meta.total);
+    const genuineProductAfter = await Product.findById(genuineProductId).lean();
+    assert.equal(genuineProductAfter!.reviewCount, genuineProductBefore!.reviewCount);
+    assert.equal(genuineProductAfter!.ratingSum, genuineProductBefore!.ratingSum);
+
+    const callbackClient = {
+      isConfigured: () => true,
+      verifyIpnSignature: () => true,
+      validateTransaction: async () => {
+        throw new Error("test-only callback must not reach validation");
+      },
+    };
+    await assert.rejects(
+      processIpn({ tran_id: tranId, status: "VALID", val_id: "TEST-VALIDATION" }, callbackClient as never),
+      /Unknown transaction/,
+    );
+    const unchangedPayment = await Payment.findById(paymentId).lean();
+    assert.equal(unchangedPayment!.status, "initiated");
+    assert.equal(unchangedPayment!.valId, null);
+    assert.equal(unchangedPayment!.gatewayStatus, null);
+
+    const afterSummary = await req("GET", "/api/v1/admin/testing-data", { cookie: adminCookie });
+    assert.equal(afterSummary.res.status, 200, JSON.stringify(afterSummary.json));
+    assert.equal(afterSummary.json.data.customers, beforeSummary.json.data.customers + 1);
+    assert.equal(afterSummary.json.data.products.total, beforeSummary.json.data.products.total + 1);
+    assert.equal(afterSummary.json.data.orders.total, beforeSummary.json.data.orders.total + 1);
+    assert.equal(afterSummary.json.data.payments.total, beforeSummary.json.data.payments.total + 1);
+    assert.equal(afterSummary.json.data.coupons.total, beforeSummary.json.data.coupons.total + 1);
+    assert.equal(afterSummary.json.data.reviews, beforeSummary.json.data.reviews + 1);
+    assert.equal(
+      afterSummary.json.data.payments.byStatus.initiated,
+      (beforeSummary.json.data.payments.byStatus.initiated ?? 0) + 1,
+    );
+    const afterDashboard = await req("GET", "/api/v1/admin/dashboard", { cookie: adminCookie });
+    assert.deepEqual(afterDashboard.json.data.users, beforeDashboard.json.data.users);
+    assert.deepEqual(afterDashboard.json.data.products, beforeDashboard.json.data.products);
+    assert.deepEqual(afterDashboard.json.data.orders, beforeDashboard.json.data.orders);
+    assert.equal(afterDashboard.json.data.activeCoupons, beforeDashboard.json.data.activeCoupons);
+    const summaryJson = JSON.stringify(afterSummary.json.data);
+    for (const privateValue of [
+      testEmail,
+      slug,
+      publicOrderNo,
+      tranId,
+      couponCode,
+      "Synthetic only; must not affect customer ratings.",
+      String(testUserId),
+      String(orderId),
+      String(paymentId),
+    ]) {
+      assert.equal(summaryJson.includes(privateValue), false);
+    }
+  });
+});
+
 describe("admin delivery configuration and audit trail", () => {
   it("applies validated delivery overrides and records sensitive actions", async () => {
     const Config = await getDeliveryConfigModel();
@@ -518,6 +767,9 @@ after(async () => {
     await Product.deleteMany({ _id: { $in: fixture.productIds } });
     await Category.deleteMany({ _id: { $in: fixture.categoryIds } });
     await Store.deleteMany({ _id: { $in: fixture.storeIds } });
+    await getDb()
+      .collection("user")
+      .deleteMany({ _id: { $in: fixture.testUserIds.map((id) => new ObjectId(id)) } });
     await Audit.deleteMany({ actorId: { $in: userIds.map((id) => new ObjectId(id)) } });
     if (deliveryConfigTouched) {
       if (deliveryConfigBefore) {

@@ -1,4 +1,4 @@
-import { createHash, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { env } from "../../config/env.js";
 import { ApiError } from "../../common/api-error.js";
 import { logger } from "../../utils/logger.js";
@@ -6,17 +6,18 @@ import { logger } from "../../utils/logger.js";
 /**
  * SSLCommerz V4 client (Phase 4) — the ONLY module that talks to the gateway.
  *
- * Verified against the official developer docs (2026-12-23):
- * - Initiate: POST {sandbox|live}/gwprocess/v4/api.php (form-urlencoded),
+ * Sandbox-only SSLCommerz V4 client:
+ * - Initiate: POST sandbox /gwprocess/v4/api.php (form-urlencoded),
  *   returns `GatewayPageURL` on `status=SUCCESS`.
- * - Order validation: GET {sandbox|live}/validator/api/validationserverAPI.php
+ * - Order validation: GET sandbox /validator/api/validationserverAPI.php
  *   ?val_id&store_id&store_passwd&format=json → status VALID|VALIDATED|…
  * - IPN signature: `verify_sign = md5(store_passwd + concat(field values in
  *   verify_key order))`.
  *
- * Sandbox vs live is selected ONLY by `SSLCOMMERZ_SANDBOX`. Credentials come
- * from server env and are never logged or returned. Tests inject a fake
- * implementing `SslCommerzClient` — CI never calls the real gateway.
+ * The implementation hard-codes sandbox endpoints and fails closed unless
+ * `SSLCOMMERZ_SANDBOX=true`. The field is a safety gate, not a live-mode switch.
+ * Credentials come from server env and are never logged or returned. Tests
+ * inject a fake implementing `SslCommerzClient` — CI never calls the gateway.
  */
 
 export interface InitiateSessionInput {
@@ -74,7 +75,8 @@ export function takaStringToPoisha(amount: string): number | null {
   if (!m) return null;
   const taka = Number(m[1]);
   const poisha = Number((m[2] ?? "0").padEnd(2, "0"));
-  return taka * 100 + poisha;
+  const result = taka * 100 + poisha;
+  return Number.isSafeInteger(result) ? result : null;
 }
 
 /**
@@ -90,7 +92,8 @@ export function computeVerifySign(payload: Record<string, string>, storePassword
 
 export function verifyIpnSignatureWith(payload: Record<string, string>, storePassword: string): boolean {
   const given = (payload.verify_sign ?? "").trim().toLowerCase();
-  if (!given || !storePassword) return false;
+  const keys = (payload.verify_key ?? "").split(",").map((key) => key.trim()).filter(Boolean);
+  if (!given || !storePassword || keys.length === 0 || new Set(keys).size !== keys.length) return false;
   const expected = computeVerifySign(payload, storePassword);
   const a = Buffer.from(given);
   const b = Buffer.from(expected);
@@ -99,36 +102,53 @@ export function verifyIpnSignatureWith(payload: Record<string, string>, storePas
 
 /** Unique gateway transaction id (≤30 chars per SSLCommerz spec). */
 export function generateTranId(now = Date.now()): string {
-  const rand = Math.random().toString(36).slice(2, 10).toUpperCase();
+  const rand = randomBytes(6).toString("hex").toUpperCase();
   return `FF${now.toString(36).toUpperCase()}${rand}`.slice(0, 30);
 }
 
 const REQUEST_TIMEOUT_MS = 15_000;
+export const SSL_COMMERZ_MIN_AMOUNT_POISHA = 1_000;
 
-function gatewayBase(): string {
-  return env.SSLCOMMERZ_SANDBOX === "true"
-    ? "https://sandbox.sslcommerz.com"
-    : "https://securepay.sslcommerz.com";
+export interface SslCommerzRuntimeConfig {
+  storeId?: string;
+  storePassword?: string;
+  sandbox: boolean;
 }
 
 export class HttpSslCommerzClient implements SslCommerzClient {
+  private readonly runtime: SslCommerzRuntimeConfig;
+
+  constructor(
+    runtime: SslCommerzRuntimeConfig = {
+      storeId: env.SSLCOMMERZ_STORE_ID,
+      storePassword: env.SSLCOMMERZ_STORE_PASSWORD,
+      sandbox: env.SSLCOMMERZ_SANDBOX === "true",
+    },
+    private readonly request: typeof fetch = fetch,
+  ) {
+    this.runtime = runtime;
+  }
+
   isConfigured(): boolean {
-    return Boolean(env.SSLCOMMERZ_STORE_ID && env.SSLCOMMERZ_STORE_PASSWORD);
+    return this.runtime.sandbox && Boolean(this.runtime.storeId && this.runtime.storePassword);
   }
 
   private requireCredentials(): { storeId: string; storePassword: string } {
     if (!this.isConfigured()) {
       throw ApiError.internal("Payment gateway is not configured");
     }
-    return { storeId: env.SSLCOMMERZ_STORE_ID!, storePassword: env.SSLCOMMERZ_STORE_PASSWORD! };
+    return { storeId: this.runtime.storeId!, storePassword: this.runtime.storePassword! };
   }
 
   verifyIpnSignature(payload: Record<string, string>): boolean {
     if (!this.isConfigured()) return false;
-    return verifyIpnSignatureWith(payload, env.SSLCOMMERZ_STORE_PASSWORD!);
+    return verifyIpnSignatureWith(payload, this.runtime.storePassword!);
   }
 
   async initiateSession(input: InitiateSessionInput): Promise<InitiateSessionResult> {
+    if (!Number.isSafeInteger(input.amountPoisha) || input.amountPoisha < SSL_COMMERZ_MIN_AMOUNT_POISHA) {
+      throw ApiError.validation("Payment amount is below the SSLCommerz minimum");
+    }
     const { storeId, storePassword } = this.requireCredentials();
     const form = new URLSearchParams({
       store_id: storeId,
@@ -164,7 +184,7 @@ export class HttpSslCommerzClient implements SslCommerzClient {
     });
     let res: Response;
     try {
-      res = await fetch(`${gatewayBase()}/gwprocess/v4/api.php`, {
+      res = await this.request("https://sandbox.sslcommerz.com/gwprocess/v4/api.php", {
         method: "POST",
         headers: { "content-type": "application/x-www-form-urlencoded" },
         body: form.toString(),
@@ -181,8 +201,25 @@ export class HttpSslCommerzClient implements SslCommerzClient {
       logger.error("sslcommerz initiate rejected", { gatewayStatus: String(json?.status ?? res.status) });
       throw ApiError.internal("Payment gateway rejected the session");
     }
+    let gatewayPage: URL;
+    try {
+      gatewayPage = new URL(url);
+    } catch {
+      throw ApiError.internal("Payment gateway returned an invalid checkout URL");
+    }
+    const expectedHost = "sandbox.sslcommerz.com";
+    if (
+      gatewayPage.protocol !== "https:" ||
+      gatewayPage.hostname !== expectedHost ||
+      gatewayPage.port ||
+      gatewayPage.username ||
+      gatewayPage.password
+    ) {
+      logger.error("sslcommerz returned an unexpected hosted-checkout origin");
+      throw ApiError.internal("Payment gateway returned an invalid checkout URL");
+    }
     return {
-      gatewayPageUrl: url,
+      gatewayPageUrl: gatewayPage.toString(),
       sessionKey: typeof json.sessionkey === "string" ? json.sessionkey : null,
     };
   }
@@ -194,11 +231,10 @@ export class HttpSslCommerzClient implements SslCommerzClient {
       store_id: storeId,
       store_passwd: storePassword,
       format: "json",
-      v: "1",
     });
     let res: Response;
     try {
-      res = await fetch(`${gatewayBase()}/validator/api/validationserverAPI.php?${qs.toString()}`, {
+      res = await this.request(`https://sandbox.sslcommerz.com/validator/api/validationserverAPI.php?${qs.toString()}`, {
         signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       });
     } catch {

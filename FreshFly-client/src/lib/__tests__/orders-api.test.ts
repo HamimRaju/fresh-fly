@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   buildCheckoutPayload, canCustomerCancelOrder, canRetryPayment, createOrder,
-  initiatePayment, newIdempotencyKey, retryPayment, type OrderDto,
+  fetchPaymentInfo, fetchPaymentStatus, initiatePayment, newIdempotencyKey, retryPayment, type OrderDto,
 } from "../orders-api";
 
 const ADDR_ID = "64b0000000000000000000aa";
@@ -122,5 +122,23 @@ describe("order/payment endpoints via centralized client", () => {
     expect(calls[0][1].body).toBe(JSON.stringify({ orderId: ORDER_ID }));
     expect(calls[1][0]).toContain(`/api/v1/payments/retry/${ORDER_ID}`);
     expect(calls[1][1].method).toBe("POST");
+  });
+  it("fetches owner-scoped payment status and attempt information through the API client", async () => {
+    const status = {
+      orderId: ORDER_ID,
+      publicOrderNo: "#FF-001001",
+      orderStatus: "pending_payment",
+      paymentStatus: "unpaid",
+      amountPoisha: 42000,
+      currency: "BDT",
+      latestAttempt: null,
+    };
+    const fn = stubFetchOk(status, 200);
+    await fetchPaymentStatus(ORDER_ID);
+    await fetchPaymentInfo(ORDER_ID);
+    const calls = fn.mock.calls as unknown as Array<[string, RequestInit]>;
+    expect(calls[0][0]).toContain(`/api/v1/payments/orders/${ORDER_ID}/status`);
+    expect(calls[1][0]).toContain(`/api/v1/payments/orders/${ORDER_ID}`);
+    expect(calls[0][1].credentials).toBe("include");
   });
 });

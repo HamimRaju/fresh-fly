@@ -22,7 +22,7 @@ describe("parseEnv", () => {
     assert.equal(env.PORT, 4000);
     assert.equal(env.NODE_ENV, "development");
     assert.equal(env.MONGODB_DB_NAME, "freshfly");
-    assert.equal(env.SSLCOMMERZ_SANDBOX, "false");
+    assert.equal(env.SSLCOMMERZ_SANDBOX, "true");
     assert.equal(env.GEMINI_MODEL, "gemini-2.5-flash");
   });
 

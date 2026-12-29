@@ -48,7 +48,7 @@ async function financialPipeline(
   storeId: Types.ObjectId,
   range?: { from: Date; toExclusive: Date },
 ): Promise<PipelineStage[]> {
-  const match: Record<string, unknown> = { "fulfilmentGroups.storeId": storeId };
+  const match: Record<string, unknown> = { "fulfilmentGroups.storeId": storeId, isTestData: { $ne: true } };
   if (range) match.createdAt = { $gte: range.from, $lt: range.toExclusive };
   const Payment = await getPaymentModel();
   return [
@@ -56,8 +56,15 @@ async function financialPipeline(
     {
       $lookup: {
         from: Payment.collection.name,
-        localField: "_id",
-        foreignField: "orderId",
+        let: { orderId: "$_id" },
+        pipeline: [
+          {
+            $match: {
+              $expr: { $eq: ["$orderId", "$$orderId"] },
+              isTestData: { $ne: true },
+            },
+          },
+        ],
         as: "paymentAttempts",
       },
     },
@@ -79,6 +86,7 @@ async function financialPipeline(
                 $and: [
                   { $eq: ["$$payment.status", "paid"] },
                   { $ne: ["$$payment.riskHold", true] },
+                  { $ne: ["$$payment.isTestData", true] },
                 ],
               },
             },
@@ -89,7 +97,12 @@ async function financialPipeline(
             $filter: {
               input: "$paymentAttempts",
               as: "payment",
-              cond: { $in: ["$$payment.status", ["refund_pending", "refunded"]] },
+              cond: {
+                $and: [
+                  { $in: ["$$payment.status", ["refund_pending", "refunded"]] },
+                  { $ne: ["$$payment.isTestData", true] },
+                ],
+              },
             },
           },
         },
@@ -98,7 +111,12 @@ async function financialPipeline(
             $filter: {
               input: "$paymentAttempts",
               as: "payment",
-              cond: { $in: ["$$payment.status", ["failed", "cancelled", "expired"]] },
+              cond: {
+                $and: [
+                  { $in: ["$$payment.status", ["failed", "cancelled", "expired"]] },
+                  { $ne: ["$$payment.isTestData", true] },
+                ],
+              },
             },
           },
         },
@@ -168,7 +186,7 @@ async function getOrderStatusCounts(
   range?: { from: Date; toExclusive: Date },
 ): Promise<Record<OrderStatus, number>> {
   const Order = await getOrderModel();
-  const match: Record<string, unknown> = { "fulfilmentGroups.storeId": storeId };
+  const match: Record<string, unknown> = { "fulfilmentGroups.storeId": storeId, isTestData: { $ne: true } };
   if (range) match.createdAt = { $gte: range.from, $lt: range.toExclusive };
   const rows = await Order.aggregate<StatusCountRow>([
     { $match: match },
@@ -214,7 +232,7 @@ export async function getStoreDashboard(storeId: string | null, now = new Date()
   const Product = await getProductModel();
   const date = dhakaDateString(now);
   const range = dhakaDateRange(date);
-  const productFilter = { storeId: scopedStoreId };
+  const productFilter = { storeId: scopedStoreId, isTestData: { $ne: true } };
   const lowStockFilter = {
     ...productFilter,
     status: "active",
@@ -345,6 +363,7 @@ export async function listStoreOrders(storeId: string | null, query: StoreOrderL
   const Order = await getOrderModel();
   const filter: Record<string, unknown> = {
     "fulfilmentGroups.storeId": scopedStoreId,
+    isTestData: { $ne: true },
   };
   if (query.status === "cancelled") {
     filter.$or = [
@@ -372,6 +391,7 @@ export async function getStoreOrder(storeId: string | null, idOrPublicNo: string
   const doc = (await Order.findOne({
     ...orderIdFilter(idOrPublicNo),
     "fulfilmentGroups.storeId": scopedStoreId,
+    isTestData: { $ne: true },
   }).lean()) as OrderLean | null;
   if (!doc) throw ApiError.notFound("Order not found");
   return toStoreOrderDto(doc, scopedStoreId);
@@ -406,6 +426,7 @@ export async function transitionStoreFulfilment(
       const current = (await Order.findOne({
         ...orderIdFilter(idOrPublicNo),
         fulfilmentGroups: { $elemMatch: { storeId: scopedStoreId } },
+        isTestData: { $ne: true },
       })
         .session(session)
         .lean()) as OrderLean | null;
@@ -436,6 +457,7 @@ export async function transitionStoreFulfilment(
       const updated = (await Order.findOneAndUpdate(
         {
           _id: current._id,
+          isTestData: { $ne: true },
           status: current.status,
           fulfilmentGroups: { $elemMatch: { storeId: scopedStoreId, status: group.status } },
         },
@@ -475,7 +497,7 @@ async function getInventorySummary(storeId: Types.ObjectId) {
     totalAvailableQty: number;
     lowStockProducts: number;
   }>([
-    { $match: { storeId } },
+    { $match: { storeId, isTestData: { $ne: true } } },
     {
       $group: {
         _id: null,
@@ -638,6 +660,8 @@ export async function listStoreTransactions(storeId: string | null, query: Store
     {
       $match: {
         "order.fulfilmentGroups.storeId": scopedStoreId,
+        "order.isTestData": { $ne: true },
+        isTestData: { $ne: true },
         createdAt: { $gte: range.from, $lt: range.toExclusive },
       },
     },

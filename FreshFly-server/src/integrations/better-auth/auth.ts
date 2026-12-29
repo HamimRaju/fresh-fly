@@ -153,6 +153,20 @@ export const auth = betterAuth({
         input: false,
         returned: true,
       },
+      // Private classification marker: never accepted from clients or returned
+      // in Better Auth sessions/profile responses.
+      isTestData: {
+        type: "boolean",
+        required: false,
+        input: false,
+        returned: false,
+      },
+      seedBatchId: {
+        type: "string",
+        required: false,
+        input: false,
+        returned: false,
+      },
     },
   },
   databaseHooks: {
@@ -162,7 +176,13 @@ export const auth = betterAuth({
         // (including any future provider) may self-assign a privileged role
         // or a store association.
         before: async (user) => {
-          const data: Record<string, unknown> = { ...user, role: DEFAULT_ROLE, status: "active" };
+          const data: Record<string, unknown> = {
+            ...user,
+            role: DEFAULT_ROLE,
+            status: "active",
+            isTestData: false,
+            seedBatchId: null,
+          };
           delete data.storeId;
           // Phone is accepted only via the validated profile endpoint, never at sign-up.
           // Better Auth merges this result over the input, so null must be set explicitly.
@@ -178,6 +198,8 @@ export const auth = betterAuth({
           delete data.role;
           delete data.storeId;
           delete data.status;
+          delete data.isTestData;
+          delete data.seedBatchId;
           return { data };
         },
       },

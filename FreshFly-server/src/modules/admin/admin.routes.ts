@@ -42,6 +42,14 @@ adminRouter.get("/dashboard", async (req, res, next) => {
   }
 });
 
+adminRouter.get("/testing-data", async (req, res, next) => {
+  try {
+    sendSuccess(res, await service.getTestingDataSummary(req.authUser!.id));
+  } catch (err) {
+    next(err);
+  }
+});
+
 adminRouter.get("/users", validate({ query: adminUserListSchema }), async (req, res, next) => {
   try {
     const query = req.validated!.query as {

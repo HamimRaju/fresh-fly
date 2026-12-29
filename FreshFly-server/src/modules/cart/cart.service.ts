@@ -37,7 +37,7 @@ function assertValidProductId(productId: string): void {
 async function loadCartableProduct(productId: string): Promise<ProductLean> {
   assertValidProductId(productId);
   const Product = await getProductModel();
-  const product = (await Product.findById(productId).lean()) as ProductLean | null;
+  const product = (await Product.findOne({ _id: productId, isTestData: { $ne: true } }).lean()) as ProductLean | null;
   if (!product) throw ApiError.notFound("Product not found");
   if (product.status !== "active") throw ApiError.conflict("Product is unavailable");
   const Store = await getStoreModel();
@@ -72,7 +72,7 @@ export async function resolveLines(
   const Product = await getProductModel();
   const Store = await getStoreModel();
   const ids = items.map((i) => i.productId);
-  const productQuery = Product.find({ _id: { $in: ids } });
+  const productQuery = Product.find({ _id: { $in: ids }, isTestData: { $ne: true } });
   if (session) productQuery.session(session);
   const products = await productQuery.lean();
   const byId = new Map(products.map((p) => [String(p._id), p as unknown as ProductLean]));
@@ -249,7 +249,7 @@ export async function mergeGuestCart(userId: string, items: Array<{ productId: s
   for (const item of items) {
     assertValidProductId(item.productId);
     const Product = await getProductModel();
-    const product = (await Product.findById(item.productId).lean()) as ProductLean | null;
+    const product = (await Product.findOne({ _id: item.productId, isTestData: { $ne: true } }).lean()) as ProductLean | null;
     if (!product || product.status !== "active") {
       conflicts.push({ productId: item.productId, requestedQuantity: item.quantity, appliedQuantity: 0, reason: "unavailable" });
       continue;

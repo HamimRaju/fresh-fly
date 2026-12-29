@@ -33,7 +33,7 @@ dependencies. `.env` untouched. `.gitkeep` in `integrations/sslcommerz` removed
 | `POST /payments/initiate {orderId}` | customer (own) | Rate-limited (30/min). Returns `{gatewayUrl, tranId, …}`; amount from order. Resumes an initiated attempt (same tran), else creates a new tran. |
 | `POST /payments/retry/:orderId` | customer (own) | Alias of initiate for unpaid orders (new tran after a failed attempt). |
 | `GET\|POST /payments/return` | public (gateway) | **Read-only**: 302 → `{CLIENT_URL}/order-confirmation?orderId=#FF-…`. Changes no state. |
-| `POST /payments/ipn` | gateway (signature + validation API) | The only path that marks an order paid. Form-urlencoded. |
+| `POST /payments/ipn` | gateway (signature + validation API) | The original Phase 4 settlement path. The current sandbox integration also accepts a successful browser return only after independent provider validation. Form-urlencoded. |
 
 ## 3. Order lifecycle (`state-machine.ts`, single source)
 
@@ -41,7 +41,7 @@ dependencies. `.env` untouched. `.gitkeep` in `integrations/sslcommerz` removed
 `cancelled` reachable pre-delivery per guards, and `failed` existing only as a
 payment-attempt outcome (ledger), never an order status.
 Phase 4 transitions implemented: create→`pending_payment` (SSL) / create→`confirmed`
-(COD) / `pending_payment→confirmed` (IPN VALID only) / →`cancelled` (customer
+(COD) / `pending_payment→confirmed` (server-verified SSLCommerz success) / →`cancelled` (customer
 cancel of unpaid orders, COD cancel pre-delivery, lazy payment expiry).
 Manager fulfilment transitions are Phase 6 (groups are snapshotted now, status mirrored).
 

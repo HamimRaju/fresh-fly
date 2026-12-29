@@ -1,27 +1,51 @@
-# Payment Integration — SSLCommerz (Fresh Fly)
+# SSLCommerz Hosted Checkout — Fresh Fly
 
-> **Proposed — not implemented.** No code/credentials in repo. All SSLCommerz secrets stay server-side (`FreshFly-server` env only); never expose store password/API keys to the frontend or logs.
+**Implementation status:** sandbox-only backend integration implemented; sandbox credentials and end-to-end sandbox verification remain a separate operator-approved phase. Live mode is disabled in this implementation.
 
-## Flow
-1. **Initiation:** `POST /payments/initiate {orderId}` (auth customer, own order). Server loads order, computes amount (never client-supplied), creates `payments` record (`initiated`, unique `tran_id`), calls SSLCommerz init API with server creds, returns redirect URL/payload to client.
-2. **Success callback:** SSLCommerz posts back; server validates (amount/tran_id/signature-or-validation-API per SSLCommerz docs), marks payment `success` + order `paymentStatus=paid`, advances order status per rules.
-3. **Fail callback:** mark payment `failed`, order stays unpaid; stock handling per business rule (restore if decremented).
-4. **Cancel callback:** mark payment `cancelled`, order unpaid.
-5. **IPN:** server-to-server notification treated as authoritative confirmation; reconcile with callback result.
-6. **Redirect:** user lands on frontend success/fail/cancel page reflecting *server-verified* status (re-fetch order), not raw callback params.
+## Architecture
 
-## Transaction & status management
-`tran_id` unique-indexed in `payments`; store gateway status, amount, currency, timestamps, sanitised callback metadata. Order ↔ payment statuses synchronised in one service transaction/guard.
+- Checkout first places the existing server-priced order using `POST /api/v1/orders`. SSLCommerz orders reserve inventory and remain `pending_payment`.
+- The confirmation page displays the final server-calculated total. The customer starts hosted checkout through `POST /api/v1/payments/retry/:orderId`; the backend loads their own order, derives the BDT amount, creates one active attempt, and returns the SSLCommerz `GatewayPageURL`.
+- Provider success/fail/cancel callbacks and IPN are handled on the backend, without relying on a customer browser session. Success and IPN data are independently verified before settlement. An unsigned failure/cancel browser return never changes payment state.
+- The confirmation page fetches the authenticated payment status and displays “paid” only when the server has committed a validated transaction. Browser query parameters are refresh hints only.
 
-## Duplicate callback protection
-Idempotency: if `tran_id` already `success`, replay is a no-op (200). Status transitions only forward (`initiated → success|failed|cancelled`); never downgrade a paid payment on duplicate/late callbacks.
+## Payment lifecycle and inventory
 
-## Security
-Server-side amount/order ownership check before initiation; validate every callback/IPN server-side; verify signature/validation API; HTTPS callbacks; secrets server-env only; no secret/raw-payload logging beyond sanitised metadata.
+`pending_payment/unpaid + stock reserved → confirmed/paid + stock committed` happens in one MongoDB transaction after the SSLCommerz validation API confirms matching transaction ID, amount, and BDT currency.
 
-## Testing & configuration
-- **Sandbox first:** sandbox store id/password + test amounts/cards; test success/fail/cancel/IPN + duplicate callbacks.
-- **Production:** swap env URLs/creds server-side only; configure store's success/fail/cancel/IPN URLs to backend endpoints; verify CORS/frontend result pages on the production domain.
+Verified failed/cancelled/expired attempts stay on the payment ledger and leave the order unpaid/retryable while its reservation remains active. A customer order cancellation or payment-window expiry releases the stock reservation and coupon redemption transactionally. A late verified charge for an order that is no longer awaiting that attempt is held for operational reconciliation; it is never silently treated as a paid order.
 
-## Env vars (names only, server)
-`SSLCOMMERZ_STORE_ID`, `SSLCOMMERZ_STORE_PASSWORD`, `SSLCOMMERZ_BASE_URL` (sandbox vs prod), callback/IPN base URL. Actual values never committed.
+Every attempt has a unique `tran_id`; an order can have many historical attempts but only one `initiated` attempt. Duplicate notifications cannot commit inventory twice. Raw provider payloads, card numbers, and gateway credentials are not stored.
+
+## API
+
+| Endpoint | Access | Use |
+|---|---|---|
+| `POST /api/v1/payments/initiate` `{orderId}` | Customer, own order | Start/reuse hosted checkout session |
+| `POST /api/v1/payments/retry/:orderId` | Customer, own order | Retry a failed/cancelled attempt |
+| `GET /api/v1/payments/orders/:orderId/status` | Customer, own order | Poll safe verified status |
+| `GET /api/v1/payments/orders/:orderId` | Customer, own order | Read safe attempt history |
+| `POST /api/v1/payments/success` | Public provider return | Independently validate a successful return |
+| `POST /api/v1/payments/fail` | Public provider return | Display-only unless a matching provider signature is present |
+| `POST /api/v1/payments/cancel` | Public provider return | Display-only unless a matching provider signature is present |
+| `POST /api/v1/payments/ipn` | Public provider IPN | Verify provider signature and validation API, then reconcile |
+
+Browser return callbacks redirect to the configured client confirmation page; IPN responds to the provider. The client must use the authenticated status endpoint and must not trust callback query parameters.
+
+## Environment and operator gate
+
+Server-only variables (never use a `NEXT_PUBLIC_` prefix):
+
+```dotenv
+SSLCOMMERZ_STORE_ID=
+SSLCOMMERZ_STORE_PASSWORD=
+SSLCOMMERZ_SANDBOX=true
+SERVER_URL=
+CLIENT_URL=
+```
+
+Keep `SSLCOMMERZ_SANDBOX=true`. Empty credentials are deliberate until the separate guided configuration phase. Missing credentials fail closed. `SSLCOMMERZ_SANDBOX=false` disables SSLCommerz in this implementation and does not select live endpoints.
+
+Before any sandbox test, the operator must configure sandbox credentials in the backend secret store, set public HTTPS callback URLs, confirm MongoDB transaction support and the required indexes, then perform a sandbox-only transaction. No sandbox credentials or successful end-to-end sandbox transaction are present in this implementation report.
+
+See [`FreshFly-server/docs/SSLCOMMERZ_INTEGRATION_REPORT.md`](../FreshFly-server/docs/SSLCOMMERZ_INTEGRATION_REPORT.md) for detailed endpoints, state handling, tests, limitations, and configuration checklist.

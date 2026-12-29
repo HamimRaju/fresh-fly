@@ -29,6 +29,8 @@ export const couponSchema = new Schema(
     /** Empty = applies to the whole cart; otherwise only these products/stores count. */
     applicableProductIds: { type: [{ type: Schema.Types.ObjectId, ref: "Product" }], default: [] },
     applicableStoreIds: { type: [{ type: Schema.Types.ObjectId, ref: "Store" }], default: [] },
+    isTestData: { type: Boolean, default: false },
+    seedBatchId: { type: String, default: null },
   },
   { timestamps: true },
 );
@@ -52,6 +54,8 @@ export const couponRedemptionSchema = new Schema(
     orderId: { type: Schema.Types.ObjectId, ref: "Order", default: null },
     discountPoisha: { type: Number, required: true, min: 0 },
     subtotalPoisha: { type: Number, required: true, min: 0 },
+    isTestData: { type: Boolean, default: false },
+    seedBatchId: { type: String, default: null },
   },
   { timestamps: true },
 );

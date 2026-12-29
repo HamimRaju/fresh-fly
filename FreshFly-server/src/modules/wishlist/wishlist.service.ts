@@ -25,7 +25,7 @@ export async function getWishlist(userId: string): Promise<WishlistItemDto[]> {
 
   const Product = await getProductModel();
   const Store = await getStoreModel();
-  const products = await Product.find({ _id: { $in: doc.productIds } }).lean();
+  const products = await Product.find({ _id: { $in: doc.productIds }, isTestData: { $ne: true } }).lean();
   const byId = new Map(products.map((p) => [String(p._id), p as unknown as ProductLean]));
   const storeIds = [...new Set(products.map((p) => String(p.storeId)))];
   const stores = await Store.find({ _id: { $in: storeIds } }).select("status").lean();
@@ -64,7 +64,7 @@ export async function addToWishlist(userId: string, productId: string): Promise<
     throw ApiError.validation("Invalid productId");
   }
   const Product = await getProductModel();
-  const product = (await Product.findById(productId).lean()) as ProductLean | null;
+  const product = (await Product.findOne({ _id: productId, isTestData: { $ne: true } }).lean()) as ProductLean | null;
   if (!product) throw ApiError.notFound("Product not found");
   if (product.status !== "active") throw ApiError.conflict("Product is unavailable");
   const Store = await getStoreModel();
