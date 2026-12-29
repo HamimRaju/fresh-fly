@@ -8,10 +8,11 @@ afterEach(() => {
 });
 
 describe("demo catalogue data", () => {
-  it("uses the demo catalogue by default in development, but not production", () => {
+  it("uses the demo catalogue by default in development and production", () => {
     expect(resolveDemoCatalogueEnabled("development", undefined)).toBe(true);
     expect(resolveDemoCatalogueEnabled("development", "false")).toBe(false);
-    expect(resolveDemoCatalogueEnabled("production", undefined)).toBe(false);
+    expect(resolveDemoCatalogueEnabled("production", undefined)).toBe(true);
+    expect(resolveDemoCatalogueEnabled("production", "false")).toBe(false);
     expect(resolveDemoCatalogueEnabled("production", "true")).toBe(true);
   });
 

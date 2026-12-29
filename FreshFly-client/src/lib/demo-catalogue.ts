@@ -1,17 +1,18 @@
 /**
- * Client-only demo catalogue: on by default in local development, and opt-in
- * for production builds.
+ * Client-only demo catalogue: on by default in every environment (including
+ * production builds) so the bundled `/images/products/*.jpg` photos render
+ * identically on localhost and Vercel. Set NEXT_PUBLIC_DEMO_CATALOGUE=false
+ * to opt out and use the backend catalogue instead.
  *
  * This data is intentionally separate from server seed files and uses
  * non-ObjectId product ids so CartProvider keeps demo cart/wishlist changes
  * in memory instead of sending them to the production API.
  */
 export function resolveDemoCatalogueEnabled(
-  nodeEnv: string | undefined,
+  _nodeEnv: string | undefined,
   flag: string | undefined,
 ): boolean {
-  if (flag === "true") return true;
-  return nodeEnv === "development" && flag !== "false";
+  return flag !== "false";
 }
 
 export const DEMO_CATALOGUE_ENABLED = resolveDemoCatalogueEnabled(

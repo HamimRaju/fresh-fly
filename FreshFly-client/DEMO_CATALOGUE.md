@@ -1,9 +1,10 @@
 # FreshFly demo catalogue
 
 The public storefront can run with a small, static demo catalogue without
-calling the products, category, or store API. It is enabled automatically by
-`npm run dev` for local testing. Production builds keep the backend catalogue
-as the default unless the demo flag is explicitly enabled.
+calling the products, category, or store API. It is the default in local
+development (`npm run dev`) and in production builds, so the bundled
+`/images/products/*.jpg` photos render identically in both. Set
+`NEXT_PUBLIC_DEMO_CATALOGUE=false` to opt out and use the backend catalogue.
 
 ## Enable locally
 
@@ -20,11 +21,14 @@ catalogue locally, set `NEXT_PUBLIC_DEMO_CATALOGUE=false` in
 
 ## Enable on Vercel
 
-Keep `FreshFly-client` as the Vercel project’s Root Directory. Before deploying
-the demo storefront, add `NEXT_PUBLIC_DEMO_CATALOGUE=true` to the desired
-Preview and/or Production environment scope, then create a new build/deployment.
-Next.js embeds `NEXT_PUBLIC_` values at build time; changing the variable does
-not update an already-built deployment.
+Keep `FreshFly-client` as the Vercel project’s Root Directory. No demo
+environment variable is required: the production build defaults to the demo
+catalogue, and the 18 product photos under `public/images/products/` are
+committed to Git and served by Vercel as static assets. To return a
+deployment to the backend catalogue, set `NEXT_PUBLIC_DEMO_CATALOGUE=false`
+in the desired Preview and/or Production environment scope, then create a
+new build/deployment. Next.js embeds `NEXT_PUBLIC_` values at build time;
+changing the variable does not update an already-built deployment.
 
 The client also requires `NEXT_PUBLIC_API_BASE_URL` for production builds. Set
 it to the deployed backend’s public origin (scheme + host only, no `/api` path).
@@ -33,9 +37,9 @@ other backend-connected features still use this URL. A working backend is
 needed for those features; the demo disables checkout/order/payment actions.
 No Vercel settings were changed and nothing was deployed as part of this work.
 
-Set the demo variable to `false` or remove it in production to return the
-public storefront to the backend catalogue. In local development, false
-explicitly overrides the automatic demo default.
+Set the demo variable to `false` in production (or locally) to return the
+public storefront to the backend catalogue; any other value, or an unset
+variable, keeps the demo default.
 
 ## Demo behavior and safety
 
