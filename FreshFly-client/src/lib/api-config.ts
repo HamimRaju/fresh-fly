@@ -1,7 +1,10 @@
 /**
  * Single source of truth for the backend origin on the client.
  *
- * Contract for NEXT_PUBLIC_API_BASE_URL (public, browser-safe — never a secret):
+ * Contract for the public backend origin:
+ * - Prefer NEXT_PUBLIC_API_BASE_URL (canonical).
+ * - NEXT_PUBLIC_BETTER_AUTH_URL is accepted as a compatibility fallback.
+ * Both are public, browser-safe origins — never secrets.
  * - It is the backend SERVER ORIGIN only, e.g. `http://localhost:4000` locally
  *   or `https://fresh-fly-server.vercel.app` in production.
  * - No path suffix: do NOT include `/api/v1` or `/api/auth` — callers append
@@ -17,7 +20,8 @@
  *   Silently falling back to the Next.js origin (the old behaviour) made
  *   Better Auth call `:3000/api/auth/...` and 404 with a misleading network
  *   error. The hosting dashboard must set NEXT_PUBLIC_API_BASE_URL for
- *   production builds — see `.env.example` in this package.
+ *   production builds — see `.env.example` in this package. Next.js freezes
+ *   NEXT_PUBLIC_* values at build time, so redeploy after changing them.
  */
 
 const LOCAL_DEV_ORIGIN = "http://localhost:4000";
@@ -39,12 +43,14 @@ function stripApiSuffix(origin: string): string {
 export function resolveApiBaseUrl(
   configured: string | undefined,
   nodeEnv: string | undefined,
+  betterAuthUrlFallback?: string,
 ): string {
-  const trimmed = configured?.trim() ?? "";
+  const trimmed = configured?.trim() || betterAuthUrlFallback?.trim() || "";
   if (!trimmed) {
     if (nodeEnv === "production") {
       throw new Error(
-        "NEXT_PUBLIC_API_BASE_URL is not set. Set it to the backend origin " +
+        "NEXT_PUBLIC_API_BASE_URL (or NEXT_PUBLIC_BETTER_AUTH_URL) is not set. " +
+          "Set it to the backend origin " +
           "(e.g. https://fresh-fly-server.vercel.app) in the hosting dashboard " +
           "for production builds; see FreshFly-client/.env.example.",
       );
@@ -76,6 +82,7 @@ export function resolveApiBaseUrl(
 export const API_BASE_URL = resolveApiBaseUrl(
   process.env.NEXT_PUBLIC_API_BASE_URL,
   process.env.NODE_ENV,
+  process.env.NEXT_PUBLIC_BETTER_AUTH_URL,
 );
 
 /** REST base: `${API_V1_BASE_URL}/products`, etc. */

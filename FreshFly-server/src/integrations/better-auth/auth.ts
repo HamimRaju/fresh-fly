@@ -14,7 +14,8 @@ import { PASSWORD_POLICY } from "../../common/password-policy.js";
  * `<BETTER_AUTH_URL>/api/auth/callback/google` — that exact URI must be
  * registered as an authorized redirect URI in the Google Cloud console
  * for every environment (production backend origin and, for local dev,
- * `http://localhost:4000/api/auth/callback/google`).
+ * `http://localhost:4001/api/auth/callback/google` for this repository's
+ * current local server override).
  *
  * Security posture:
  * - Email/password, plus Google OAuth when the paired credentials above

@@ -23,8 +23,20 @@ describe("resolveApiBaseUrl", () => {
     expect(resolveApiBaseUrl(undefined, "development")).toBe("http://localhost:4000");
     expect(resolveApiBaseUrl("  ", "test")).toBe("http://localhost:4000");
   });
+  it("accepts NEXT_PUBLIC_BETTER_AUTH_URL as a fallback, preferring the canonical API URL", () => {
+    expect(
+      resolveApiBaseUrl(undefined, "production", "https://freshfly-server-zeta.vercel.app"),
+    ).toBe("https://freshfly-server-zeta.vercel.app");
+    expect(
+      resolveApiBaseUrl(
+        "https://api.example.com",
+        "production",
+        "https://freshfly-server-zeta.vercel.app",
+      ),
+    ).toBe("https://api.example.com");
+  });
   it("throws in production when unset (no silent Next-origin fallback)", () => {
-    expect(() => resolveApiBaseUrl(undefined, "production")).toThrow(/NEXT_PUBLIC_API_BASE_URL is not set/);
+    expect(() => resolveApiBaseUrl(undefined, "production")).toThrow(/NEXT_PUBLIC_API_BASE_URL/);
     expect(() => resolveApiBaseUrl("", "production")).toThrow(/NEXT_PUBLIC_API_BASE_URL/);
   });
   it("rejects invalid or non-http values", () => {
