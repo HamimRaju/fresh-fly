@@ -20,9 +20,13 @@ export const DEMO_CATALOGUE_ENABLED = resolveDemoCatalogueEnabled(
   process.env.NEXT_PUBLIC_DEMO_CATALOGUE,
 );
 
-/** Demo catalogue items are display-only and can never enter paid checkout. */
-export function canPlaceOrderFromCatalogue(demoCatalogueEnabled: boolean): boolean {
-  return !demoCatalogueEnabled;
+/** Checkout is available; the server must price and classify demo items. */
+export function canPlaceOrderFromCatalogue(_demoCatalogueEnabled: boolean): boolean {
+  return true;
+}
+
+export function isDemoProductId(productId: string): boolean {
+  return productId.startsWith("demo-product-");
 }
 
 const DEMO_STORE_ID = "demo-store-dhanmondi";

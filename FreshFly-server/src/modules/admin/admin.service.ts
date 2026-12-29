@@ -272,7 +272,7 @@ async function recognizedRevenuePipeline(match: Record<string, unknown>) {
                 },
               ],
             },
-            "$totals.totalPoisha",
+            { $ifNull: ["$genuineTotalPoisha", "$totals.totalPoisha"] },
             0,
           ],
         },
@@ -491,7 +491,7 @@ export async function listOrders(
       return {
         ...dto,
         userId: String(doc.userId),
-        itemCount: (doc.items ?? []).reduce((count, item) => count + item.quantity, 0),
+        itemCount: (doc.items ?? []).filter((item) => item.isTestData !== true).reduce((count, item) => count + item.quantity, 0),
       };
     }),
     total,
@@ -572,7 +572,9 @@ export async function getReport(
             $dateToString: { format: "%Y-%m-%d", date: "$createdAt", timezone: BUSINESS_TIMEZONE },
           },
           orderCount: { $sum: 1 },
-          grossOrderValuePoisha: { $sum: "$totals.subtotalPoisha" },
+          grossOrderValuePoisha: {
+            $sum: { $ifNull: ["$genuineSubtotalPoisha", "$totals.subtotalPoisha"] },
+          },
           recognizedRevenuePoisha: { $sum: "$recognizedRevenuePoisha" },
         },
       },

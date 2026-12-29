@@ -54,6 +54,7 @@ export interface OrderItemDto {
   pricePoisha: number;
   quantity: number;
   lineSubtotalPoisha: number;
+  isTestData: boolean;
 }
 
 /** Mirrors server `OrderDto`. Dates arrive as ISO strings. */
@@ -67,6 +68,8 @@ export interface OrderDto {
     deliveryFeePoisha: number | null;
     totalPoisha: number;
   };
+  genuineSubtotalPoisha: number;
+  genuineTotalPoisha: number;
   currency: string;
   address: AddressSnapshotDto;
   deliveryMethod: ServerDeliveryMethod;
@@ -76,6 +79,8 @@ export interface OrderDto {
   couponCode: string | null;
   fulfilmentGroups: Array<{ storeId: string; status: string; productIds: string[] }>;
   paymentExpiresAt: string | null;
+  demoCheckout: boolean;
+  isTestData: boolean;
   placedAt: string;
   createdAt: string;
   updatedAt: string;
@@ -192,6 +197,7 @@ export function buildCheckoutPayload(input: {
   deliveryMethod: ServerDeliveryMethod;
   paymentMethod: ServerPaymentMethod;
   couponCode?: string | null;
+  demoItems?: Array<{ productId: string; quantity: number }>;
   idempotencyKey: string;
 }) {
   const { selection } = input;
@@ -223,6 +229,9 @@ export function buildCheckoutPayload(input: {
   }
   const coupon = input.couponCode?.trim();
   if (coupon) payload.couponCode = coupon;
+  if (input.demoItems?.length) {
+    payload.demoItems = input.demoItems.map(({ productId, quantity }) => ({ productId, quantity }));
+  }
   return payload;
 }
 

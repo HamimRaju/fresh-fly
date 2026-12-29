@@ -116,7 +116,7 @@ export async function resolveLines(
     };
   });
 
-  return { lines, couponDoc: cart.couponCode ? await getCouponByCode(cart.couponCode) : null };
+  return { lines, couponDoc: cart.couponCode ? await getCouponByCode(cart.couponCode, session) : null };
 }
 
 /** Eligible subtotal for a coupon given restrictions (empty = whole purchasable subtotal). */

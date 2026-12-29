@@ -33,12 +33,13 @@ paid, fabricate provider verification, or create a live/sandbox checkout.
 
 ## Isolation and preservation guarantees
 
-- Every supported synthetic record has `isTestData: true` and
+- Every seeded fixture has `isTestData: true` and
   `seedBatchId: freshfly-production-test-v1`. Missing markers are treated as
   genuine data.
 - Catalogue, customer, manager, order, payment, coupon, review, AI, support,
   dashboard, report, and revenue paths exclude records where
-  `isTestData === true`.
+  `isTestData === true`, except a customer may read their own explicitly
+  created sample-checkout order/payment.
 - Better Auth does not accept or return the classification fields. Synthetic
   users are also omitted from ordinary admin user lists.
 - `GET /api/v1/admin/testing-data` returns aggregate counts/status buckets for
@@ -56,6 +57,26 @@ paid, fabricate provider verification, or create a live/sandbox checkout.
 - A repeated apply plans only missing records. The seed-run collection records
   each successful apply attempt; it is metadata, not a deletion/reset command.
 - SSLCommerz callbacks cannot find the test-only transaction placeholders.
+
+## Sandbox sample checkout (separate from this seed batch)
+
+The customer checkout may create isolated sample-only or mixed order snapshots
+from the server-side allowlist in `src/modules/orders/demo-catalogue.ts`. This
+is not part of the production seed CLI and does not add fake `Product`
+documents. Demo-only orders and payment attempts use `isTestData: true` plus a
+unique `demo-checkout-<orderId>` batch ID. Mixed orders/payments have genuine
+accounting but mark every sample line with `isTestData: true` and retain the
+same batch ID for that sample subset. These checkout-generated records are not
+counted by the fixed `freshfly-production-test-v1` summary.
+
+Sample lines never reserve, commit, release, or restock genuine inventory and
+never receive a store fulfilment group. Mixed payments are charged and verified
+as one sandbox amount, but admin/store reports calculate genuine-only
+merchandise and revenue; demo-only records are excluded from genuine metrics.
+Demo checkout requires `SSLCOMMERZ_SANDBOX=true`, a server allowlist match, and
+SSLCommerz payment. Browser payment returns are not trusted as proof, and no
+test fixture or sample product can trigger a real gateway request in the
+automated tests (the gateway is mocked).
 
 ## Run modes and safeguards
 

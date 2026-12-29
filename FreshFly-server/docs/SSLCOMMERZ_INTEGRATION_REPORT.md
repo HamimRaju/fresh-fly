@@ -6,7 +6,9 @@
 
 Fresh Fly's existing order ledger, integer-poisha pricing, inventory reservation/commit/release, and MongoDB transaction model remain authoritative. SSLCommerz does not create a parallel order system. The server creates the order and determines the amount; the customer reviews that persisted total on the confirmation page before starting hosted checkout.
 
-The code uses hard-coded SSLCommerz sandbox hosts. `SSLCOMMERZ_SANDBOX` defaults to `true`; setting it to `false` disables the client rather than switching to live. Store ID and password remain empty in `FreshFly-server/.env.example`. No credentials were requested, added, or used.
+The code uses hard-coded SSLCommerz sandbox hosts. `SSLCOMMERZ_SANDBOX` defaults to `true`; setting it to `false` disables the client rather than switching to live. Store ID and password remain blank in `FreshFly-server/.env.example`. Automated checks used disposable dummy values and fake clients; no real merchant credentials or live gateway requests were used.
+
+The customer checkout also supports the client-only sample catalogue. `POST /orders` may include sample product IDs and quantities; only the backend allowlist supplies prices and quantities. Demo-only checkouts and their payment attempts are marked `isTestData: true` with a per-order batch ID. Mixed checkouts use one server-verified payment, mark sample lines individually, and track genuine-only subtotal/revenue separately. Sample lines never create Product documents, reserve inventory, or enter store fulfilment. Demo checkout is rejected unless payment is SSLCommerz and `SSLCOMMERZ_SANDBOX=true`.
 
 ## Implemented components
 
@@ -30,7 +32,10 @@ The code uses hard-coded SSLCommerz sandbox hosts. `SSLCOMMERZ_SANDBOX` defaults
 - Client checkout/confirmation
   - Online checkout first creates the server-priced order and displays its final total before hosted checkout.
   - Payment status is polled after a provider return and “paid” is displayed only from the server order state.
-  - Existing 18-product demo catalogue checkout remains disabled.
+  - Allowlisted sample-only and mixed carts can use the same sandbox payment lifecycle; the client sends only IDs/quantities and labels sample lines and orders.
+- Mixed-order accounting
+  - Genuine stock reservations, commits, releases, fulfilment groups, and store reports use genuine lines only.
+  - Platform reports use `genuineSubtotalPoisha` / `genuineTotalPoisha`; demo-only orders/payments remain test data and are excluded from genuine metrics.
 
 ## API contract
 
@@ -47,6 +52,8 @@ All paths below are under `/api/v1`.
 | `POST /payments/ipn` | Public provider IPN | Verifies signature and provider validation, then settles atomically. |
 | `GET|POST /payments/return` | Public legacy callback | Read-only redirect for previously configured URLs. |
 
+`POST /orders` may additionally include `demoItems: [{ productId, quantity }]`. The field is strict and does not accept a client price. IDs must match the backend allowlist; demo lines are sandbox SSLCommerz-only. In mixed orders, the payment amount is the full combined order amount, while reports count only the genuine portion.
+
 Browser returns redirect to the client confirmation page with a public order number only; IPN responds to the provider. That order number is not authorization: the confirmation and payment-status APIs still enforce the signed-in customer's ownership.
 
 ## State and consistency rules
@@ -57,6 +64,7 @@ Browser returns redirect to the client confirmation page with a public order num
 4. Payment `paid`, order `confirmed`, and stock reservation commit occur in one MongoDB transaction. Duplicate or concurrent callbacks are guarded and idempotent.
 5. Verified failed/cancelled attempts do not mark the order paid and do not release stock immediately; the customer can retry while the order reservation is valid. Customer cancellation or lazy payment expiry releases stock and coupon use.
 6. A risk-level hold is not shown as paid and blocks a customer retry; it requires operational review. A verified late charge for a no-longer-payable order is logged for reconciliation rather than silently confirming the order.
+7. Demo lines carry `isTestData: true` and a unique order batch ID. They bypass every stock move and store fulfilment group. Demo-only orders/payments are test records; mixed orders/payments remain genuine records with sample lines isolated, and reporting uses genuine-only monetary snapshots.
 
 ## Environment and operator checklist
 
@@ -70,7 +78,7 @@ Before any authorized sandbox run, an operator must:
 4. Configure the provider's return and IPN URLs to the `/api/v1/payments/{success,fail,cancel,ipn}` endpoints.
 5. Run a sandbox-only transaction and verify provider callback/IPN delivery, status polling, duplicate delivery, cancellation, and retry.
 
-No credential setup, public callback exposure, deployment change, sandbox transaction, or real payment was performed for this report.
+No credential setup, public callback exposure, deployment change, sandbox transaction, or real payment was performed for this report. Automated order/payment tests use a fake SSLCommerz client and do not send gateway requests.
 
 ## Database/index migration — not run
 
@@ -83,19 +91,7 @@ The schema adds `orders.activePaymentAttemptId` and a partial unique index on `p
 
 ## Verification
 
-Completed checks:
-
-- Server unit tests: **117 passed**.
-- Focused order lifecycle + SSLCommerz integration tests using the fake gateway and test database: **19 passed**.
-- Server TypeScript typecheck, lint, and build: **passed**.
-- Client TypeScript typecheck, lint, and production build: **passed**.
-- Focused client `orders-api` and demo-catalogue tests: **14 passed**.
-
-Known unrelated suite results:
-
-- The full client Vitest run has one failure in `src/lib/__tests__/customer-data.test.ts` (`isValidBdPhone` accepts `01712345678`); that validator was not changed by this payment integration.
-- The full server integration suite reported failures in unrelated auth-cookie and product-creation coverage. The focused order/payment integration suites pass.
-- The sandbox end-to-end flow is **untested** because no sandbox credentials were configured. No live endpoints or actual provider calls were made.
+Current implementation checks, test results, environment limits, and the final review boundary are recorded in `CART_SSLCOMMERZ_CHECKOUT_REPORT.md`.
 
 ## Provider documentation limitation
 

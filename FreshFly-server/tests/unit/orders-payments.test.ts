@@ -23,6 +23,7 @@ const {
   mapIpnStatus,
 } = await import("../../src/modules/orders/state-machine.js");
 const { checkoutSchema, addressSchema } = await import("../../src/modules/orders/orders.validator.js");
+const { DEMO_CHECKOUT_PRODUCTS, getDemoCheckoutProduct } = await import("../../src/modules/orders/demo-catalogue.js");
 
 const PASS = "test-store-password";
 
@@ -243,6 +244,23 @@ describe("checkout validator (server is source of truth)", () => {
     assert.equal(parsed.deliveryMethod, "standard");
   });
 
+  it("accepts only ID/quantity demo line fields; never accepts client pricing", () => {
+    const parsed = checkoutSchema.parse({
+      ...good,
+      paymentMethod: "sslcommerz",
+      demoItems: [{ productId: "demo-product-fresh-tomatoes-1-kg", quantity: 2 }],
+    });
+    assert.deepEqual(parsed.demoItems, [{ productId: "demo-product-fresh-tomatoes-1-kg", quantity: 2 }]);
+    assert.throws(() => checkoutSchema.parse({
+      ...good,
+      demoItems: [{ productId: "demo-product-fresh-tomatoes-1-kg", quantity: 2, pricePoisha: 1 }],
+    }));
+    assert.throws(() => checkoutSchema.parse({
+      ...good,
+      demoItems: [{ productId: "demo-product-fresh-tomatoes-1-kg", quantity: 0 }],
+    }));
+  });
+
   it("rejects client-supplied prices/totals/status (tamper-proof)", () => {
     assert.throws(() => checkoutSchema.parse({ ...good, totalPoisha: 1 }));
     assert.throws(() => checkoutSchema.parse({ ...good, subtotalPoisha: 1 }));
@@ -266,5 +284,19 @@ describe("checkout validator (server is source of truth)", () => {
     assert.throws(() => checkoutSchema.parse({ ...good, idempotencyKey: "short" }));
     assert.throws(() => checkoutSchema.parse({ ...good, paymentMethod: "card" }));
     assert.throws(() => checkoutSchema.parse({ ...good, deliveryMethod: "teleport" }));
+  });
+});
+
+describe("server demo checkout allowlist", () => {
+  it("is finite, uniquely keyed, integer-priced, and returns no product for unknown IDs", () => {
+    assert.equal(DEMO_CHECKOUT_PRODUCTS.length, 18);
+    assert.equal(new Set(DEMO_CHECKOUT_PRODUCTS.map((product) => product.id)).size, 18);
+    for (const product of DEMO_CHECKOUT_PRODUCTS) {
+      assert.match(product.id, /^demo-product-[a-z0-9-]+$/);
+      assert.ok(Number.isSafeInteger(product.pricePoisha) && product.pricePoisha > 0);
+      assert.ok(Number.isSafeInteger(product.stockQty) && product.stockQty > 0);
+    }
+    assert.equal(getDemoCheckoutProduct("demo-product-fresh-tomatoes-1-kg")?.pricePoisha, 10_000);
+    assert.equal(getDemoCheckoutProduct("demo-product-not-allowlisted"), null);
   });
 });

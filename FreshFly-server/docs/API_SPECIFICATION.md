@@ -84,7 +84,7 @@ Email/password sign-in/up, Google social sign-in, `requestPasswordReset` (mail �
 
 | Endpoint | Method | Purpose | Auth | Notes |
 |---|---|---|---|---|
-| `/orders` | POST | Place order from cart | customer | Server recomputes totals/fees/coupon, stock-checks + **reserves**, snapshots items/prices/address, assigns `#FF-…` public number. Body: `{addressId\|address, deliveryMethod, paymentMethod: 'cod'\|'sslcommerz', couponCode?, idempotencyKey}`. Initial status per business doc. |
+| `/orders` | POST | Place order from cart, optionally with allowlisted sample lines | customer | Server recomputes totals/fees/coupon, stock-checks + reserves genuine items, snapshots prices/address, assigns `#FF-…` public number. Body: `{addressId\|address, deliveryMethod, paymentMethod: 'cod'\|'sslcommerz', couponCode?, idempotencyKey, demoItems?: [{productId,quantity}]}`. Demo items are priced from a server allowlist, require SSLCommerz sandbox mode, and never create Product documents or touch genuine inventory. Client prices/status/totals are rejected. |
 | `/orders` | GET | Own orders (filter by status, paged) | customer | Own only |
 | `/orders/:id` | GET | Own order detail (status fetched — never from query params) | customer (own) | Confirmation page consumes this; manager detail is under `/store-manager/orders/:id` |
 | `/orders/:id/cancel` | POST | Customer cancel | customer (own) | State rules (pre-fulfilment only); releases stock/refunds per rules |
@@ -146,7 +146,7 @@ All paths are under `/api/v1`; all `/admin/*` paths require an authenticated act
 | `GET /admin/delivery-config`, `PATCH /admin/delivery-config` | Read/manage standard and express fees (poisha) and coverage areas; persisted overrides apply to checkout and coverage checks; `null` disables a fee |
 | `GET /admin/audit-logs` | Paged, filterable, append-only sensitive-action history |
 
-Admin order status edits never write `paymentStatus` or the payment ledger. Global fulfilment advances only one legal state at a time when all store groups are aligned; cancellation is limited to unpaid COD orders. Revenue includes only verified non-risk-held paid SSLCommerz orders with no refund state, or delivered COD orders independently marked paid; pending, failed, cancelled, refund-pending and refunded transactions are excluded. Platform revenue totals the recognized order total (including any configured delivery fee); store reports continue to use their existing store-level merchandise allocation rule.
+Admin order status edits never write `paymentStatus` or the payment ledger. Global fulfilment advances only one legal state at a time when all store groups are aligned; cancellation is limited to unpaid COD orders. Revenue includes only verified non-risk-held paid SSLCommerz orders with no refund state, or delivered COD orders independently marked paid; pending, failed, cancelled, refund-pending and refunded transactions are excluded. Demo-only orders/payments carry `isTestData` and a unique `seedBatchId` and are excluded from genuine metrics. Mixed orders retain a real combined payment, but report only genuine merchandise/revenue via `genuineSubtotalPoisha` and `genuineTotalPoisha`; demo lines are separately marked and excluded from store fulfilment and revenue. Platform revenue includes configured delivery fee in the genuine total; store reports use genuine merchandise and allocate discounts against the genuine subtotal.
 
 ## 11. Support and AI support (Phase 8)
 

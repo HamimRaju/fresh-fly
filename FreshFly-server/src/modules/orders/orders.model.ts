@@ -24,6 +24,8 @@ export const orderItemSnapshotSchema = new Schema(
   {
     productId: { type: Schema.Types.ObjectId, ref: "Product", required: true },
     storeId: { type: Schema.Types.ObjectId, ref: "Store", required: true },
+    /** Original client-only allowlist ID; productId above is a non-resolvable snapshot reference. */
+    demoProductId: { type: String, default: null },
     name: { type: String, required: true },
     slug: { type: String, required: true },
     unit: { type: String, required: true },
@@ -87,6 +89,11 @@ export const orderSchema = new Schema(
     paymentExpiresAt: { type: Date, default: null },
     /** One active hosted-checkout attempt at a time; cleared on terminal transition. */
     activePaymentAttemptId: { type: Schema.Types.ObjectId, ref: "Payment", default: null },
+    /** True when at least one allowlisted demo line is present. */
+    demoCheckout: { type: Boolean, default: false },
+    /** Genuine-only order totals used by reports for mixed demo/genuine checkout. */
+    genuineSubtotalPoisha: { type: Number, default: null, min: 0 },
+    genuineTotalPoisha: { type: Number, default: null, min: 0 },
     isTestData: { type: Boolean, default: false },
     seedBatchId: { type: String, default: null },
     placedAt: { type: Date, default: Date.now },

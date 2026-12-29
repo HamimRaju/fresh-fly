@@ -17,7 +17,9 @@ import { ErrorState } from "../components/ui/ErrorState";
 import { CartSkeleton } from "../components/ui/Skeletons";
 import { buttonClasses } from "../lib/button-classes";
 import { cx } from "../lib/cx";
-import { DEMO_CATALOGUE_ENABLED } from "../lib/demo-catalogue";
+import {
+  DEMO_CATALOGUE_ENABLED, DEMO_PRODUCTS, DEMO_CATEGORY_NAMES, isDemoProductId,
+} from "../lib/demo-catalogue";
 
 /** Human labels for server unavailable reasons (cart.service resolveLines). */
 const REASON_LABELS: Record<string, string> = {
@@ -76,24 +78,54 @@ export function CartPage() {
   }, [isCustomer]);
 
   const lines: DisplayLine[] = useMemo(() => {
-    if (isCustomer && !DEMO_CATALOGUE_ENABLED) {
-      return (cart?.lines ?? []).map((l) => ({
-        productId: l.productId,
-        slug: l.slug,
-        name: l.name,
-        unit: l.unit,
-        image: l.image ?? PRODUCT_IMAGE_FALLBACK,
-        priceTaka: poishaToTaka(l.pricePoisha),
-        quantity: l.quantity,
-        purchasable: l.purchasable,
-        unavailableReason: l.unavailableReason,
-        lineSubtotalTaka: poishaToTaka(l.lineSubtotalPoisha),
-      }));
+    const localDemoLines = Object.entries(items)
+      .filter(([id]) => isDemoProductId(id))
+      .map(([id, quantity]) => {
+        const dto = DEMO_PRODUCTS.find((product) => product.id === id);
+        if (!dto) {
+          return {
+            productId: id, slug: "", name: "Unavailable demo item", unit: "",
+            image: PRODUCT_IMAGE_FALLBACK, priceTaka: 0, quantity,
+            purchasable: false, unavailableReason: "not_found", lineSubtotalTaka: 0,
+          };
+        }
+        const product = toProduct(dto, DEMO_CATEGORY_NAMES);
+        const purchasable = dto.availableQty >= quantity;
+        return {
+          productId: id,
+          slug: dto.slug,
+          name: product.name,
+          unit: product.unit,
+          image: product.image,
+          priceTaka: product.price,
+          quantity,
+          purchasable,
+          unavailableReason: purchasable ? undefined : "insufficient_stock",
+          lineSubtotalTaka: product.price * quantity,
+        };
+      });
+    if (isCustomer && cart) {
+      return [
+        ...(cart?.lines ?? []).map((l) => ({
+          productId: l.productId,
+          slug: l.slug,
+          name: l.name,
+          unit: l.unit,
+          image: l.image ?? PRODUCT_IMAGE_FALLBACK,
+          priceTaka: poishaToTaka(l.pricePoisha),
+          quantity: l.quantity,
+          purchasable: l.purchasable,
+          unavailableReason: l.unavailableReason,
+          lineSubtotalTaka: poishaToTaka(l.lineSubtotalPoisha),
+        })),
+        ...localDemoLines,
+      ];
     }
     if (!guestCatalogue) return [];
     const byId = new Map(guestCatalogue.map((d) => [d.id, d]));
-    return Object.entries(items)
-      .filter(([id]) => byId.has(id))
+    return [
+      ...Object.entries(items)
+      .filter(([id]) => !isDemoProductId(id) && byId.has(id))
       .map(([id, quantity]) => {
         const dto = byId.get(id)!;
         const product = toProduct(dto);
@@ -108,25 +140,32 @@ export function CartPage() {
           purchasable: null,
           lineSubtotalTaka: product.price * quantity,
         };
-      });
+      }),
+      ...localDemoLines,
+    ];
   }, [isCustomer, cart, guestCatalogue, items]);
 
   const itemCount = lines.reduce((s, l) => s + l.quantity, 0);
+  const hasDemoLines = lines.some((line) => isDemoProductId(line.productId));
+  const hasGenuineLines = lines.some((line) => !isDemoProductId(line.productId));
 
   const totals = useMemo(() => {
-    if (isCustomer && !DEMO_CATALOGUE_ENABLED && cart) {
+    if (isCustomer && cart) {
+      const demoSubtotalPoisha = lines
+        .filter((line) => isDemoProductId(line.productId) && line.purchasable !== false)
+        .reduce((sum, line) => sum + Math.round(line.lineSubtotalTaka * 100), 0);
       return {
-        subtotal: poishaToTaka(cart.subtotalPoisha),
+        subtotal: poishaToTaka(cart.subtotalPoisha + demoSubtotalPoisha),
         discount: poishaToTaka(cart.discountPoisha),
         deliveryFee: cart.deliveryFeePoisha == null ? null : poishaToTaka(cart.deliveryFeePoisha),
-        total: poishaToTaka(cart.totalPoisha),
+        total: poishaToTaka(cart.totalPoisha + demoSubtotalPoisha),
       };
     }
     const subtotal = lines.reduce((s, l) => s + l.lineSubtotalTaka, 0);
     return { subtotal, discount: 0, deliveryFee: null, total: subtotal };
   }, [isCustomer, cart, lines]);
 
-  const appliedCoupon = isCustomer && !DEMO_CATALOGUE_ENABLED ? cart?.coupon ?? null : null;
+  const appliedCoupon = isCustomer && hasGenuineLines ? cart?.coupon ?? null : null;
 
   async function onApplyCoupon(e: FormEvent) {
     e.preventDefault();
@@ -168,9 +207,9 @@ export function CartPage() {
           </Link>
         </section>
 
-        {DEMO_CATALOGUE_ENABLED && lines.length > 0 ? (
+        {hasDemoLines ? (
           <p role="status" className="rounded-lg border border-line bg-cream px-4 py-3 text-sm text-forest">
-            Demo cart only: items stay in memory for this browser session. Checkout, orders, and payments are disabled; no account or production data is changed.
+            Sample items stay in this browser session and are priced again by Fresh Fly’s server. They use sandbox checkout only and never reserve genuine inventory or count toward genuine business metrics.
           </p>
         ) : !isCustomer && lines.length > 0 && (
           <p role="status" className="rounded-lg border border-line bg-cream px-4 py-3 text-sm text-forest">
@@ -258,7 +297,7 @@ export function CartPage() {
                 </h2>
 
                 <div className="mt-4 flex flex-col gap-4">
-                  {isCustomer && !DEMO_CATALOGUE_ENABLED ? (
+                  {isCustomer && hasGenuineLines ? (
                     <form onSubmit={onApplyCoupon} className="flex flex-col gap-2">
                       <div className="flex gap-2">
                         <label htmlFor="cart-coupon" className="sr-only">Coupon code</label>
@@ -290,8 +329,10 @@ export function CartPage() {
                         </p>
                       )}
                     </form>
+                  ) : hasDemoLines ? (
+                    <p className="text-sm text-muted">Coupons apply to genuine catalogue items only.</p>
                   ) : DEMO_CATALOGUE_ENABLED ? (
-                    <p className="text-sm text-muted">Coupons are disabled for the demo catalogue.</p>
+                    <p className="text-sm text-muted">Coupons are unavailable in the sample catalogue.</p>
                   ) : (
                     <p className="text-sm text-muted">
                       <Link href="/login" className="font-semibold text-brand hover:underline">Sign in</Link> to apply a coupon — discounts are verified by the server.
@@ -310,27 +351,23 @@ export function CartPage() {
                   </dl>
                   <div className="flex items-center justify-between border-t border-line pt-4">
                     <span className="font-headline text-title-md text-forest">
-                      {isCustomer && !DEMO_CATALOGUE_ENABLED ? "Total" : "Estimated Total"}
+                      {isCustomer && !DEMO_CATALOGUE_ENABLED && !hasDemoLines ? "Total" : "Estimated Total"}
                     </span>
                     <span className="font-headline text-headline-sm text-forest tabular-nums">{formatPrice(totals.total)}</span>
                   </div>
-                  {DEMO_CATALOGUE_ENABLED ? (
-                    <p className="text-xs text-muted">Demo estimate from the sample catalogue. No order or payment will be created.</p>
+                  {hasDemoLines ? (
+                    <p className="text-xs text-muted">Sample prices are estimates; the server confirms the final sandbox checkout amount.</p>
+                  ) : DEMO_CATALOGUE_ENABLED ? (
+                    <p className="text-xs text-muted">Demo estimate from the sample catalogue.</p>
                   ) : !isCustomer ? (
                     <p className="text-xs text-muted">Guest estimate from catalogue prices — the server confirms pricing after sign-in.</p>
                   ) : null}
                 </div>
 
                 <div className="mt-5 flex flex-col gap-2">
-                  {DEMO_CATALOGUE_ENABLED ? (
-                    <p className="rounded-md bg-cream px-3 py-2 text-center text-sm font-medium text-muted">
-                      Checkout is unavailable in demo mode.
-                    </p>
-                  ) : (
-                    <Link href="/checkout" className={buttonClasses("primary", "lg", "w-full")}>
-                      Proceed to Checkout <ArrowRight className="size-4" aria-hidden="true" />
-                    </Link>
-                  )}
+                  <Link href="/checkout" className={buttonClasses("primary", "lg", "w-full")}>
+                    Proceed to Checkout <ArrowRight className="size-4" aria-hidden="true" />
+                  </Link>
                   <Link href="/shop" className={buttonClasses("outline", "md", "w-full")}>Continue Shopping</Link>
                 </div>
               </section>

@@ -28,7 +28,10 @@ const { getCouponModel, getCouponRedemptionModel } = await import("../../src/mod
 const { getOrderModel } = await import("../../src/modules/orders/orders.model.js");
 const { getPaymentModel } = await import("../../src/modules/payments/payments.model.js");
 const { initiatePayment, processIpn, processBrowserCallback } = await import("../../src/modules/payments/payments.service.js");
+const { expireOrderIfDue } = await import("../../src/modules/orders/orders.service.js");
 const { computeVerifySign, poishaToTakaString } = await import("../../src/integrations/sslcommerz/client.js");
+const { env } = await import("../../src/config/env.js");
+const { dhakaDateString } = await import("../../src/modules/store-manager/reporting.logic.js");
 import type {
   InitiateSessionInput,
   SslCommerzClient,
@@ -256,6 +259,21 @@ async function addToCart(userKey: string, productId: string, qty: number) {
   const r = await req("POST", "/api/v1/cart/items", { cookie: custCookie[userKey]!, body: { productId, quantity: qty } });
   assert.equal(r.res.status, 201, JSON.stringify(r.json));
   return r;
+}
+
+async function createCustomer(label: string) {
+  const email = emailFor(label);
+  testEmails.push(email);
+  const signup = await req("POST", "/api/auth/sign-up/email", {
+    body: { email, password: PASSWORD, name: `P4 ${label}` },
+  });
+  assert.ok(signup.res.status >= 200 && signup.res.status < 300, `signup ${label}: ${signup.res.status}`);
+  const userId = String(signup.json.user.id);
+  const signin = await req("POST", "/api/auth/sign-in/email", { body: { email, password: PASSWORD } });
+  assert.equal(signin.res.status, 200);
+  custCookie[label] = signin.cookie;
+  custId[label] = userId;
+  custEmail[label] = email;
 }
 
 describe("checkout validation & COD lifecycle", () => {
@@ -716,6 +734,236 @@ describe("SSLCommerz payments (fake gateway)", () => {
     const unchanged = await (await getOrderModel()).findById(order.id).lean();
     assert.equal(unchanged!.paymentStatus, "unpaid");
     assert.equal(unchanged!.status, "pending_payment");
+  });
+});
+
+describe("allowlisted SSLCommerz sandbox demo checkout isolation", () => {
+  const TOMATO_DEMO_ID = "demo-product-fresh-tomatoes-1-kg";
+
+  it("prices and settles demo-only checkout without creating products or changing genuine stock", async () => {
+    assert.equal(env.SSLCOMMERZ_SANDBOX, "true", "tests must remain in sandbox mode");
+    await createCustomer("sample-only");
+    const Product = await getProductModel();
+    const productCountBefore = await Product.countDocuments({});
+    const genuineStockBefore = await productStock(P.p1!.id);
+
+    const unknown = await checkout("sample-only", {
+      paymentMethod: "sslcommerz",
+      demoItems: [{ productId: "demo-product-not-allowlisted", quantity: 1 }],
+    });
+    assert.equal(unknown.res.status, 400);
+    const cod = await checkout("sample-only", {
+      paymentMethod: "cod",
+      demoItems: [{ productId: TOMATO_DEMO_ID, quantity: 1 }],
+    });
+    assert.equal(cod.res.status, 400);
+    const overLimit = await checkout("sample-only", {
+      paymentMethod: "sslcommerz",
+      demoItems: [{ productId: TOMATO_DEMO_ID, quantity: 37 }],
+    });
+    assert.equal(overLimit.res.status, 409);
+
+    const key = idem();
+    const createdOrder = await checkout("sample-only", {
+      paymentMethod: "sslcommerz",
+      demoItems: [{ productId: TOMATO_DEMO_ID, quantity: 2 }],
+      idempotencyKey: key,
+    });
+    assert.equal(createdOrder.res.status, 201, JSON.stringify(createdOrder.json));
+    const order = createdOrder.json.data;
+    assert.equal(order.totals.subtotalPoisha, 20_000);
+    assert.equal(order.items[0].pricePoisha, 10_000);
+    assert.equal(order.items[0].isTestData, true);
+    assert.equal(order.demoCheckout, true);
+    assert.equal(order.isTestData, true);
+    assert.equal(order.genuineSubtotalPoisha, 0);
+    assert.equal(order.genuineTotalPoisha, 0);
+    assert.equal(order.seedBatchId, `demo-checkout-${order.id}`);
+
+    const duplicate = await checkout("sample-only", {
+      paymentMethod: "sslcommerz",
+      demoItems: [{ productId: TOMATO_DEMO_ID, quantity: 2 }],
+      idempotencyKey: key,
+    });
+    assert.equal(duplicate.res.status, 200);
+    assert.equal(duplicate.json.data.id, order.id);
+
+    const storedOrder = await (await getOrderModel()).findById(order.id).lean();
+    assert.ok(storedOrder);
+    assert.equal(await Product.countDocuments({ _id: storedOrder!.items[0]!.productId }), 0);
+    assert.equal(await Product.countDocuments({}), productCountBefore);
+    assert.deepEqual(await productStock(P.p1!.id), genuineStockBefore);
+
+    const own = await req("GET", `/api/v1/orders/${encodeURIComponent(order.publicOrderNo)}`, {
+      cookie: custCookie["sample-only"]!,
+    });
+    assert.equal(own.res.status, 200);
+    assert.equal(own.json.data.id, order.id);
+    assert.equal((await req("GET", `/api/v1/orders/${order.id}`, { cookie: A() })).res.status, 404);
+
+    const initiation = await initiatePayment(
+      custId["sample-only"]!,
+      order.id,
+      fakeGateway,
+      { name: "Sample Only", email: custEmail["sample-only"]! },
+    );
+    paymentTranIds.push(initiation.tranId);
+    const Payment = await getPaymentModel();
+    const payment = await Payment.findOne({ tranId: initiation.tranId }).lean();
+    assert.ok(payment);
+    assert.equal(payment!.amountPoisha, 20_000);
+    assert.equal(payment!.isTestData, true);
+    assert.equal(payment!.demoCheckout, true);
+    assert.equal(payment!.seedBatchId, order.seedBatchId);
+    const status = await req("GET", `/api/v1/payments/orders/${order.id}/status`, {
+      cookie: custCookie["sample-only"]!,
+    });
+    assert.equal(status.res.status, 200);
+    assert.equal(status.json.data.latestAttempt.tranId, initiation.tranId);
+    const paymentInfo = await req("GET", `/api/v1/payments/orders/${order.id}`, {
+      cookie: custCookie["sample-only"]!,
+    });
+    assert.equal(paymentInfo.res.status, 200);
+    assert.equal(paymentInfo.json.data.attempts.length, 1);
+    assert.equal((await req("GET", `/api/v1/payments/orders/${order.id}/status`, { cookie: A() })).res.status, 404);
+    const valId = `val-${suffix}-demo-only`;
+    registerValidation(valId, initiation.tranId, initiation.amountPoisha);
+    const successPayload = validIpn({ tranId: initiation.tranId, valId, amountPoisha: initiation.amountPoisha });
+    const result = await processIpn(
+      successPayload,
+      fakeGateway,
+    );
+    assert.equal(result.outcome, "paid");
+    assert.equal((await processIpn(successPayload, fakeGateway)).outcome, "duplicate_paid");
+    assert.deepEqual(await productStock(P.p1!.id), genuineStockBefore);
+  });
+
+  it("cancels and expires demo-only orders without changing genuine inventory", async () => {
+    await createCustomer("sample-lifecycle");
+    const stockBefore = await productStock(P.p1!.id);
+    const cancelOrder = await checkout("sample-lifecycle", {
+      paymentMethod: "sslcommerz",
+      demoItems: [{ productId: TOMATO_DEMO_ID, quantity: 1 }],
+    });
+    assert.equal(cancelOrder.res.status, 201, JSON.stringify(cancelOrder.json));
+    const cancelled = await req(
+      "POST",
+      `/api/v1/orders/${cancelOrder.json.data.id}/cancel`,
+      { cookie: custCookie["sample-lifecycle"]! },
+    );
+    assert.equal(cancelled.res.status, 200, JSON.stringify(cancelled.json));
+    assert.equal(cancelled.json.data.status, "cancelled");
+    assert.deepEqual(await productStock(P.p1!.id), stockBefore);
+
+    const expiring = await checkout("sample-lifecycle", {
+      paymentMethod: "sslcommerz",
+      demoItems: [{ productId: TOMATO_DEMO_ID, quantity: 1 }],
+    });
+    assert.equal(expiring.res.status, 201, JSON.stringify(expiring.json));
+    const orderId = expiring.json.data.id as string;
+    const initiation = await initiatePayment(
+      custId["sample-lifecycle"]!,
+      orderId,
+      fakeGateway,
+      { name: "Sample Lifecycle", email: custEmail["sample-lifecycle"]! },
+    );
+    paymentTranIds.push(initiation.tranId);
+    const Order = await getOrderModel();
+    await Order.updateOne({ _id: orderId }, { $set: { paymentExpiresAt: new Date(Date.now() - 1_000) } });
+    assert.equal(await expireOrderIfDue(orderId), true);
+    assert.equal(await expireOrderIfDue(orderId), false);
+    const expired = await Order.findById(orderId).lean();
+    assert.equal(expired!.status, "cancelled");
+    assert.equal(expired!.stockState, "released");
+    const expiredAttempt = await (await getPaymentModel()).findOne({ tranId: initiation.tranId }).lean();
+    assert.equal(expiredAttempt!.status, "expired");
+    assert.deepEqual(await productStock(P.p1!.id), stockBefore);
+  });
+
+  it("supports mixed carts with one verified sandbox payment and genuine-only metrics", async () => {
+    await createCustomer("sample-mixed");
+    await addToCart("sample-mixed", P.p1!.id, 1);
+    const Product = await getProductModel();
+    const productCountBefore = await Product.countDocuments({});
+    const stockBefore = await productStock(P.p1!.id);
+    const today = dhakaDateString();
+    const beforeReport = await req(
+      "GET",
+      `/api/v1/admin/reports/revenue?from=${today}&to=${today}`,
+      { cookie: adminCookie },
+    );
+    assert.equal(beforeReport.res.status, 200, JSON.stringify(beforeReport.json));
+    const sumReport = (rows: Array<{ grossOrderValuePoisha?: number; recognizedRevenuePoisha?: number }>) =>
+      rows.reduce(
+        (total, row) => ({
+          gross: total.gross + (row.grossOrderValuePoisha ?? 0),
+          revenue: total.revenue + (row.recognizedRevenuePoisha ?? 0),
+        }),
+        { gross: 0, revenue: 0 },
+      );
+    const before = sumReport(beforeReport.json.data.rows);
+
+    const injectedPrice = await checkout("sample-mixed", {
+      paymentMethod: "sslcommerz",
+      demoItems: [{ productId: TOMATO_DEMO_ID, quantity: 1, pricePoisha: 1 }],
+    });
+    assert.equal(injectedPrice.res.status, 400);
+
+    const placed = await checkout("sample-mixed", {
+      paymentMethod: "sslcommerz",
+      demoItems: [{ productId: TOMATO_DEMO_ID, quantity: 1 }],
+    });
+    assert.equal(placed.res.status, 201, JSON.stringify(placed.json));
+    const order = placed.json.data;
+    assert.equal(order.totals.subtotalPoisha, 20_000);
+    assert.equal(order.genuineSubtotalPoisha, 10_000);
+    assert.equal(order.genuineTotalPoisha, 10_000 + (order.totals.deliveryFeePoisha ?? 0));
+    assert.equal(order.isTestData, false);
+    assert.equal(order.demoCheckout, true);
+    assert.equal(order.items.filter((item: { isTestData: boolean }) => item.isTestData).length, 1);
+    assert.equal(order.items.filter((item: { isTestData: boolean }) => !item.isTestData).length, 1);
+    assert.deepEqual(await productStock(P.p1!.id), {
+      stock: stockBefore.stock,
+      reserved: stockBefore.reserved + 1,
+      available: stockBefore.available - 1,
+    });
+    assert.equal(await Product.countDocuments({}), productCountBefore);
+
+    const initiation = await initiatePayment(
+      custId["sample-mixed"]!,
+      order.id,
+      fakeGateway,
+      { name: "Sample Mixed", email: custEmail["sample-mixed"]! },
+    );
+    paymentTranIds.push(initiation.tranId);
+    const Payment = await getPaymentModel();
+    const payment = await Payment.findOne({ tranId: initiation.tranId }).lean();
+    assert.ok(payment);
+    assert.equal(payment!.amountPoisha, order.totals.totalPoisha);
+    assert.equal(payment!.isTestData, false);
+    assert.equal(payment!.demoCheckout, true);
+    assert.equal(payment!.seedBatchId, order.seedBatchId);
+
+    const valId = `val-${suffix}-mixed`;
+    registerValidation(valId, initiation.tranId, initiation.amountPoisha);
+    const settlement = await processIpn(
+      validIpn({ tranId: initiation.tranId, valId, amountPoisha: initiation.amountPoisha }),
+      fakeGateway,
+    );
+    assert.equal(settlement.outcome, "paid");
+    const afterStock = await productStock(P.p1!.id);
+    assert.equal(afterStock.stock, stockBefore.stock - 1);
+    assert.equal(afterStock.reserved, stockBefore.reserved);
+
+    const afterReport = await req(
+      "GET",
+      `/api/v1/admin/reports/revenue?from=${today}&to=${today}`,
+      { cookie: adminCookie },
+    );
+    assert.equal(afterReport.res.status, 200, JSON.stringify(afterReport.json));
+    const after = sumReport(afterReport.json.data.rows);
+    assert.equal(after.gross - before.gross, 10_000);
+    assert.equal(after.revenue - before.revenue, order.genuineTotalPoisha);
   });
 });
 

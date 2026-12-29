@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { CartContext, type CartContextValue } from "./cart-context";
 import { useSession } from "./auth-client";
 import { ApiClientError } from "./api-client";
-import { DEMO_CATALOGUE_ENABLED } from "./demo-catalogue";
 import {
   addCartItem, addWishlistItem, applyCartCoupon, clearServerCart, fetchCart, fetchWishlist,
   isProductObjectId, itemsRecordFromCart, mergeGuestCart, removeCartCoupon, removeCartItem,
@@ -91,7 +90,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   /* Load (and guest-merge) server cart + wishlist for a customer session. */
   useEffect(() => {
-    if (DEMO_CATALOGUE_ENABLED || !isCustomer || !userId) {
+    if (!isCustomer || !userId) {
       // Reset server state when signed out / role changes.
       // oxlint-disable-next-line react/set-state-in-effect -- clearing server state on sign-out is an external (session) sync
       setServerCart(null);
@@ -158,7 +157,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [isCustomer, userId, retryNonce]);
 
   const shouldUseServer = useCallback(
-    (productId: string) => !DEMO_CATALOGUE_ENABLED && isCustomer && isProductObjectId(productId),
+    (productId: string) => isCustomer && isProductObjectId(productId),
     [isCustomer],
   );
 
@@ -231,7 +230,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
   );
 
   const clearCart = useCallback(async (): Promise<boolean> => {
-    if (isCustomer && !DEMO_CATALOGUE_ENABLED) {
+    setGuestItems({});
+    if (isCustomer) {
       try {
         setServerCart(await clearServerCart());
         setActionError(null);
@@ -240,16 +240,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
         return false;
       }
     }
-    setGuestItems({});
     return true;
   }, [isCustomer]);
 
   const applyCoupon = useCallback(
     async (code: string): Promise<boolean> => {
-      if (DEMO_CATALOGUE_ENABLED) {
-        setActionError("Coupons are unavailable in demo mode.");
-        return false;
-      }
       if (!isCustomer) {
         setActionError("Sign in to apply a coupon.");
         return false;
@@ -267,7 +262,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   );
 
   const removeCoupon = useCallback(async (): Promise<boolean> => {
-    if (!isCustomer || DEMO_CATALOGUE_ENABLED) return false;
+    if (!isCustomer) return false;
     try {
       setServerCart(await removeCartCoupon());
       setActionError(null);
@@ -306,16 +301,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
   );
 
   const items = useMemo(
-    () => ({ ...guestItems, ...itemsRecordFromCart(isCustomer && !DEMO_CATALOGUE_ENABLED ? serverCart : null) }),
+    () => ({ ...guestItems, ...itemsRecordFromCart(isCustomer ? serverCart : null) }),
     [guestItems, serverCart, isCustomer],
   );
 
   const wishlist = useMemo(
-    () => ({ ...guestWishlist, ...wishlistRecordFromItems(isCustomer && !DEMO_CATALOGUE_ENABLED ? wishlistItems : []) }),
+    () => ({ ...guestWishlist, ...wishlistRecordFromItems(isCustomer ? wishlistItems : []) }),
     [guestWishlist, wishlistItems, isCustomer],
   );
 
-  const hydrated = !sessionPending && (DEMO_CATALOGUE_ENABLED || !isCustomer || loadedUserId === userId);
+  const hydrated = !sessionPending && (!isCustomer || loadedUserId === userId);
 
   const value = useMemo<CartContextValue>(
     () => ({
@@ -323,7 +318,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       popKey,
       items,
       hydrated,
-      cart: isCustomer && !DEMO_CATALOGUE_ENABLED ? serverCart : null,
+      cart: isCustomer ? serverCart : null,
       cartLoading,
       cartError,
       wishlistItems,

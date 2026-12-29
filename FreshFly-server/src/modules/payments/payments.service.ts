@@ -37,6 +37,24 @@ export interface CustomerSnapshot {
   email: string;
 }
 
+function checkoutVisibilityScope() {
+  // Only test orders explicitly created by demo checkout may pass this gate.
+  return { $or: [{ isTestData: { $ne: true } }, { demoCheckout: true }] };
+}
+
+function paymentVisibilityScope() {
+  // Seeded placeholder attempts do not have demoCheckout=true and stay inert.
+  return { $or: [{ isTestData: { $ne: true } }, { demoCheckout: true }] };
+}
+
+function scopedOrderData(order: { demoCheckout?: boolean }) {
+  return order.demoCheckout === true ? { demoCheckout: true } : { isTestData: { $ne: true } };
+}
+
+function scopedPaymentData(payment: { demoCheckout?: boolean }) {
+  return payment.demoCheckout === true ? { demoCheckout: true } : { isTestData: { $ne: true } };
+}
+
 function serverBase(): string {
   const raw = (env.SERVER_URL ?? env.BETTER_AUTH_URL).replace(/\/+$/, "");
   let url: URL;
@@ -85,7 +103,7 @@ async function loadOwnOrder(userId: string, orderId: string) {
     Types.ObjectId.isValid(orderId) && /^[a-f\d]{24}$/i.test(orderId)
       ? { _id: orderId }
       : { publicOrderNo: orderId };
-  const order = await Order.findOne({ ...filter, userId, isTestData: { $ne: true } }).lean();
+  const order = await Order.findOne({ ...filter, userId, ...checkoutVisibilityScope() }).lean();
   if (!order) throw ApiError.notFound("Order not found");
   return order;
 }
@@ -131,7 +149,7 @@ export async function initiatePayment(
   }
 
   const Payment = await getPaymentModel();
-  const resumable = await Payment.findOne({ orderId: order._id, status: "initiated", isTestData: { $ne: true } })
+  const resumable = await Payment.findOne({ orderId: order._id, status: "initiated", ...scopedPaymentData(order) })
     .sort({ createdAt: -1 })
     .lean();
   if (resumable) {
@@ -169,6 +187,7 @@ export async function initiatePayment(
           stockState: "reserved",
           activePaymentAttemptId: null,
           paymentExpiresAt: { $gt: new Date() },
+          ...scopedOrderData(order),
         },
         { $set: { activePaymentAttemptId: paymentId } },
         { session: dbSession },
@@ -187,6 +206,9 @@ export async function initiatePayment(
           currency: "BDT",
           method: "sslcommerz",
           status: "initiated",
+          demoCheckout: order.demoCheckout === true,
+          isTestData: order.isTestData === true,
+          seedBatchId: order.seedBatchId ?? null,
         }],
         { session: dbSession },
       );
@@ -236,7 +258,7 @@ export async function initiatePayment(
     throw err;
   }
   const stored = await Payment.updateOne(
-    { _id: paymentId, status: "initiated", gatewayUrl: null, isTestData: { $ne: true } },
+    { _id: paymentId, status: "initiated", gatewayUrl: null, ...scopedPaymentData(order) },
     { $set: { gatewayUrl } },
   );
   if (stored.modifiedCount !== 1) {
@@ -260,7 +282,7 @@ export async function resolveReturnOrder(payload: Record<string, string>): Promi
   const tranId = (payload.tran_id ?? "").trim();
   if (!tranId) return { publicOrderNo: null };
   const Payment = await getPaymentModel();
-  const payment = await Payment.findOne({ tranId, isTestData: { $ne: true } }).select("publicOrderNo").lean();
+  const payment = await Payment.findOne({ tranId, ...paymentVisibilityScope() }).select("publicOrderNo").lean();
   return { publicOrderNo: payment?.publicOrderNo ?? null };
 }
 
@@ -318,7 +340,7 @@ function toPaymentAttemptDto(payment: PaymentDoc & { _id: unknown }): PaymentAtt
 export async function getOwnPaymentInfo(userId: string, orderId: string) {
   const order = await loadOwnOrder(userId, orderId);
   const Payment = await getPaymentModel();
-  const attempts = await Payment.find({ orderId: order._id, userId, isTestData: { $ne: true } }).sort({ createdAt: -1 }).lean();
+  const attempts = await Payment.find({ orderId: order._id, userId, ...checkoutVisibilityScope() }).sort({ createdAt: -1 }).lean();
   return {
     orderId: String(order._id),
     publicOrderNo: order.publicOrderNo,
@@ -373,7 +395,7 @@ function validationMatchesPayment(
 
 async function findPaymentByTranId(tranId: string) {
   const Payment = await getPaymentModel();
-  return (await Payment.findOne({ tranId, isTestData: { $ne: true } }).lean()) as (PaymentDoc & { _id: unknown }) | null;
+  return (await Payment.findOne({ tranId, ...paymentVisibilityScope() }).lean()) as (PaymentDoc & { _id: unknown }) | null;
 }
 
 async function markInitiationFailed(paymentId: string): Promise<void> {
@@ -384,7 +406,7 @@ async function markInitiationFailed(paymentId: string): Promise<void> {
   try {
     await session.withTransaction(async () => {
       const failed = await Payment.updateOne(
-        { _id: paymentId, status: "initiated", isTestData: { $ne: true } },
+        { _id: paymentId, status: "initiated", ...paymentVisibilityScope() },
         {
           $set: {
             status: "failed",
@@ -399,7 +421,7 @@ async function markInitiationFailed(paymentId: string): Promise<void> {
       );
       if (failed.modifiedCount === 1) {
         await Order.updateOne(
-          { activePaymentAttemptId: paymentId, isTestData: { $ne: true } },
+          { activePaymentAttemptId: paymentId, ...checkoutVisibilityScope() },
           { $set: { activePaymentAttemptId: null } },
           { session },
         );
@@ -420,7 +442,7 @@ async function settleValidatedPayment(
   validation: ValidationResult,
   notificationType: "success" | "ipn",
 ): Promise<NotificationOutcome> {
-  if (payment.isTestData === true) return "ignored";
+  if (payment.isTestData === true && payment.demoCheckout !== true) return "ignored";
   const Payment = await getPaymentModel();
   const Order = await getOrderModel();
   if (payment.status === "paid") return "duplicate_paid";
@@ -434,7 +456,7 @@ async function settleValidatedPayment(
 
   if (validation.riskLevel === "1") {
     await Payment.updateOne(
-      { _id: payment._id, status: "initiated", isTestData: { $ne: true } },
+      { _id: payment._id, status: "initiated", ...scopedPaymentData(payment) },
       {
         $set: {
           riskHold: true,
@@ -461,7 +483,7 @@ async function settleValidatedPayment(
     let outcome: NotificationOutcome = "paid";
     await session.withTransaction(async () => {
       const paidNow = await Payment.updateOne(
-        { _id: payment._id, status: "initiated", isTestData: { $ne: true } },
+        { _id: payment._id, status: "initiated", ...scopedPaymentData(payment) },
         {
           $set: {
             status: "paid",
@@ -490,7 +512,7 @@ async function settleValidatedPayment(
 
       const order = await Order.findOne({
         _id: payment.orderId,
-        isTestData: { $ne: true },
+        ...scopedOrderData(payment),
       }).session(session).lean();
       if (
         !order ||
@@ -505,12 +527,16 @@ async function settleValidatedPayment(
 
       await commitReservedStockInSession(
         session,
-        (order.items ?? []).map((item) => ({ productId: String(item.productId), quantity: item.quantity })),
+        (order.items ?? []).map((item) => ({
+          productId: String(item.productId),
+          quantity: item.quantity,
+          isTestData: item.isTestData === true,
+        })),
       );
       const updated = await Order.updateOne(
         {
           _id: order._id,
-          isTestData: { $ne: true },
+          ...scopedOrderData(payment),
           status: "pending_payment",
           paymentStatus: "unpaid",
           stockState: "reserved",
@@ -558,7 +584,7 @@ async function markTerminalAttempt(
         : "attempt_failed";
     await session.withTransaction(async () => {
       const changed = await Payment.updateOne(
-        { _id: payment._id, status: "initiated", isTestData: { $ne: true } },
+        { _id: payment._id, status: "initiated", ...scopedPaymentData(payment) },
         {
           $set: {
             status,
@@ -579,7 +605,7 @@ async function markTerminalAttempt(
         return;
       }
       await Order.updateOne(
-        { _id: payment.orderId, activePaymentAttemptId: payment._id, isTestData: { $ne: true } } as never,
+        { _id: payment.orderId, activePaymentAttemptId: payment._id, ...scopedOrderData(payment) } as never,
         { $set: { activePaymentAttemptId: null } },
         { session },
       );

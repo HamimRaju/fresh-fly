@@ -74,7 +74,12 @@ async function financialPipeline(
           $filter: {
             input: "$items",
             as: "item",
-            cond: { $eq: ["$$item.storeId", storeId] },
+            cond: {
+              $and: [
+                { $eq: ["$$item.storeId", storeId] },
+                { $ne: ["$$item.isTestData", true] },
+              ],
+            },
           },
         },
         paidAttemptCount: {
@@ -148,14 +153,19 @@ async function financialPipeline(
         },
         allocatedDiscountPoisha: {
           $cond: [
-            { $gt: ["$totals.subtotalPoisha", 0] },
+            {
+              $gt: [
+                { $ifNull: ["$genuineSubtotalPoisha", "$totals.subtotalPoisha"] },
+                0,
+              ],
+            },
             {
               $floor: {
                 $add: [
                   {
                     $divide: [
                       { $multiply: ["$totals.discountPoisha", { $sum: "$storeItems.lineSubtotalPoisha" }] },
-                      "$totals.subtotalPoisha",
+                      { $ifNull: ["$genuineSubtotalPoisha", "$totals.subtotalPoisha"] },
                     ],
                   },
                   0.5,
@@ -545,14 +555,19 @@ async function getProductPerformance(
       $set: {
         productAllocatedDiscount: {
           $cond: [
-            { $gt: ["$totals.subtotalPoisha", 0] },
+            {
+              $gt: [
+                { $ifNull: ["$genuineSubtotalPoisha", "$totals.subtotalPoisha"] },
+                0,
+              ],
+            },
             {
               $floor: {
                 $add: [
                   {
                     $divide: [
                       { $multiply: ["$totals.discountPoisha", "$storeItems.lineSubtotalPoisha"] },
-                      "$totals.subtotalPoisha",
+                      { $ifNull: ["$genuineSubtotalPoisha", "$totals.subtotalPoisha"] },
                     ],
                   },
                   0.5,
@@ -671,7 +686,12 @@ export async function listStoreTransactions(storeId: string | null, query: Store
           $filter: {
             input: "$order.items",
             as: "item",
-            cond: { $eq: ["$$item.storeId", scopedStoreId] },
+            cond: {
+              $and: [
+                { $eq: ["$$item.storeId", scopedStoreId] },
+                { $ne: ["$$item.isTestData", true] },
+              ],
+            },
           },
         },
       },
@@ -681,7 +701,12 @@ export async function listStoreTransactions(storeId: string | null, query: Store
         storeGrossPoisha: { $sum: "$storeItems.lineSubtotalPoisha" },
         allocatedDiscountPoisha: {
           $cond: [
-            { $gt: ["$order.totals.subtotalPoisha", 0] },
+            {
+              $gt: [
+                { $ifNull: ["$order.genuineSubtotalPoisha", "$order.totals.subtotalPoisha"] },
+                0,
+              ],
+            },
             {
               $floor: {
                 $add: [
@@ -693,7 +718,7 @@ export async function listStoreTransactions(storeId: string | null, query: Store
                           { $sum: "$storeItems.lineSubtotalPoisha" },
                         ],
                       },
-                      "$order.totals.subtotalPoisha",
+                      { $ifNull: ["$order.genuineSubtotalPoisha", "$order.totals.subtotalPoisha"] },
                     ],
                   },
                   0.5,

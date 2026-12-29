@@ -38,6 +38,8 @@ export const paymentSchema = new Schema(
     lastCallbackAt: { type: Date, default: null },
     callbackCount: { type: Number, default: 0, min: 0 },
     refundRef: { type: String, default: null },
+    /** Explicitly scopes test-only checkout callbacks; seed placeholders never set this. */
+    demoCheckout: { type: Boolean, default: false },
     isTestData: { type: Boolean, default: false },
     seedBatchId: { type: String, default: null },
   },

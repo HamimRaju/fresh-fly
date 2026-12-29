@@ -31,6 +31,7 @@ import {
   buildCheckoutPayload, createOrder, newIdempotencyKey,
   type ServerDeliveryMethod, type ServerPaymentMethod,
 } from "../lib/orders-api";
+import { DEMO_PRODUCTS, isDemoProductId } from "../lib/demo-catalogue";
 import { fetchAddresses, isValidServerBdPhone, normalizeBdPhone, type AddressDto } from "../lib/profile-api";
 import { checkDeliveryCoverage, type DeliveryCoverage } from "../lib/catalogue";
 import { ApiClientError } from "../lib/api-client";
@@ -43,11 +44,25 @@ import { Label } from "../components/ui/Label";
 import { Badge } from "../components/ui/Badge";
 import { buttonClasses } from "../lib/button-classes";
 import { cx } from "../lib/cx";
-import { canPlaceOrderFromCatalogue, DEMO_CATALOGUE_ENABLED } from "../lib/demo-catalogue";
+import { DEMO_CATALOGUE_ENABLED } from "../lib/demo-catalogue";
 
 interface FormState {
   name: string; phone: string; street: string; apartment: string;
   area: string; city: string; postalCode: string; notes: string;
+}
+
+interface CheckoutLine {
+  productId: string;
+  slug: string;
+  name: string;
+  unit: string;
+  image: string | null;
+  pricePoisha: number;
+  quantity: number;
+  lineSubtotalPoisha: number;
+  purchasable: boolean;
+  unavailableReason?: string;
+  isDemo: boolean;
 }
 
 const EMPTY_FORM: FormState = {
@@ -84,7 +99,7 @@ const REASON_LABELS: Record<string, string> = {
 export function CheckoutPage() {
   const router = useRouter();
   const {
-    cart, hydrated, isCustomer, applyCoupon, removeCoupon, retryCart, actionError,
+    cart, items, hydrated, isCustomer, applyCoupon, removeCoupon, clearCart, actionError,
   } = useCart();
   const { data: session, isPending: sessionPending } = useSession();
   const user = session?.user;
@@ -142,17 +157,18 @@ export function CheckoutPage() {
   }, [isCustomer]);
 
   const selectedSaved = addresses?.find((a) => a.id === selectedAddressId) ?? null;
+  const inlineAddress = useNewAddress || !addresses || addresses.length === 0;
 
   const coverageProbe = useMemo(() => {
-    if (useNewAddress) {
+    if (inlineAddress) {
       return [form.area, form.city].filter(Boolean).join(" ").trim();
     }
     return selectedSaved ? [selectedSaved.area, selectedSaved.city].filter(Boolean).join(" ").trim() : "";
-  }, [useNewAddress, form.area, form.city, selectedSaved]);
+  }, [inlineAddress, form.area, form.city, selectedSaved]);
 
   /* Advisory coverage probe (debounced); the server re-checks at placement. */
   useEffect(() => {
-    if (!canPlaceOrderFromCatalogue(DEMO_CATALOGUE_ENABLED)) return;
+    if (DEMO_CATALOGUE_ENABLED) return;
     if (!coverageProbe || coverageProbe.length < 3) {
       // oxlint-disable-next-line react/set-state-in-effect -- clearing a stale advisory result when the probe empties
       setCoverage(null);
@@ -167,8 +183,57 @@ export function CheckoutPage() {
     return () => { window.clearTimeout(timer); controller.abort(); };
   }, [coverageProbe]);
 
-  const lines = cart?.lines ?? [];
-  const unavailableLines = lines.filter((l) => !l.purchasable);
+  const genuineLines: CheckoutLine[] = (cart?.lines ?? []).map((line) => ({
+    productId: line.productId,
+    slug: line.slug,
+    name: line.name,
+    unit: line.unit,
+    image: line.image,
+    pricePoisha: line.pricePoisha,
+    quantity: line.quantity,
+    lineSubtotalPoisha: line.lineSubtotalPoisha,
+    purchasable: line.purchasable,
+    unavailableReason: line.unavailableReason,
+    isDemo: false,
+  }));
+  const demoLines: CheckoutLine[] = Object.entries(items)
+    .filter(([productId]) => isDemoProductId(productId))
+    .map(([productId, quantity]) => {
+      const product = DEMO_PRODUCTS.find((entry) => entry.id === productId);
+      if (!product) {
+        return {
+          productId,
+          slug: "",
+          name: "Unavailable demo item",
+          unit: "",
+          image: null,
+          pricePoisha: 0,
+          quantity,
+          lineSubtotalPoisha: 0,
+          purchasable: false,
+          unavailableReason: "not_found",
+          isDemo: true,
+        };
+      }
+      const purchasable = product.availableQty >= quantity;
+      return {
+        productId,
+        slug: product.slug,
+        name: product.name,
+        unit: product.unit,
+        image: product.images[0] ?? null,
+        pricePoisha: product.pricePoisha,
+        quantity,
+        lineSubtotalPoisha: product.pricePoisha * quantity,
+        purchasable,
+        unavailableReason: purchasable ? undefined : "insufficient_stock",
+        isDemo: true,
+      };
+    });
+  const lines = [...genuineLines, ...demoLines];
+  const hasDemoItems = demoLines.length > 0;
+  const hasGenuineItems = genuineLines.length > 0;
+  const unavailableLines = lines.filter((line) => !line.purchasable);
 
   const set = (key: keyof FormState) => (value: string) => {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -178,11 +243,10 @@ export function CheckoutPage() {
   async function placeOrder(e: FormEvent) {
     e.preventDefault();
     setSubmitError(null);
-    if (DEMO_CATALOGUE_ENABLED) return;
     if (!isCustomer || lines.length === 0) return;
 
     let selection;
-    if (useNewAddress) {
+    if (inlineAddress) {
       const errs = validateInline(form);
       setErrors(errs);
       if (Object.keys(errs).length > 0) {
@@ -212,11 +276,12 @@ export function CheckoutPage() {
         deliveryMethod,
         paymentMethod,
         couponCode: cart?.coupon?.applied ? cart.coupon.code : undefined,
+        demoItems: demoLines.map(({ productId, quantity }) => ({ productId, quantity })),
         idempotencyKey: idempotencyKeyRef.current,
       });
       const order = await createOrder(payload);
       // Server cleared the cart transactionally — resync badge/counts.
-      retryCart();
+      void clearCart();
 
       if (paymentMethod === "sslcommerz") {
         setPhase("redirecting");
@@ -248,18 +313,6 @@ export function CheckoutPage() {
         <div className="mx-auto max-w-4xl">
           <CheckoutSkeleton />
         </div>
-      </Container>
-    );
-  }
-
-  if (!canPlaceOrderFromCatalogue(DEMO_CATALOGUE_ENABLED)) {
-    return (
-      <Container className="py-12">
-        <EmptyState
-          title="Demo checkout is disabled"
-          description="This sample catalogue only uses an in-memory cart. Orders, payments, stock, and production records are not affected."
-          action={<Link href="/cart" className={buttonClasses("primary")}>Back to Cart</Link>}
-        />
       </Container>
     );
   }
@@ -312,7 +365,10 @@ export function CheckoutPage() {
     cx("flex cursor-pointer items-start gap-3 rounded-lg border p-4 transition-colors focus-within:outline-2 focus-within:outline-forest",
       active ? "border-brand bg-softlime/40 ring-1 ring-brand/30" : "border-line bg-white hover:border-brand/60");
 
-  const subtotal = cart ? poishaToTaka(cart.subtotalPoisha) : 0;
+  const subtotalPoisha =
+    (cart?.subtotalPoisha ?? 0) +
+    demoLines.filter((line) => line.purchasable).reduce((sum, line) => sum + line.lineSubtotalPoisha, 0);
+  const subtotal = poishaToTaka(subtotalPoisha);
   const discount = cart ? poishaToTaka(cart.discountPoisha) : 0;
   const appliedCoupon = cart?.coupon ?? null;
 
@@ -386,7 +442,7 @@ export function CheckoutPage() {
                 </div>
               )}
 
-              {(useNewAddress || !addresses || addresses.length === 0) && (
+              {inlineAddress && (
                 <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <Input label="Recipient Name" required error={errors.name} autoComplete="name"
                     value={form.name} onChange={(e) => set("name")(e.target.value)} placeholder="Recipient’s full name" />
@@ -471,11 +527,14 @@ export function CheckoutPage() {
 
                 <label className={optionCard(paymentMethod === "cod")}>
                   <input type="radio" name="payment" value="cod" checked={paymentMethod === "cod"}
+                    disabled={hasDemoItems}
                     onChange={() => setPaymentMethod("cod")} className="mt-1 size-4 shrink-0 accent-[#2e7655]" />
                   <Banknote className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden="true" />
                   <span className="min-w-0 flex-1">
                     <span className="block font-semibold text-forest">Cash on Delivery</span>
-                    <span className="block text-sm text-muted">Pay when your groceries arrive.</span>
+                    <span className="block text-sm text-muted">
+                      {hasDemoItems ? "Unavailable when sample items are in the cart." : "Pay when your groceries arrive."}
+                    </span>
                   </span>
                   <span className="text-sm font-semibold text-brand">No extra fee</span>
                 </label>
@@ -497,6 +556,7 @@ export function CheckoutPage() {
                       className="size-12 shrink-0 rounded-md bg-cream object-cover" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold text-forest">{l.name}</p>
+                      {l.isDemo && <Badge variant="neutral">Sample</Badge>}
                       <p className="text-xs text-muted tabular-nums">
                         {l.unit} × {l.quantity} · {formatPrice(poishaToTaka(l.pricePoisha))}
                       </p>
@@ -509,7 +569,9 @@ export function CheckoutPage() {
               </ul>
 
               <div className="mt-4 flex flex-col gap-4">
-                <form onSubmit={onApplyCoupon} className="flex flex-col gap-2">
+                {!hasGenuineItems ? (
+                  <p className="text-sm text-muted">Coupons apply to genuine catalogue items only.</p>
+                ) : <form onSubmit={onApplyCoupon} className="flex flex-col gap-2">
                   <div className="flex gap-2">
                     <label htmlFor="checkout-coupon" className="sr-only">Coupon code</label>
                     <input id="checkout-coupon" value={appliedCoupon ? appliedCoupon.code : couponInput}
@@ -534,7 +596,7 @@ export function CheckoutPage() {
                       Coupon {appliedCoupon.code} {appliedCoupon.applied ? "applied" : "isn’t valid for this cart right now"}
                     </p>
                   )}
-                </form>
+                </form>}
 
                 <dl className="flex flex-col gap-2 border-t border-line pt-4 text-muted">
                   <div className="flex items-center justify-between text-sm tabular-nums">

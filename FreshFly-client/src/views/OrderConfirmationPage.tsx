@@ -226,6 +226,12 @@ export function OrderConfirmationPage() {
           </div>
         </div>
 
+        {order.demoCheckout && (
+          <p role="status" className="rounded-lg border border-line bg-cream px-4 py-3 text-sm text-forest">
+            Sandbox sample checkout: sample items are test data only. They do not reserve genuine inventory or count toward genuine business metrics.
+          </p>
+        )}
+
         {cancelled && (
           <ol aria-label="Order progress" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <li className="flex items-center gap-3 rounded-lg border border-line bg-white p-4 shadow-sm">
@@ -365,6 +371,7 @@ export function OrderConfirmationPage() {
                       className="size-10 shrink-0 rounded-md bg-cream object-cover" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-medium text-forest">{item.name}</span>
+                      {item.isTestData && <span className="block text-xs font-semibold text-brand">Sample item</span>}
                       <span className="block text-xs text-muted tabular-nums">
                         {item.unit} × {item.quantity} · {formatPrice(poishaToTaka(item.pricePoisha))}
                       </span>

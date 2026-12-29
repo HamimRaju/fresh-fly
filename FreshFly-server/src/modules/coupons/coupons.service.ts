@@ -135,9 +135,11 @@ export function evaluateCoupon(
   };
 }
 
-async function loadCouponByCode(code: string) {
+async function loadCouponByCode(code: string, session?: ClientSession) {
   const Coupon = await getCouponModel();
-  return Coupon.findOne({ code: normalizeCode(code), isTestData: { $ne: true } }).lean();
+  const query = Coupon.findOne({ code: normalizeCode(code), isTestData: { $ne: true } });
+  if (session) query.session(session);
+  return query.lean();
 }
 
 async function usageCounts(couponId: Types.ObjectId, userId: string) {
@@ -183,8 +185,8 @@ export async function previewCoupon(
   };
 }
 
-export async function getCouponByCode(code: string) {
-  return loadCouponByCode(code);
+export async function getCouponByCode(code: string, session?: ClientSession) {
+  return loadCouponByCode(code, session);
 }
 
 /**

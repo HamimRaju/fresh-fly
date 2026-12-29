@@ -12,6 +12,8 @@ const order = (over: Partial<OrderDto> = {}): OrderDto => ({
   publicOrderNo: "FF-1001",
   items: [],
   totals: { subtotalPoisha: 42000, discountPoisha: 0, deliveryFeePoisha: null, totalPoisha: 42000 },
+  genuineSubtotalPoisha: 42000,
+  genuineTotalPoisha: 42000,
   currency: "BDT",
   address: { name: "Alex", phone: "01711234567", street: "House 12", apartment: null, area: null, city: "Dhaka", postalCode: null, notes: null },
   deliveryMethod: "standard",
@@ -21,6 +23,8 @@ const order = (over: Partial<OrderDto> = {}): OrderDto => ({
   couponCode: null,
   fulfilmentGroups: [],
   paymentExpiresAt: null,
+  demoCheckout: false,
+  isTestData: false,
   placedAt: "2026-12-24T00:00:00.000Z",
   createdAt: "2026-12-24T00:00:00.000Z",
   updatedAt: "2026-12-24T00:00:00.000Z",
@@ -68,6 +72,18 @@ describe("buildCheckoutPayload (strict server contract)", () => {
       name: "Alex", phone: "01711234567", street: "House 12", city: "Dhaka", notes: "Call",
     });
     expect(payload.couponCode).toBe("SAVE10");
+  });
+  it("sends demo product IDs and quantities only, never client prices", () => {
+    const payload = buildCheckoutPayload({
+      selection: { addressId: ADDR_ID },
+      deliveryMethod: "standard",
+      paymentMethod: "sslcommerz",
+      demoItems: [{ productId: "demo-product-fresh-tomatoes-1-kg", quantity: 2 }],
+      idempotencyKey: "checkout-demo-1234",
+    });
+    expect(payload.demoItems).toEqual([{ productId: "demo-product-fresh-tomatoes-1-kg", quantity: 2 }]);
+    expect(payload).not.toHaveProperty("pricePoisha");
+    expect(JSON.stringify(payload)).not.toContain("pricePoisha");
   });
   it("rejects both/neither address forms", () => {
     expect(() => buildCheckoutPayload({

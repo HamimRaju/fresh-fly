@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   DEMO_PRODUCTS,
   canPlaceOrderFromCatalogue,
+  isDemoProductId,
   getDemoProducts,
   resolveDemoCatalogueEnabled,
 } from "../demo-catalogue";
@@ -38,10 +39,12 @@ describe("demo catalogue data", () => {
     }
   });
 
-  it("keeps all demo catalogue checkout/payment disabled", () => {
-    expect(canPlaceOrderFromCatalogue(true)).toBe(false);
+  it("allows checkout only through server-validated demo items", () => {
+    expect(canPlaceOrderFromCatalogue(true)).toBe(true);
     expect(canPlaceOrderFromCatalogue(false)).toBe(true);
     expect(DEMO_PRODUCTS.every((product) => product.id.startsWith("demo-product-"))).toBe(true);
+    expect(isDemoProductId("demo-product-fresh-tomatoes-1-kg")).toBe(true);
+    expect(isDemoProductId("64b0000000000000000000aa")).toBe(false);
   });
 
   it("filters by category, product search, and active discounts", () => {

@@ -17,6 +17,12 @@ export const checkoutSchema = z
     paymentMethod: z.enum(PAYMENT_METHODS),
     couponCode: z.string().trim().min(1).max(40).optional(),
     idempotencyKey: z.string().trim().min(8).max(128),
+    demoItems: z.array(
+      z.object({
+        productId: z.string().trim().min(1).max(120),
+        quantity: z.number().int().min(1).max(99),
+      }).strict(),
+    ).max(50).optional(),
   })
   .strict()
   .refine((v) => Boolean(v.address) !== Boolean(v.addressId), {

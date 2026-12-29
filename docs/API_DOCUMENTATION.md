@@ -26,7 +26,7 @@
 `GET /cart`, `POST /cart/items {productId,quantity}`, `PATCH /cart/items/:productId {quantity}`, `DELETE /cart/items/:productId`, `DELETE /cart` — own cart only; prices recomputed server-side.
 
 ## Orders
-`POST /orders` (Customer; `{address}` from server cart → creates order + initiates payment), `GET /orders` (Customer: own; Store Manager: own-store; Admin: all; filters status/date), `GET /orders/:id` (same scoping), `PATCH /orders/:id/status` (Store Manager own-store / Admin; valid transitions only).
+`POST /orders` (Customer; server-priced server cart, optionally with `{demoItems:[{productId,quantity}]}` from the server allowlist; demo lines require sandbox SSLCommerz and never mutate genuine inventory), `GET /orders` (Customer: own, including their checkout-created demo orders), `GET /orders/:id` (same ownership scope), `PATCH /orders/:id/status` (Store Manager own-store / Admin; valid transitions only). Mixed orders use one payment; genuine reports exclude sample lines and use genuine-only subtotal/revenue snapshots.
 
 ## Payments
 `POST /payments/initiate {orderId}` → SSLCommerz redirect payload (server-only creds), `POST /payments/success|fail|cancel` (callback, signature/validation server-side), `POST /payments/ipn` (server-to-server, idempotent). See PAYMENT_INTEGRATION.md.
