@@ -34,12 +34,13 @@
 
 **Use Mongoose for domain models with its own cached connection; keep the official driver client exclusively for the Better Auth adapter.** Both point at the same Atlas database (`MONGODB_DB_NAME`). Rationale: the adapter's contract is a driver `Db`/`MongoClient`; preserving the scaffold's proven wiring avoids destabilising auth for an optimisation. Cost: two small pools (capped `maxPoolSize: 10` each) per warm instance — acceptable for Atlas connection limits at this scale, and revisitable if pool pressure appears. This is the current decision; older one-pool proposals are superseded.
 
-## 5. Serverless/Vercel notes (verified by construction, not by deploy)
+## 5. Serverless/Vercel notes
 
 - `app.ts` imports without connecting, listening, or touching the filesystem → importable as a serverless handler entry.
-- Connection objects cached on `globalThis` survive warm invocations/HMR and prevent per-invocation connection leaks — the standard Mongoose-on-serverless pattern.
+- The Better Auth driver client is cached on `globalThis`; the Mongoose connection was already cached there. This prevents duplicate clients on warm invocations/HMR.
+- `closeDatabase()` is a no-op on Vercel: the runtime may reuse a warm module, and a closed driver topology cannot be reopened. Standalone Node shutdown and tests still close both clients normally.
 - Small pools bound worst-case connections (instances × 20). No in-process cron is used anywhere; future expiry/reconciliation must be external-scheduler or lazy-on-read (per Step 01 architecture).
-- A real Vercel deploy was **not** performed (no account/CLI/network in this environment) — deployment compatibility beyond the above remains a launch-gate verification.
+- A production sign-up failure on 2026-12-29 was traced in Vercel logs to `MongoTopologyClosedError`; after deploying this lifecycle fix, verify a new email/password sign-up and session retrieval before closing the launch gate.
 
 ## 6. Required follow-up (Step 03 entry gate)
 

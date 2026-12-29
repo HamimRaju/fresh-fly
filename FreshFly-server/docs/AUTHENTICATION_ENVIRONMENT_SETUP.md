@@ -6,6 +6,8 @@
 
 > **Local DNS caveat:** this machine's system DNS (router `192.168.0.1`) currently refuses queries, so the verification spike used public resolvers inside its own process (application code untouched). On this network the app will fail to resolve Atlas hostnames until the resolver is fixed (router DNS settings or OS DNS changed to e.g. 8.8.8.8/1.1.1.1). On Vercel/CI/correctly-configured networks no workaround is needed. Do not hardcode resolvers into application code.
 
+**Local development overrides (2026-12-29):** the ignored client `.env.local` targets `http://localhost:4000`. The ignored server `.env.local` sets development mode and localhost origins, uses the isolated `freshfly_dev` database, and disables SSLCommerz; its `MONGODB_URI` and Better Auth/Google credentials are inherited from the server `.env`. Restart both dev servers after changing these files. This keeps local test accounts out of the `freshfly` production database.
+
 ## 1. Required to start (Phase 0 gate)
 
 Copy `.env.example` → `.env` and fill:

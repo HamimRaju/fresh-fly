@@ -1,8 +1,13 @@
 import assert from "node:assert/strict";
 import { after, describe, it } from "node:test";
 import "../setup.js";
-const { closeDatabase, connectMongoose, getDatabaseStatus, getMongooseConnection } =
-  await import("../../src/config/db.js");
+const {
+  closeDatabase,
+  connectMongoose,
+  getDatabaseStatus,
+  getMongooseConnection,
+  mongoClient,
+} = await import("../../src/config/db.js");
 
 after(async () => {
   await closeDatabase();
@@ -20,6 +25,28 @@ describe("mongoose connection singleton", () => {
     assert.equal(connectMongoose(), first);
     await closeDatabase().catch(() => undefined);
     assert.equal(getMongooseConnection(), null);
+  });
+});
+
+describe("serverless database lifecycle", () => {
+  it("does not close the shared MongoClient in a Vercel runtime", async () => {
+    const previousVercel = process.env.VERCEL;
+    const originalClose = mongoClient.close;
+    let closeCalled = false;
+
+    process.env.VERCEL = "1";
+    mongoClient.close = async () => {
+      closeCalled = true;
+    };
+
+    try {
+      await closeDatabase();
+      assert.equal(closeCalled, false);
+    } finally {
+      mongoClient.close = originalClose;
+      if (previousVercel === undefined) delete process.env.VERCEL;
+      else process.env.VERCEL = previousVercel;
+    }
   });
 });
 

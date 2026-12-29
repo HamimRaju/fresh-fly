@@ -21,10 +21,22 @@ import { logger } from "../utils/logger.js";
  * on first operation, Mongoose connects on first `connectMongoose()` call.
  * This keeps `app.ts` importable (and health-checkable) without a DB.
  */
-export const mongoClient = new MongoClient(env.MONGODB_URI, {
-  // Small pools suit serverless: many warm instances × pool size adds up at Atlas.
-  maxPoolSize: 10,
-});
+const globalForMongo = globalThis as typeof globalThis & {
+  __freshflyMongoClient?: MongoClient;
+};
+
+/**
+ * Keep the driver client alive across warm serverless invocations and module
+ * reloads. Better Auth retains this client through its adapter; closing it
+ * while a Vercel instance can still be reused leaves auth requests with a
+ * permanently closed topology.
+ */
+export const mongoClient =
+  globalForMongo.__freshflyMongoClient ??
+  (globalForMongo.__freshflyMongoClient = new MongoClient(env.MONGODB_URI, {
+    // Small pools suit serverless: many warm instances × pool size adds up at Atlas.
+    maxPoolSize: 10,
+  }));
 
 export function getDb(): Db {
   return mongoClient.db(env.MONGODB_DB_NAME);
@@ -105,8 +117,17 @@ export async function getDatabaseStatus(timeoutMs = 5_000): Promise<DatabaseStat
   };
 }
 
-/** Close both connections. Used by tests and graceful shutdown. */
+/**
+ * Close both connections for tests, scripts, and standalone-server shutdown.
+ * A Vercel function may reuse its warm module after a lifecycle signal, so
+ * closing the shared clients there would permanently break later requests.
+ */
 export async function closeDatabase(): Promise<void> {
+  if (process.env.VERCEL === "1") {
+    logger.debug("database close skipped for reusable Vercel runtime");
+    return;
+  }
+
   const c = cache();
   const connection = c.connection;
   c.connection = null;

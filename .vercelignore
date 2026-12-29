@@ -1,0 +1,9 @@
+# Never upload local credentials or machine-specific dotenv files.
+**/.env*
+
+# Dependencies, generated output, and local Vercel metadata are rebuilt or
+# supplied by Vercel and must not be part of the source upload.
+**/node_modules
+**/.next
+**/dist
+**/.vercel

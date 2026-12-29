@@ -33,6 +33,15 @@ void connectMongoose().catch((err: unknown) => {
 async function shutdown(signal: string): Promise<void> {
   logger.info(`${signal} received; shutting down`);
   server.close(() => {
+    // Vercel may reuse a warm module/runtime after an invocation lifecycle
+    // signal. Better Auth holds the MongoClient for the lifetime of this
+    // module, so closing it here would leave subsequent auth requests with a
+    // permanently closed topology. Let the serverless runtime reclaim its
+    // resources; standalone Node servers still close both DB connections.
+    if (process.env.VERCEL === "1") {
+      process.exit(0);
+      return;
+    }
     void closeDatabase().finally(() => process.exit(0));
   });
   // Do not hang forever on keep-alive sockets.
