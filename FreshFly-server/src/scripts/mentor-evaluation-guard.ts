@@ -34,6 +34,13 @@ export interface MentorBootstrapDecision {
  * the target store must exist and have no manager yet, both passwords
  * must satisfy the minimum length, and the operator must supply the
  * explicit confirmation value.
+ *
+ * Password rule is length-only by design: at least
+ * MIN_MENTOR_PASSWORD_LENGTH characters, with no uppercase, lowercase,
+ * digit, or special-character composition requirements at this layer.
+ * Better Auth's own policy (PASSWORD_POLICY: 8-128 chars) still applies
+ * unchanged at sign-up — this guard only raises the minimum for
+ * production bootstrap accounts and never bypasses it.
  */
 export function evaluateMentorBootstrap(input: MentorBootstrapInput): MentorBootstrapDecision {
   if (input.confirm !== MENTOR_BOOTSTRAP_CONFIRM_VALUE) {

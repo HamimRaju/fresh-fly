@@ -23,10 +23,9 @@
  *   `customer`; role/storeId are `input: false`).
  * - Unset/remove all MENTOR_* variables immediately after a successful run.
  *
- * Run manually against the intended database (see
- * docs/MENTOR_EVALUATION_ACCOUNT_SETUP.md). This script is never invoked
- * by deployment; Vercel/local `.env` presence is neither assumed nor used
- * beyond normal server env loading.
+ * Run manually by a trusted operator against the intended database.
+ * This script is never invoked by deployment; Vercel/local `.env`
+ * presence is neither assumed nor used beyond normal server env loading.
  */
 import { auth } from "../integrations/better-auth/auth.js";
 import { env } from "../config/env.js";

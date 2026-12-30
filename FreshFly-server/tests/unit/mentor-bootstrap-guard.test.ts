@@ -50,6 +50,25 @@ describe("mentor evaluation bootstrap guard", () => {
     assert.equal(evaluateMentorBootstrap(validInput({ storeHasManager: true })).ok, false);
   });
 
+  it("imposes no composition rules: length ≥12 is sufficient (no upper/lower/digit/special required)", () => {
+    const noUpperOrSpecial = "abcdefghijkl"; // 12 lowercase only
+    const digitsOnly = "123456789012"; // 12 digits only
+    assert.equal(MIN_MENTOR_PASSWORD_LENGTH, 12);
+    assert.equal(
+      evaluateMentorBootstrap(
+        validInput({ adminPassword: noUpperOrSpecial, managerPassword: digitsOnly }),
+      ).ok,
+      true,
+    );
+    // One character below the minimum is refused regardless of composition.
+    assert.equal(
+      evaluateMentorBootstrap(
+        validInput({ adminPassword: "Abcdefgh1!x", managerPassword: noUpperOrSpecial }),
+      ).ok,
+      false,
+    );
+  });
+
   it("refuses weak or missing passwords for either account", () => {
     assert.equal(evaluateMentorBootstrap(validInput({ adminPassword: "short" })).ok, false);
     assert.equal(evaluateMentorBootstrap(validInput({ adminPassword: undefined })).ok, false);
