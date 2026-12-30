@@ -93,14 +93,6 @@ const envSchema = z.object({
   DELIVERY_FEE_EXPRESS_POISHA: z.coerce.number().int().min(0).optional(),
   ADMIN_BOOTSTRAP_EMAIL: z.string().optional(),
   ADMIN_BOOTSTRAP_PASSWORD: z.string().optional(),
-  // One-time mentor-evaluation bootstrap (scripts/bootstrap-mentor-accounts.ts).
-  // Same rules as ADMIN_BOOTSTRAP_*: one run only, never committed, never set
-  // in deployed runtime env, never logged. Passwords are hashed by Better
-  // Auth at sign-up; plaintext exists only in this transient process env.
-  MENTOR_ADMIN_PASSWORD: z.string().optional(),
-  MENTOR_MANAGER_PASSWORD: z.string().optional(),
-  MENTOR_STORE_ID: z.string().optional(),
-  MENTOR_EVALUATION_CONFIRM: z.string().optional(),
   STORAGE_BUCKET: z.string().optional(),
   STORAGE_ACCESS_KEY: z.string().optional(),
   STORAGE_SECRET_KEY: z.string().optional(),
