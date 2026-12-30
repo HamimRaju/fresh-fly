@@ -50,22 +50,48 @@ describe("mentor evaluation bootstrap guard", () => {
     assert.equal(evaluateMentorBootstrap(validInput({ storeHasManager: true })).ok, false);
   });
 
-  it("imposes no composition rules: length ≥12 is sufficient (no upper/lower/digit/special required)", () => {
-    const noUpperOrSpecial = "abcdefghijkl"; // 12 lowercase only
-    const digitsOnly = "123456789012"; // 12 digits only
-    assert.equal(MIN_MENTOR_PASSWORD_LENGTH, 12);
+  it("enforces an 8-character minimum: 7 rejected, 8–11 accepted", () => {
+    assert.equal(MIN_MENTOR_PASSWORD_LENGTH, 8);
+    for (const length of [8, 9, 10, 11]) {
+      const password = "a".repeat(length);
+      assert.equal(
+        evaluateMentorBootstrap(validInput({ adminPassword: password, managerPassword: password }))
+          .ok,
+        true,
+        `length ${length} should be accepted`,
+      );
+    }
+    // One character below the minimum is refused for either account,
+    // regardless of composition.
     assert.equal(
       evaluateMentorBootstrap(
-        validInput({ adminPassword: noUpperOrSpecial, managerPassword: digitsOnly }),
+        validInput({ adminPassword: "Abcdef1", managerPassword: "abcdefgh" }),
+      ).ok,
+      false,
+    );
+    assert.equal(
+      evaluateMentorBootstrap(
+        validInput({ adminPassword: "abcdefgh", managerPassword: "Abcdef1" }),
+      ).ok,
+      false,
+    );
+  });
+
+  it("imposes no composition rules: length ≥8 is sufficient (no upper/lower/digit/special required)", () => {
+    const lowercaseOnly = "abcdefgh"; // 8 lowercase only
+    const digitsOnly = "12345678"; // 8 digits only
+    const symbolsOnly = "!@#$%^&*"; // 8 symbols only
+    assert.equal(
+      evaluateMentorBootstrap(
+        validInput({ adminPassword: lowercaseOnly, managerPassword: digitsOnly }),
       ).ok,
       true,
     );
-    // One character below the minimum is refused regardless of composition.
     assert.equal(
       evaluateMentorBootstrap(
-        validInput({ adminPassword: "Abcdefgh1!x", managerPassword: noUpperOrSpecial }),
+        validInput({ adminPassword: symbolsOnly, managerPassword: lowercaseOnly }),
       ).ok,
-      false,
+      true,
     );
   });
 

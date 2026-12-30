@@ -8,7 +8,7 @@
 export const MENTOR_ADMIN_EMAIL = "rajuadmin@gmail.com";
 export const MENTOR_MANAGER_EMAIL = "rajumanager@gmail.com";
 export const MENTOR_BOOTSTRAP_CONFIRM_VALUE = "CREATE_MENTOR_ACCOUNTS";
-export const MIN_MENTOR_PASSWORD_LENGTH = 12;
+export const MIN_MENTOR_PASSWORD_LENGTH = 8;
 
 export interface MentorBootstrapInput {
   confirm?: string;
@@ -39,8 +39,9 @@ export interface MentorBootstrapDecision {
  * MIN_MENTOR_PASSWORD_LENGTH characters, with no uppercase, lowercase,
  * digit, or special-character composition requirements at this layer.
  * Better Auth's own policy (PASSWORD_POLICY: 8-128 chars) still applies
- * unchanged at sign-up — this guard only raises the minimum for
- * production bootstrap accounts and never bypasses it.
+ * unchanged at sign-up — this guard's minimum deliberately matches it
+ * for these two preconfigured evaluation accounts and never bypasses
+ * it. All other server-side bootstrap paths keep their own minimums.
  */
 export function evaluateMentorBootstrap(input: MentorBootstrapInput): MentorBootstrapDecision {
   if (input.confirm !== MENTOR_BOOTSTRAP_CONFIRM_VALUE) {
