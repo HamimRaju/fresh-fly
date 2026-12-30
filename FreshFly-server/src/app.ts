@@ -56,6 +56,11 @@ app.get("/health", (_req, res) => {
   sendSuccess(res, {
     status: "ok",
     environment: env.NODE_ENV,
+    // Boolean only (never values): lets operators confirm the payment
+    // gateway is provisioned without exposing credentials.
+    sslcommerzConfigured:
+      env.SSLCOMMERZ_SANDBOX === "true" &&
+      Boolean(env.SSLCOMMERZ_STORE_ID && env.SSLCOMMERZ_STORE_PASSWORD),
     uptimeSec: Math.floor((Date.now() - startedAt) / 1000),
     timestamp: new Date().toISOString(),
   });
