@@ -231,6 +231,15 @@ function ownerVisibleOrderScope() {
   return { $or: [{ isTestData: { $ne: true } }, { demoCheckout: true }] };
 }
 
+/**
+ * Orders store `userId` as ObjectId, while the auth session carries the
+ * 24-hex string form. Match both representations explicitly so a customer's
+ * own orders always list, regardless of which form a document was saved in.
+ */
+export function ownUserIdValues(userId: string): Array<string | Types.ObjectId> {
+  return /^[a-f\d]{24}$/i.test(userId) ? [new Types.ObjectId(userId), userId] : [userId];
+}
+
 function demoBatchIdFor(orderId: Types.ObjectId): string {
   return `demo-checkout-${orderId.toHexString()}`;
 }
@@ -486,7 +495,7 @@ export async function getOwnOrder(userId: string, idOrPublicNo: string): Promise
   const filter: Record<string, unknown> = Types.ObjectId.isValid(idOrPublicNo) && /^[a-f\d]{24}$/i.test(idOrPublicNo)
     ? { _id: idOrPublicNo }
     : { publicOrderNo: idOrPublicNo };
-  const doc = await Order.findOne({ ...filter, userId, ...ownerVisibleOrderScope() }).lean();
+  const doc = await Order.findOne({ ...filter, userId: { $in: ownUserIdValues(userId) }, ...ownerVisibleOrderScope() }).lean();
   if (!doc) throw ApiError.notFound("Order not found");
   return toOrderDto(doc as OrderLean);
 }
@@ -496,7 +505,7 @@ export async function listOwnOrders(
   opts: { status?: OrderStatus; page: number; limit: number },
 ): Promise<{ items: OrderDto[]; total: number }> {
   const Order = await getOrderModel();
-  const filter: Record<string, unknown> = { userId, ...ownerVisibleOrderScope() };
+  const filter: Record<string, unknown> = { userId: { $in: ownUserIdValues(userId) }, ...ownerVisibleOrderScope() };
   if (opts.status) filter.status = opts.status;
   const skip = (opts.page - 1) * opts.limit;
   const [docs, total] = await Promise.all([
@@ -519,7 +528,7 @@ export async function cancelOwnOrder(userId: string, idOrPublicNo: string): Prom
     let result: OrderLean | null = null;
     await session.withTransaction(async () => {
       const filter: Record<string, unknown> = idFilter(idOrPublicNo);
-      const order = await Order.findOne({ ...filter, userId, ...ownerVisibleOrderScope() }).session(session).lean();
+      const order = await Order.findOne({ ...filter, userId: { $in: ownUserIdValues(userId) }, ...ownerVisibleOrderScope() }).session(session).lean();
       if (!order) throw ApiError.notFound("Order not found");
       const lean = order as OrderLean;
       if (!canTransitionOrder(lean.status, "cancelled") || !canCustomerCancel(lean)) {
@@ -744,8 +753,8 @@ const ACTIVE_ORDER_STATUSES: OrderStatus[] = ["pending_payment", "confirmed", "p
 export async function countOwnOrders(userId: string): Promise<{ total: number; active: number }> {
   const Order = await getOrderModel();
   const [total, active] = await Promise.all([
-    Order.countDocuments({ userId, ...ownerVisibleOrderScope() }),
-    Order.countDocuments({ userId, status: { $in: ACTIVE_ORDER_STATUSES }, ...ownerVisibleOrderScope() }),
+    Order.countDocuments({ userId: { $in: ownUserIdValues(userId) }, ...ownerVisibleOrderScope() }),
+    Order.countDocuments({ userId: { $in: ownUserIdValues(userId) }, status: { $in: ACTIVE_ORDER_STATUSES }, ...ownerVisibleOrderScope() }),
   ]);
   return { total, active };
 }

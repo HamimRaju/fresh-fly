@@ -295,6 +295,18 @@ describe("checkout validation & COD lifecycle", () => {
     assert.deepEqual(cart.json.data.lines, []);
   });
 
+  it("placed order appears in the owner's My Orders list (and not another customer's)", async () => {
+    const mine = await req("GET", "/api/v1/orders?page=1&limit=100", { cookie: A() });
+    assert.equal(mine.res.status, 200, JSON.stringify(mine.json));
+    const mineOrders = mine.json.data as Array<{ publicOrderNo: string; status: string }>;
+    assert.ok(mineOrders.length >= 1, "owner list should contain the placed order");
+    assert.ok(mineOrders.some((o) => o.status === "confirmed"));
+    const other = await req("GET", "/api/v1/orders?page=1&limit=100", { cookie: custCookie.b! });
+    assert.equal(other.res.status, 200, JSON.stringify(other.json));
+    const otherNos = (other.json.data as Array<{ publicOrderNo: string }>).map((o) => o.publicOrderNo);
+    for (const o of mineOrders) assert.ok(!otherNos.includes(o.publicOrderNo), "cross-customer leak");
+  });
+
   it("tampered totals / bad phone / missing idempotency → 400, no order created", async () => {
     const Order = await getOrderModel();
     const countBefore = await Order.countDocuments({ userId: custId.a });
