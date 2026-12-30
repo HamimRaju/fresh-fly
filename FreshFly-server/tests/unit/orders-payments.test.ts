@@ -128,6 +128,9 @@ describe("HTTP SSLCommerz client with mocked fetch", () => {
     assert.equal(form.get("fail_url"), sessionInput.failUrl);
     assert.equal(form.get("cancel_url"), sessionInput.cancelUrl);
     assert.equal(form.get("ipn_url"), sessionInput.ipnUrl);
+    // No postcode in the input: the gateway requires one, so we default to 1000.
+    assert.equal(form.get("ship_postcode"), "1000");
+    assert.equal(form.get("cus_postcode"), "1000");
     assert.equal(result.gatewayPageUrl, "https://sandbox.sslcommerz.com/gwprocess/v4/gw.php?session=test");
   });
 

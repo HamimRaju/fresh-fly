@@ -1,4 +1,7 @@
-import { config } from "dotenv";
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { parse as parseDotenv } from "dotenv";
 import { z } from "zod";
 
 const optionalNonBlankString = z.preprocess(
@@ -6,9 +9,29 @@ const optionalNonBlankString = z.preprocess(
   z.string().trim().min(1).optional(),
 );
 
-// `.env.local` (machine-local overrides, e.g. localhost URLs for dev) wins
-// over the committed-shape `.env`; neither file is committed (see .gitignore).
-config({ path: [".env.local", ".env"] });
+// Load FreshFly-server/.env[.local] regardless of the process cwd (the server
+// may be launched from the repo root, VS Code, or a host runner). Precedence:
+// real process env > .env.local (non-blank) > .env. A blank entry in
+// .env.local must never shadow a real value from .env — that exact failure
+// left SSLCommerz "not configured" at checkout. Neither file is committed.
+export function loadServerEnvFiles(
+  rootDir: string = resolve(dirname(fileURLToPath(import.meta.url)), "../.."),
+  target: NodeJS.ProcessEnv = process.env,
+): void {
+  const fromProcess = new Set(Object.keys(target));
+  for (const name of [".env", ".env.local"]) {
+    const path = resolve(rootDir, name);
+    if (!existsSync(path)) continue;
+    const parsed = parseDotenv(readFileSync(path));
+    for (const [key, value] of Object.entries(parsed)) {
+      if (fromProcess.has(key)) continue;
+      if (value.trim() === "" && target[key]?.trim()) continue;
+      target[key] = value;
+    }
+  }
+}
+
+loadServerEnvFiles();
 
 /**
  * Single validated source of truth for server environment variables.

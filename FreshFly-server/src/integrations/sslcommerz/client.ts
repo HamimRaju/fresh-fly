@@ -165,7 +165,7 @@ export class HttpSslCommerzClient implements SslCommerzClient {
       cus_email: input.customer.email.slice(0, 50),
       cus_add1: input.customer.address1.slice(0, 50),
       cus_city: input.customer.city.slice(0, 50),
-      cus_postcode: (input.customer.postcode ?? "").slice(0, 30),
+      cus_postcode: (input.customer.postcode?.trim() || "1000").slice(0, 30),
       cus_country: (input.customer.country ?? "Bangladesh").slice(0, 50),
       cus_phone: input.customer.phone.slice(0, 20),
       shipping_method: "Courier",
@@ -174,7 +174,9 @@ export class HttpSslCommerzClient implements SslCommerzClient {
       ship_name: input.shipping.name.slice(0, 50),
       ship_add1: input.shipping.address1.slice(0, 50),
       ship_city: input.shipping.city.slice(0, 50),
-      ship_postcode: (input.shipping.postcode ?? "").slice(0, 50),
+      // The gateway rejects an empty ship_postcode ("field is required");
+      // orders without a postal code fall back to Dhaka 1000.
+      ship_postcode: (input.shipping.postcode?.trim() || "1000").slice(0, 50),
       ship_country: (input.shipping.country ?? "Bangladesh").slice(0, 50),
       product_name: input.productNames.join(",").slice(0, 255) || "FreshFly groceries",
       product_category: "groceries",
@@ -197,8 +199,11 @@ export class HttpSslCommerzClient implements SslCommerzClient {
     const json = (await res.json().catch(() => null)) as Record<string, unknown> | null;
     const url = typeof json?.GatewayPageURL === "string" ? json.GatewayPageURL : null;
     if (!res.ok || json?.status !== "SUCCESS" || !url) {
-      // Safe audit only: gateway status word, never credentials or full payload.
-      logger.error("sslcommerz initiate rejected", { gatewayStatus: String(json?.status ?? res.status) });
+      // Safe audit only: gateway status/reason words, never credentials or full payload.
+      logger.error("sslcommerz initiate rejected", {
+        gatewayStatus: String(json?.status ?? res.status),
+        ...(typeof json?.failedreason === "string" ? { gatewayReason: json.failedreason.slice(0, 200) } : {}),
+      });
       throw ApiError.internal("Payment gateway rejected the session");
     }
     let gatewayPage: URL;

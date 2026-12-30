@@ -1,4 +1,7 @@
 import assert from "node:assert/strict";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, it } from "node:test";
 import "../setup.js";
 
@@ -7,7 +10,7 @@ process.env.CLOUDINARY_CLOUD_NAME = "fixture-cloud-name";
 process.env.CLOUDINARY_API_KEY = "fixture-api-key";
 process.env.CLOUDINARY_API_SECRET = "fixture-api-secret";
 
-const { env: exportedEnv, parseEnv } = await import("../../src/config/env.js");
+const { env: exportedEnv, loadServerEnvFiles, parseEnv } = await import("../../src/config/env.js");
 
 const base = {
   MONGODB_URI: "mongodb://127.0.0.1:27017/freshfly_test",
@@ -129,5 +132,34 @@ describe("parseEnv", () => {
     const env = parseEnv({ ...base, GOOGLE_CLIENT_ID: "  ", GOOGLE_CLIENT_SECRET: "" });
     assert.equal(env.GOOGLE_CLIENT_ID, undefined);
     assert.equal(env.GOOGLE_CLIENT_SECRET, undefined);
+  });
+});
+
+describe("loadServerEnvFiles", () => {
+  it("blank .env.local entries never shadow .env credentials; non-blank locals win", () => {
+    const dir = mkdtempSync(join(tmpdir(), "freshfly-env-"));
+    try {
+      writeFileSync(join(dir, ".env"), "SSLCOMMERZ_STORE_ID=store-from-env\nSSLCOMMERZ_STORE_PASSWORD=pass-from-env\nSERVER_URL=https://env.example\n");
+      writeFileSync(join(dir, ".env.local"), "SSLCOMMERZ_STORE_ID=\nSERVER_URL=http://localhost:4001\n");
+      const target: NodeJS.ProcessEnv = {};
+      loadServerEnvFiles(dir, target);
+      assert.equal(target.SSLCOMMERZ_STORE_ID, "store-from-env");
+      assert.equal(target.SSLCOMMERZ_STORE_PASSWORD, "pass-from-env");
+      assert.equal(target.SERVER_URL, "http://localhost:4001");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("real process env wins over both files", () => {
+    const dir = mkdtempSync(join(tmpdir(), "freshfly-env-"));
+    try {
+      writeFileSync(join(dir, ".env"), "SSLCOMMERZ_STORE_ID=from-file\n");
+      const target: NodeJS.ProcessEnv = { SSLCOMMERZ_STORE_ID: "from-process" };
+      loadServerEnvFiles(dir, target);
+      assert.equal(target.SSLCOMMERZ_STORE_ID, "from-process");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
