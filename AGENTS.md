@@ -25,6 +25,10 @@ No nested git repos, no alternative app directory names. DB: MongoDB Atlas. Fron
 - Secrets (DB URI, JWT, SSLCommerz, Gemini) live only in server env. Never log/print/commit them.
 - SSLCommerz & Gemini keys are backend-only. Payments verified server-side (+ IPN); AI calls proxied through backend.
 
+## Protected authentication flows
+- Treat sign-in, sign-up, and Google sign-in/sign-up as frozen, protected functionality. Do not edit, refactor, rename, remove, or otherwise change their code or behavior—including their UI, routes, hooks, auth client/server configuration, OAuth settings, or environment wiring—unless the user explicitly commands an authentication change.
+- For unrelated work, leave these flows untouched. If a requested change appears to require touching them, stop and ask for explicit authorization first.
+
 ## Scope rules
 - Only Google Stitch Steps 1–20 are approved designs. Steps 21–47 do not exist yet — do not invent/design them. Store Manager Dashboard and later steps are out of current scope.
 - Preserve approved Fresh Fly visual identity; don't redesign screens or add generic AI-looking patterns.
